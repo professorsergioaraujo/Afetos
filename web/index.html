@@ -213,7 +213,7 @@ $("resp").innerHTML=`<b>Responsável pela pesquisa:</b> ${esc(CFG.responsavel||"
 /* ---------- API ---------- */
 async function rpc(fn,args){
   if(!ready)throw new Error("sem_config");
-  const r=await fetch(`${CFG.url.replace(/\/$/,"")}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const r=await fetch(`${CFG.url.replace(/\/$/,"")}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({apikey:CFG.key,"Content-Type":"application/json"},/^eyJ/.test(CFG.key)?{Authorization:"Bearer "+CFG.key}:{}),body:JSON.stringify(args||{})});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok){const e=new Error((j&&j.message)||("http_"+r.status));e.code=(j&&j.message)||"";throw e}
   return j;
