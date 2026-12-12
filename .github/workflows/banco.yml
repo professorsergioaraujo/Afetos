@@ -1,0 +1,31 @@
+name: Atualizar banco (Supabase)
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/**", "scripts/aplicar-banco.sh", ".github/workflows/banco.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: banco
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar segredo
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta o segredo SUPABASE_DB_URL (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Instalar cliente PostgreSQL
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Aplicar schema e migrações
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: scripts/aplicar-banco.sh
