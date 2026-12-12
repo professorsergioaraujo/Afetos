@@ -108,7 +108,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <h3>Termo de consentimento</h3>
 <p>Ao fazer este autodiagnóstico, você participa da <b>pesquisa AFETOS</b>. Leia antes de começar:</p>
 <ul>
-<li><b>O que é registrado:</b> as suas respostas às 30 afirmações, a data e o local. Se você veio por convite de um grupo, o local é o do grupo (setor, empresa ou instituição, bairro, cidade, estado e país). Sem convite, é o país, o estado, a cidade e o bairro que você informar.</li>
+<li><b>O que é registrado:</b> as suas respostas às 30 afirmações, a data, o país, o estado, a cidade e o bairro onde você mora. Se você veio por convite de um grupo, registra-se também o grupo (com o setor e a instituição dele).</li>
 <li><b>O que não é registrado:</b> o seu nome, e-mail, telefone ou qualquer dado que identifique você. Não é preciso criar conta.</li>
 <li><b>Como os resultados aparecem:</b> sempre como médias de grupos e de locais. Nenhum recorte com menos de 3 respostas é exibido. Os dados, sem identificação, podem ser usados em estudos para validar o instrumento.</li>
 <li><b>O seu histórico:</b> a sua roda fica guardada só neste aparelho.</li>
@@ -121,7 +121,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 <div class="card" id="quizcard" hidden>
 <div class="banner" id="gbanner" hidden></div>
-<div id="box-ind" hidden><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Como você não chegou por um convite de grupo, informe o seu local. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
+<div id="box-ind"><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Informe onde você <b>mora</b>, não onde está agora. Isso permite conhecer o bem-estar por bairro e por cidade. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
 <p class="note"><a href="#" id="see-tcle" class="lnk">Rever o termo</a></p>
 <div class="steps" id="steps"></div>
 <div id="quiz"></div>
@@ -189,7 +189,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 {
 const CFG=window.AFETOS_CONFIG||{};
 const SITE=(CFG.site||location.origin+location.pathname).replace(/\/$/,"");
-const TCLE="2.0",MIN=3,IND="individual";
+const TCLE="2.1",MIN=3,IND="individual";
 const D=[
 {k:"A",n:"Amigos",q:["Tenho ao menos um amigo ou amiga a quem eu ligaria às onze da noite num momento difícil.","Tenho conversas reais com amigos, pessoalmente ou por ligação, e não só trocas de curtidas.","Tomo a iniciativa de chamar e manter contato, sem ficar esperando o outro chamar primeiro.","Há pelo menos um amigo com quem posso ser como realmente sou.","Tenho contato regular com amigos (um café, uma ligação, um treino)."],m:"Envie hoje uma mensagem simples a alguém que desperta saudade, e não dor. Nesta semana, dê um passo de aprofundamento numa amizade morna."},
 {k:"F",n:"Família",q:["Tenho vínculos familiares, de sangue ou de escolha, em que me sinto pertencente.","Depois de uma discussão com alguém da família em quem confio, consigo procurar essa pessoa para fazer as pazes.","Dedico à minha família tempo presente e de qualidade, não apenas o tempo que sobra.","Quando me pego repetindo um jeito da minha família que não quero passar adiante, consigo agir diferente.","Consigo colocar limites nos meus vínculos de família sem romper o afeto, e sinto os meus limites respeitados."],m:"Escolha uma relação segura e faça um gesto concreto nos próximos sete dias: um telefonema sem motivo, uma conversa adiada ou um pedido de desculpas."},
@@ -245,7 +245,7 @@ let grupo=null,grupoLoaded=!chosen;
 function metaLine(g){return [g.setor,g.empresa,g.bairro,g.cidade,g.estado,g.pais].filter(Boolean).map(esc).join(" · ")}
 const modo=()=>chosen&&!grupoLoaded?"carregando":chosen&&grupo?"grupo":"individual";
 function renderBanner(){
-  const m=modo();$("box-ind").hidden=m!=="individual";
+  const m=modo();
   if(!chosen){$("gbanner").hidden=true;return}
   $("gbanner").hidden=false;
   $("gbanner").innerHTML=grupo?`Você foi convidado pelo grupo <b>${esc(grupo.nome)}</b>${metaLine(grupo)?`<br><span style="color:#d9c8e2">${metaLine(grupo)}</span>`:""}`:grupoLoaded?`Este convite não corresponde a nenhum grupo ativo. Você pode responder informando onde mora, logo abaixo, ou pedir um novo link a quem organiza a pesquisa.`:`Carregando o seu grupo…`;
@@ -273,8 +273,8 @@ function Loc(p){
     focus(){const v=api.peek();(!v.estado?(br()?E("uf"):E("ufx")):!v.cidade?(br()?E("cid"):E("cidx")):E("bairro")).focus()}};
   locs.push(api);return api;
 }
-const locI=Loc("i");
-fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc"))}).catch(()=>locs.forEach(l=>l.fill()));
+const locI=Loc("i");let preLoc=null;
+fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc")||preLoc)}).catch(()=>locs.forEach(l=>l.fill()));
 
 /* ---------- questionário ---------- */
 let ans=store.get("afetos-draft");if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
@@ -306,9 +306,9 @@ async function submit(){
   const m=modo();
   if(m==="carregando"){$("msg").textContent="Aguarde: o seu grupo ainda está carregando.";return}
   const args={p_itens:ans.map(x=>x||0),p_tcle:TCLE};let local=null;
-  if(m==="individual"){const L=locI.get();if(L.err){$("msg").textContent=L.err+" (no início desta página).";locI.focus();return}
+  {const L=locI.get();if(L.err){$("msg").textContent=L.err+" (no início desta página).";locI.focus();return}
     local=L.v;store.set("afetos-loc",L.v);Object.assign(args,{p_pais:L.v.pais,p_estado:L.v.estado,p_cidade:L.v.cidade,p_bairro:L.v.bairro})}
-  else args.p_grupo=chosen;
+  if(m==="grupo")args.p_grupo=chosen;
   $("next").disabled=true;$("msg").textContent="Enviando…";
   let res;
   try{res=await rpc("enviar_resposta",args)}
@@ -444,7 +444,8 @@ if(qs.get("telao")!==null){views.forEach(x=>$("v-"+x).hidden=true);$("v-telao").
 else if(qs.get("qr")){views.forEach(x=>$("v-"+x).hidden=true);$("v-qr").hidden=false;document.querySelector("nav").hidden=true;renderQR(norm(qs.get("qr")))}
 else{
   addEventListener("hashchange",route);renderQuiz();route();
-  if(chosen)loadGrupo(chosen).then(g=>{grupo=g;grupoLoaded=true;renderBanner()});
+  if(chosen)loadGrupo(chosen).then(g=>{grupo=g;grupoLoaded=true;renderBanner();
+    if(g&&!store.get("afetos-loc")&&!locI.peek().bairro){preLoc={pais:g.pais,estado:g.estado,cidade:g.cidade,bairro:""};if(BR)locI.set(preLoc)}});
 }
 }
 </script>

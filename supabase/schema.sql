@@ -90,22 +90,19 @@ begin
   end if;
   if public._limpa(p_tcle, 10) is null then raise exception 'termo_nao_aceito'; end if;
 
+  -- O local é sempre onde a pessoa MORA (com ou sem convite). O grupo só acrescenta grupo, setor e empresa.
+  if public._limpa(p_pais, 40) is null or public._limpa(p_estado, 40) is null
+     or public._limpa(p_cidade) is null or public._limpa(p_bairro) is null then
+    raise exception 'local_incompleto';
+  end if;
   if p_grupo is not null and p_grupo <> '' then
     select * into g from public.grupos where codigo = lower(p_grupo) and ativo;
     if not found then raise exception 'grupo_inexistente'; end if;
-    insert into public.respostas (grupo, pais, estado, cidade, bairro, setor, empresa, itens, tcle_versao)
-    values (g.codigo, g.pais, g.estado, g.cidade, g.bairro, g.setor, g.empresa, p_itens::smallint[], public._limpa(p_tcle, 10))
-    returning * into r;
-  else
-    if public._limpa(p_pais, 40) is null or public._limpa(p_estado, 40) is null
-       or public._limpa(p_cidade) is null or public._limpa(p_bairro) is null then
-      raise exception 'local_incompleto';
-    end if;
-    insert into public.respostas (grupo, pais, estado, cidade, bairro, itens, tcle_versao)
-    values (null, public._limpa(p_pais, 40), public._limpa(p_estado, 40), public._limpa(p_cidade), public._limpa(p_bairro),
-            p_itens::smallint[], public._limpa(p_tcle, 10))
-    returning * into r;
   end if;
+  insert into public.respostas (grupo, pais, estado, cidade, bairro, setor, empresa, itens, tcle_versao)
+  values (g.codigo, public._limpa(p_pais, 40), public._limpa(p_estado, 40), public._limpa(p_cidade), public._limpa(p_bairro),
+          g.setor, g.empresa, p_itens::smallint[], public._limpa(p_tcle, 10))
+  returning * into r;
   return json_build_object('id', r.id, 'token', r.token_retirada, 'grupo', r.grupo);
 end $$;
 

@@ -6,5 +6,5 @@ window.AFETOS_CONFIG = {
   key: "sb_publishable_KTBqQqxA3F_yUJXZAANs1g_LyG87zEP",            // chave "publishable" (sb_publishable_...) ou a antiga "anon public"
   site: "https://afetos.felicidadenaoesorte.com.br",
   responsavel: "Sérgio Luiz Elias de Araújo",
-  contato: ""         // e-mail de contato da pesquisa, exibido no termo
+  contato: "ProfessorSergioAraujo@gmail.com"         // e-mail de contato da pesquisa, exibido no termo
 };
