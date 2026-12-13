@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa AFETOS · Felicidade se cultiva</title>
+<title>Mapa AFETOS · Felicidade não é sorte. É ciência.</title>
 <meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja o seu mapa e o do seu grupo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -95,7 +95,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </head>
 <body>
 <header><div class="wrap">
-<div><h1>Mapa <span>AFETOS</span></h1><p class="sub">Felicidade se cultiva. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
+<div><h1>Mapa <span>AFETOS</span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
 <nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
@@ -356,7 +356,7 @@ function renderLembrete(last){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${icsDate(d)}/${icsDate(fim)}&details=${encodeURIComponent(texto)}`;
   const el=$("me-lembra");el.hidden=false;
-  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> A felicidade se cultiva: volte em ${esc(fmtDate(d.toISOString()))} e compare o seu mapa de hoje com o novo. Use este mesmo aparelho, para ver os dois mapas juntos.
+  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> Felicidade não é sorte: volte em ${esc(fmtDate(d.toISOString()))} e compare o seu mapa de hoje com o novo. Use este mesmo aparelho, para ver os dois mapas juntos.
 <div class="acts" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn sm" id="lb-ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}"${ios?"":` download="lembrete-mapa-afetos.ics"`}>Lembrar-me no calendário</a><a class="btn sm ghost" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a></div>`;
 }
 
@@ -417,7 +417,7 @@ function poster(cv,c,g){
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(x0+(k+2)*cell,y0+(r+2)*cell,cell,cell);
   x.fillStyle="#f5b82e";x.font="800 60px Outfit, sans-serif";x.fillText(String(g.nome||c).slice(0,40),W/2,y0+size+100);
   x.fillStyle="#d9c8e2";x.font="400 34px Outfit, sans-serif";x.fillText([g.bairro,g.cidade,g.estado].filter(Boolean).join(" · ").slice(0,60),W/2,y0+size+155);
-  x.fillText("Felicidade se cultiva.",W/2,y0+size+205);
+  x.fillText("Felicidade não é sorte. É ciência.",W/2,y0+size+205);
 }
 async function renderQR(c){
   const g=await loadGrupo(c);

@@ -1,6 +1,6 @@
 # Prompt para gerar a logo do Mapa AFETOS em outra IA
 
-Crie a logo de um aplicativo chamado **Mapa AFETOS**, com a assinatura **"Felicidade se cultiva."**
+Crie a logo de um aplicativo chamado **Mapa AFETOS**, com a assinatura **"Felicidade não é sorte. É ciência."**
 
 **O que é:** um app brasileiro de autodiagnóstico de felicidade, criado por um professor universitário. A pessoa responde 30 afirmações e vê a sua "roda": um gráfico de radar hexagonal com seis dimensões (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Os resultados também formam um mapa do bem-estar de grupos, bairros e cidades.
 
@@ -14,7 +14,7 @@ Crie a logo de um aplicativo chamado **Mapa AFETOS**, com a assinatura **"Felici
 - amarelo-ouro #F5B82E (pequeno ponto central, como uma semente);
 - lilás claro #D9C8E2 (linhas da teia do radar).
 
-**Tipografia:** sans-serif geométrica e arredondada, em peso extra-bold (no estilo Outfit ou Poppins). "Mapa" em roxo ou branco, "AFETOS" em coral, todo em maiúsculas. Assinatura "Felicidade se cultiva." em peso regular, menor.
+**Tipografia:** sans-serif geométrica e arredondada, em peso extra-bold (no estilo Outfit ou Poppins). "Mapa" em roxo ou branco, "AFETOS" em coral, todo em maiúsculas. Assinatura "Felicidade não é sorte. É ciência." em peso regular, menor.
 
 **Entregas:**
 1. ícone quadrado com cantos arredondados (fundo roxo, símbolo em branco e coral), 1024×1024;
