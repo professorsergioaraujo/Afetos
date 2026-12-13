@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa AFETOS · Felicidade não é sorte. É ciência.</title>
 <meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja o seu mapa e o do seu grupo.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2B1638">
+<meta name="apple-mobile-web-app-title" content="Mapa AFETOS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system
 header{background:var(--band);color:#fff}
 .wrap{max-width:1140px;margin:0 auto;padding:0 18px}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:18px 0}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800;display:flex;align-items:center;gap:.28em}
+h1 img{width:1.35em;height:1.35em;flex:none}
 h1 span{color:var(--acc)}
 .sub{color:#d9c8e2;margin:2px 0 0;font-size:15px}
 nav{display:flex;gap:4px;width:100%;overflow-x:auto}
@@ -95,7 +101,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </head>
 <body>
 <header><div class="wrap">
-<div><h1>Mapa <span>AFETOS</span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
+<div><h1><img src="simbolo.svg" alt=""><span style="color:#fff">Mapa <span>AFETOS</span></span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
 <nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
