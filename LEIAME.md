@@ -75,3 +75,17 @@ A mudança pode levar de minutos a algumas horas para valer.
 - Recortes com menos de 3 respostas não mostram notas.
 - Cada pessoa pode retirar a própria resposta pela aba "Minha roda", no mesmo aparelho em que respondeu.
 - Para ver as respostas completas (por exemplo, para a validação estatística), use o Table Editor do Supabase com a sua conta.
+
+## Padrão de grupos da UFS
+
+Para juntar todas as turmas da UFS no mapa, cada turma é um grupo com os mesmos campos fixos:
+
+| Campo | Valor | Exemplo |
+|---|---|---|
+| codigo | `ufs-<disciplina>-<ano>-<período>`, com `-t1`, `-t2` se houver mais de uma turma no período | `ufs-felicidade-2026-2` |
+| nome | `<Disciplina> <ano>.<período> · UFS` | `Felicidade 2026.2 · UFS` |
+| empresa | sempre `UFS` (é o que junta as turmas) | `UFS` |
+| setor | `Disciplina <nome da disciplina>` | `Disciplina Felicidade` |
+| cidade / estado | `São Cristóvão` / `SE` (só pré-preenche; cada aluno informa onde mora) | |
+
+No Mapa geral: filtro **Empresa = UFS** mostra todas as turmas juntas; comparar **por grupo** mostra cada turma; filtro **Setor** separa por disciplina.
