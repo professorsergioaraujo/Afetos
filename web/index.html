@@ -392,7 +392,7 @@ function poster(cv,c,g){
   const q=qrOf(linkOf(c)),n=q.getModuleCount(),W=1200,H=1500,cell=Math.floor(860/(n+4)),size=cell*(n+4),x0=(W-size)/2,y0=250;
   cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle="#2b1638";x.fillRect(0,0,W,H);x.textAlign="center";
-  x.fillStyle="#fff";x.font="800 84px Outfit, sans-serif";x.fillText("Roda ",W/2-150,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",W/2+110,140);
+  x.font="800 84px Outfit, sans-serif";{const al=x.textAlign,w1=x.measureText("Roda ").width,w2=x.measureText("AFETOS").width,x1=W/2-(w1+w2)/2;x.textAlign="left";x.fillStyle="#fff";x.fillText("Roda ",x1,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",x1+w1,140);x.textAlign=al}
   x.fillStyle="#d9c8e2";x.font="400 36px Outfit, sans-serif";x.fillText("Aponte a câmera e responda ao autodiagnóstico",W/2,200);
   x.fillStyle="#fff";x.fillRect(x0,y0,size,size);x.fillStyle="#2b1638";
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(x0+(k+2)*cell,y0+(r+2)*cell,cell,cell);
