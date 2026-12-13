@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa AFETOS · Felicidade se cultiva</title>
-<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja a sua roda e o mapa do seu grupo.">
+<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja o seu mapa e o do seu grupo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -96,7 +96,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <body>
 <header><div class="wrap">
 <div><h1>Mapa <span>AFETOS</span></h1><p class="sub">Felicidade se cultiva. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
-<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Minha roda</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
+<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
 <div class="err" id="cfgerr" hidden>O aplicativo ainda não está ligado ao banco de dados. Preencha o arquivo <b>config.js</b>.</div>
@@ -111,8 +111,8 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <li><b>O que é registrado:</b> as suas respostas às 30 afirmações, a data, o país, o estado, a cidade e o bairro onde você mora. Se você veio por convite de um grupo, registra-se também o grupo (com o setor e a instituição dele).</li>
 <li><b>O que não é registrado:</b> o seu nome, e-mail, telefone ou qualquer dado que identifique você. Não é preciso criar conta.</li>
 <li><b>Como os resultados aparecem:</b> sempre como médias de grupos e de locais. Nenhum recorte com menos de 3 respostas é exibido. Os dados, sem identificação, podem ser usados em estudos para validar o instrumento.</li>
-<li><b>O seu histórico:</b> a sua roda fica guardada só neste aparelho.</li>
-<li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode retirar a sua resposta depois, pela aba “Minha roda”, neste mesmo aparelho. Se não quiser que os seus resultados entrem na pesquisa, não faça o autodiagnóstico.</li>
+<li><b>O seu histórico:</b> o seu mapa fica guardado só neste aparelho.</li>
+<li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode retirar a sua resposta depois, pela aba “Meu mapa”, neste mesmo aparelho. Se não quiser que os seus resultados entrem na pesquisa, não faça o autodiagnóstico.</li>
 <li><b>Natureza:</b> é um instrumento de reflexão, ainda em validação científica, e não um diagnóstico. Não substitui um profissional de saúde.</li>
 <li id="resp"></li>
 </ul>
@@ -131,17 +131,17 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </section>
 
 <section id="v-minha-roda" hidden>
-<h2>Minha roda</h2>
-<p class="lead" id="me-lead">Responda ao autodiagnóstico para ver a sua roda.</p>
+<h2>Meu mapa</h2>
+<p class="lead" id="me-lead">Responda ao autodiagnóstico para ver o seu mapa.</p>
 <div class="grid">
-<div><svg class="radar" id="me-radar" role="img" aria-label="Gráfico de radar da sua roda AFETOS"></svg><div class="key" id="me-key"></div></div>
+<div><svg class="radar" id="me-radar" role="img" aria-label="Gráfico de radar do seu mapa AFETOS"></svg><div class="key" id="me-key"></div></div>
 <div><div class="rows" id="me-rows"></div><div class="step" id="me-step" hidden></div><div class="step" id="me-lembra" hidden></div><div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div></div>
 </div>
 </section>
 
 <section id="v-mapa" hidden>
 <h2 id="m-title">Mapa geral</h2>
-<p class="lead">A roda média de todas as respostas que cabem nos filtros. Cada recorte só mostra notas a partir de 3 respostas, para que ninguém seja identificado.</p>
+<p class="lead">O mapa médio de todas as respostas que cabem nos filtros. Cada recorte só mostra notas a partir de 3 respostas, para que ninguém seja identificado.</p>
 <div class="filters" id="filters"></div>
 <div class="stats" id="m-stats"></div>
 <div class="grid">
@@ -170,7 +170,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </section>
 
 <section id="v-telao" hidden>
-<div><svg class="radar" id="tv-radar" role="img" aria-label="Roda média do grupo"></svg></div>
+<div><svg class="radar" id="tv-radar" role="img" aria-label="Mapa médio do grupo"></svg></div>
 <div>
 <h2 id="tv-title">Mapa AFETOS</h2>
 <div><span class="count" id="tv-n">0</span> <span id="tv-nl" style="font-size:clamp(18px,2vw,32px)">respostas</span></div>
@@ -291,7 +291,7 @@ function renderQuiz(){
     d.q.map((q,j)=>{const i=step*5+j;return `<div class="q"><p>${j+1}. ${q}</p><div class="opts" role="group">${["0 · quase nunca","1 · às vezes","2 · quase sempre"].map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
   [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":ans.slice(i*5,i*5+5).every(x=>x!==null)?"done":"");
   $("prev").disabled=step===0;
-  $("next").textContent=step===5?"Enviar e ver minha roda":"Próxima dimensão";
+  $("next").textContent=step===5?"Enviar e ver meu mapa":"Próxima dimensão";
   updateNext();
 }
 function updateNext(){$("next").disabled=ans.slice(step*5,step*5+5).some(x=>x===null)}
@@ -333,7 +333,7 @@ function renderMe(){
   $("me-step").hidden=false;
   $("me-step").innerHTML=`<strong>Um passo pequeno.</strong> Não escolha automaticamente a menor nota${low.length===1?` (${low[0].n})`:""}: escolha a dimensão que, com honestidade, pareça importante e possível de mexer agora. Sugestões do “Mãos à obra”:<ul style="margin:8px 0 0;padding-inline-start:1.2em">${low.map(d=>`<li><b>${d.n}:</b> ${d.m}</li>`).join("")}</ul>`;
   renderLembrete(last);
-  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar da pesquisa</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: a roda de hoje aparecerá ao lado desta. "}“Retirar da pesquisa” apaga a resposta do mapa geral; ela continua aqui, só para você.</p>`;
+  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar da pesquisa</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar da pesquisa” apaga a resposta do mapa geral; ela continua aqui, só para você.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
   const h=store.get("afetos-hist")||[],r=h[+b.dataset.wd];if(!r)return;
@@ -348,7 +348,7 @@ const icsDate=d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T
 function renderLembrete(last){
   const d=new Date(last.at);d.setDate(d.getDate()+DIAS);d.setHours(9,0,0,0);
   const fim=new Date(d.getTime()+15*60000),link=last.grupo?linkOf(last.grupo):SITE+"/";
-  const titulo="Refazer o Mapa AFETOS",texto=`Já se passaram ${DIAS} dias. Refaça o autodiagnóstico e compare a sua roda: ${link}`;
+  const titulo="Refazer o Mapa AFETOS",texto=`Já se passaram ${DIAS} dias. Refaça o autodiagnóstico e compare o seu mapa: ${link}`;
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AFETOS//Mapa AFETOS//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT",
     `UID:afetos-${Date.now()}@felicidadenaoesorte.com.br`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")}`,
     `DTSTART:${icsDate(d)}`,`DTEND:${icsDate(fim)}`,`SUMMARY:${titulo}`,`DESCRIPTION:${texto.replace(/[,;]/g,m=>"\\"+m)}`,`URL:${link}`,
@@ -356,7 +356,7 @@ function renderLembrete(last){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${icsDate(d)}/${icsDate(fim)}&details=${encodeURIComponent(texto)}`;
   const el=$("me-lembra");el.hidden=false;
-  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> A felicidade se cultiva: volte em ${esc(fmtDate(d.toISOString()))} e compare a sua roda de hoje com a nova. Use este mesmo aparelho, para ver as duas rodas juntas.
+  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> A felicidade se cultiva: volte em ${esc(fmtDate(d.toISOString()))} e compare o seu mapa de hoje com o novo. Use este mesmo aparelho, para ver os dois mapas juntos.
 <div class="acts" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn sm" id="lb-ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}"${ios?"":` download="lembrete-mapa-afetos.ics"`}>Lembrar-me no calendário</a><a class="btn sm ghost" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a></div>`;
 }
 
@@ -441,7 +441,7 @@ async function telao(c){
     try{const st=await rpc("resumo",{p});
       $("tv-n").textContent=st.n||0;$("tv-nl").textContent=st.n===1?"resposta":"respostas";
       if(st.media){const avg=st.media.map(Number);radar($("tv-radar"),[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:""}],true);$("tv-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10));$("tv-wait").textContent=""}
-      else{radar($("tv-radar"),[],true);$("tv-rows").innerHTML="";$("tv-wait").textContent=`A roda aparece a partir de ${MIN} respostas.`}
+      else{radar($("tv-radar"),[],true);$("tv-rows").innerHTML="";$("tv-wait").textContent=`O mapa aparece a partir de ${MIN} respostas.`}
     }catch(e){}
   };
   tick();setInterval(tick,5000);
