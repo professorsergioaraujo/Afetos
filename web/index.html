@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roda AFETOS · Felicidade se cultiva</title>
+<title>Mapa AFETOS · Felicidade se cultiva</title>
 <meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja a sua roda e o mapa do seu grupo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -95,7 +95,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </head>
 <body>
 <header><div class="wrap">
-<div><h1>Roda <span>AFETOS</span></h1><p class="sub">Felicidade se cultiva. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
+<div><h1>Mapa <span>AFETOS</span></h1><p class="sub">Felicidade se cultiva. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
 <nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Minha roda</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
@@ -135,7 +135,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <p class="lead" id="me-lead">Responda ao autodiagnóstico para ver a sua roda.</p>
 <div class="grid">
 <div><svg class="radar" id="me-radar" role="img" aria-label="Gráfico de radar da sua roda AFETOS"></svg><div class="key" id="me-key"></div></div>
-<div><div class="rows" id="me-rows"></div><div class="step" id="me-step" hidden></div><div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div></div>
+<div><div class="rows" id="me-rows"></div><div class="step" id="me-step" hidden></div><div class="step" id="me-lembra" hidden></div><div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div></div>
 </div>
 </section>
 
@@ -172,7 +172,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <section id="v-telao" hidden>
 <div><svg class="radar" id="tv-radar" role="img" aria-label="Roda média do grupo"></svg></div>
 <div>
-<h2 id="tv-title">Roda AFETOS</h2>
+<h2 id="tv-title">Mapa AFETOS</h2>
 <div><span class="count" id="tv-n">0</span> <span id="tv-nl" style="font-size:clamp(18px,2vw,32px)">respostas</span></div>
 <div class="rows" id="tv-rows" style="margin-top:3vh"></div>
 <p id="tv-wait" style="font-size:clamp(18px,1.8vw,30px)"></p>
@@ -324,7 +324,7 @@ async function submit(){
 /* ---------- minha roda ---------- */
 function renderMe(){
   const h=(store.get("afetos-hist")||[]).filter(r=>Array.isArray(r.s)).sort((a,b)=>a.at<b.at?-1:1),last=h[h.length-1],first=h.length>1?h[0]:null;
-  if(!last){radar($("me-radar"),[]);$("me-rows").innerHTML="";$("me-key").innerHTML="";$("me-hist").innerHTML="";$("me-step").hidden=true;return}
+  if(!last){$("me-lembra").hidden=true;radar($("me-radar"),[]);$("me-rows").innerHTML="";$("me-key").innerHTML="";$("me-hist").innerHTML="";$("me-step").hidden=true;return}
   $("me-lead").textContent=`Última resposta em ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${last.gnome}”`:""}. Compare cada dimensão com ela mesma, não com as outras.`;
   const ser=[{v:last.s,c:"var(--acc)",fill:"var(--acc)",l:"Hoje"}];
   if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Início (${fmtDate(first.at)})`});
@@ -332,6 +332,7 @@ function renderMe(){
   const lo=Math.min(...last.s),low=D.filter((_,i)=>last.s[i]===lo);
   $("me-step").hidden=false;
   $("me-step").innerHTML=`<strong>Um passo pequeno.</strong> Não escolha automaticamente a menor nota${low.length===1?` (${low[0].n})`:""}: escolha a dimensão que, com honestidade, pareça importante e possível de mexer agora. Sugestões do “Mãos à obra”:<ul style="margin:8px 0 0;padding-inline-start:1.2em">${low.map(d=>`<li><b>${d.n}:</b> ${d.m}</li>`).join("")}</ul>`;
+  renderLembrete(last);
   $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar da pesquisa</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: a roda de hoje aparecerá ao lado desta. "}“Retirar da pesquisa” apaga a resposta do mapa geral; ela continua aqui, só para você.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
@@ -340,6 +341,24 @@ $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button
   b.disabled=true;
   try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a resposta foi retirada da pesquisa.";renderMe()}
   catch(err){b.disabled=false;$("wd-msg").textContent="Não foi possível retirar agora. Tente de novo em instantes."}});
+
+/* ---------- lembrete de 90 dias ---------- */
+const DIAS=90,pad2=n=>String(n).padStart(2,"0");
+const icsDate=d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+function renderLembrete(last){
+  const d=new Date(last.at);d.setDate(d.getDate()+DIAS);d.setHours(9,0,0,0);
+  const fim=new Date(d.getTime()+15*60000),link=last.grupo?linkOf(last.grupo):SITE+"/";
+  const titulo="Refazer o Mapa AFETOS",texto=`Já se passaram ${DIAS} dias. Refaça o autodiagnóstico e compare a sua roda: ${link}`;
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AFETOS//Mapa AFETOS//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    `UID:afetos-${Date.now()}@felicidadenaoesorte.com.br`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")}`,
+    `DTSTART:${icsDate(d)}`,`DTEND:${icsDate(fim)}`,`SUMMARY:${titulo}`,`DESCRIPTION:${texto.replace(/[,;]/g,m=>"\\"+m)}`,`URL:${link}`,
+    "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${titulo}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${icsDate(d)}/${icsDate(fim)}&details=${encodeURIComponent(texto)}`;
+  const el=$("me-lembra");el.hidden=false;
+  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> A felicidade se cultiva: volte em ${esc(fmtDate(d.toISOString()))} e compare a sua roda de hoje com a nova. Use este mesmo aparelho, para ver as duas rodas juntas.
+<div class="acts" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn sm" id="lb-ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}"${ios?"":` download="lembrete-mapa-afetos.ics"`}>Lembrar-me no calendário</a><a class="btn sm ghost" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a></div>`;
+}
 
 /* ---------- mapa ---------- */
 let mapFilt=store.get("afetos-filtros")||{},by=store.get("afetos-by")||"grupo",mapTimer=null,cmpRows=[],mapBusy=false;
@@ -392,7 +411,7 @@ function poster(cv,c,g){
   const q=qrOf(linkOf(c)),n=q.getModuleCount(),W=1200,H=1500,cell=Math.floor(860/(n+4)),size=cell*(n+4),x0=(W-size)/2,y0=250;
   cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle="#2b1638";x.fillRect(0,0,W,H);x.textAlign="center";
-  x.font="800 84px Outfit, sans-serif";{const al=x.textAlign,w1=x.measureText("Roda ").width,w2=x.measureText("AFETOS").width,x1=W/2-(w1+w2)/2;x.textAlign="left";x.fillStyle="#fff";x.fillText("Roda ",x1,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",x1+w1,140);x.textAlign=al}
+  x.font="800 84px Outfit, sans-serif";{const al=x.textAlign,w1=x.measureText("Mapa ").width,w2=x.measureText("AFETOS").width,x1=W/2-(w1+w2)/2;x.textAlign="left";x.fillStyle="#fff";x.fillText("Mapa ",x1,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",x1+w1,140);x.textAlign=al}
   x.fillStyle="#d9c8e2";x.font="400 36px Outfit, sans-serif";x.fillText("Aponte a câmera e responda ao autodiagnóstico",W/2,200);
   x.fillStyle="#fff";x.fillRect(x0,y0,size,size);x.fillStyle="#2b1638";
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(x0+(k+2)*cell,y0+(r+2)*cell,cell,cell);
