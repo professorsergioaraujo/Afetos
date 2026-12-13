@@ -413,24 +413,27 @@ $("csv").onclick=()=>{
 
 /* ---------- QR e cartaz ---------- */
 function qrOf(text){const q=qrcode(0,"M");q.addData(text);q.make();return q}
-function poster(cv,c,g){
-  const q=qrOf(linkOf(c)),n=q.getModuleCount(),W=1200,H=1500,cell=Math.floor(860/(n+4)),size=cell*(n+4),x0=(W-size)/2,y0=250;
+function poster(cv,c,g,img){
+  const q=qrOf(linkOf(c)),n=q.getModuleCount(),W=1200,cell=Math.floor(820/(n+4)),size=cell*(n+4),x0=(W-size)/2;
+  const ih=img?Math.round(1100*img.height/img.width):0,top=img?40+ih+40:0,y0=img?top+110:250,H=y0+size+(img?190:240);
   cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle="#2b1638";x.fillRect(0,0,W,H);x.textAlign="center";
-  x.font="800 84px Outfit, sans-serif";{const al=x.textAlign,w1=x.measureText("Mapa ").width,w2=x.measureText("AFETOS").width,x1=W/2-(w1+w2)/2;x.textAlign="left";x.fillStyle="#fff";x.fillText("Mapa ",x1,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",x1+w1,140);x.textAlign=al}
-  x.fillStyle="#d9c8e2";x.font="400 36px Outfit, sans-serif";x.fillText("Aponte a câmera e responda ao autodiagnóstico",W/2,200);
+  if(img){x.fillStyle="#fff";x.beginPath();x.roundRect?x.roundRect(30,20,W-60,ih+40,28):x.rect(30,20,W-60,ih+40);x.fill();x.drawImage(img,50,40,1100,ih)}
+  else{x.font="800 84px Outfit, sans-serif";const w1=x.measureText("Mapa ").width,w2=x.measureText("AFETOS").width,x1=W/2-(w1+w2)/2;x.textAlign="left";x.fillStyle="#fff";x.fillText("Mapa ",x1,140);x.fillStyle="#ff5a3c";x.fillText("AFETOS",x1+w1,140);x.textAlign="center"}
+  x.fillStyle="#d9c8e2";x.font="400 40px Outfit, sans-serif";x.fillText("Aponte a câmera e responda ao autodiagnóstico",W/2,y0-45);
   x.fillStyle="#fff";x.fillRect(x0,y0,size,size);x.fillStyle="#2b1638";
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(x0+(k+2)*cell,y0+(r+2)*cell,cell,cell);
   x.fillStyle="#f5b82e";x.font="800 60px Outfit, sans-serif";x.fillText(String(g.nome||c).slice(0,40),W/2,y0+size+100);
   x.fillStyle="#d9c8e2";x.font="400 34px Outfit, sans-serif";x.fillText([g.bairro,g.cidade,g.estado].filter(Boolean).join(" · ").slice(0,60),W/2,y0+size+155);
-  x.fillText("Felicidade não é sorte. É ciência.",W/2,y0+size+205);
+  if(!img)x.fillText("Felicidade não é sorte. É ciência.",W/2,y0+size+205);
 }
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function renderQR(c){
   const g=await loadGrupo(c);
   if(!g){$("qr-title").textContent="Grupo não encontrado";$("qr-msg").textContent=ready?"Confira o código do grupo e se ele está ativo.":"O app ainda não está ligado ao banco de dados.";return}
   $("qr-title").textContent=`QR Code: ${g.nome}`;$("qr-link").textContent=linkOf(c);
   if(document.fonts)try{await document.fonts.ready}catch(e){}
-  poster($("qr-canvas"),c,g);
+  poster($("qr-canvas"),c,g,await loadImg("didatica.png"));
   $("qr-png").href=$("qr-canvas").toDataURL("image/png");$("qr-png").download=`qr-afetos-${c}.png`;
   $("qr-tv").href=`?telao=${encodeURIComponent(c)}`;
   $("qr-copy").onclick=async()=>{try{await navigator.clipboard.writeText(linkOf(c));$("qr-msg").textContent="Link copiado."}catch(e){$("qr-msg").textContent=linkOf(c)}};
