@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 14/12/2026. **Concluído: 60% · Faltam: 40%**
+Atualizado em 14/12/2026. **Concluído: 64% · Faltam: 36%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -14,12 +14,12 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 3 | Grupos e eventos | 10% | 100% | 10,0 |
 | 4 | Marca e identidade | 5% | 100% | 5,0 |
 | 5 | Controle de acesso | 10% | 100% | 10,0 |
-| 6 | Validação em campo | 10% | 10% | 1,0 |
+| 6 | Validação em campo | 10% | 50% | 5,0 |
 | 7 | Operação e segurança | 10% | 20% | 2,0 |
 | 8 | Autonomia de gestão | 10% | 0% | 0,0 |
 | 9 | Análise e pesquisa | 10% | 15% | 1,5 |
 | 10 | Governança e ética | 5% | 10% | 0,5 |
-| | **Total** | **100%** | | **60%** |
+| | **Total** | **100%** | | **64%** |
 
 ---
 
@@ -55,12 +55,13 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Primeiro uso real do painel (2 gestores cadastrados)
 - Pendência operacional: criar no Supabase a conta de login de cada gestor cadastrado
 
-## 6. Validação em campo: 10%
+## 6. Validação em campo: 50%
 - [x] Grupos criados (Família Feliz, HunteRH, UFS, SEAD, Veraxs)
-- [ ] Teste com a família e com a HunteRH
+- [x] Testes em empresas: HunteRH (5 respostas) e Veraxs Comercial (7 respostas); família com 1 resposta
 - [ ] IV Seminário de Felicidade, UFS (15/12, 19h)
 - [ ] Encontro da Rede de Gestão de Pessoas, SEAD (16/12)
-- [ ] Ajustes a partir do que aparecer nos eventos
+- [x] 1º ajuste de campo: dados de grupo estavam abertos a todos → corrigido com o controle de acesso
+- [ ] Ajustes a partir do que aparecer nos eventos da UFS e da SEAD
 
 ## 7. Operação e segurança: 20%
 - [x] Senha do banco guardada só no cofre do GitHub
