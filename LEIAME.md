@@ -30,27 +30,29 @@ alimentam o mapa da felicidade por grupo, bairro, cidade, estado e país.
 3. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public** para `web/config.js`.
    Nunca coloque no app nem envie a ninguém a chave **service_role** nem a senha do banco.
 
-## 2. Criar um grupo
+## 2. Criar e organizar grupos (pelo painel, sem SQL)
 
-No Supabase, abra **Table Editor > grupos > Insert row** e preencha:
+Entre pela **Área do gestor** (canto superior direito) e abra o **Painel**.
 
-| Campo | Exemplo | Regra |
+- **+ Novo grupo**: informe a instituição ou empresa, o curso ou setor (opcional), o nome da turma, equipe ou evento, e a cidade e o estado. O código é gerado sozinho, com um final aleatório (ex.: `ufs-felicidade-turma-2027-1-k7m2p`). O link e o QR Code aparecem na hora.
+- **Editar**: muda nome, setor e local. O código, o link e o QR Code nunca mudam.
+- **Desativar**: o link deixa de aceitar respostas; as respostas já dadas ficam guardadas. Dá para reativar.
+- **Hierarquia**: o painel agrupa por instituição → curso ou setor → turma ou equipe.
+
+### Quem vê o quê
+
+| Papel | Vê | Pode |
 |---|---|---|
-| `codigo` | `palestra-recife-dez26` | Só letras minúsculas sem acento, números e hífen (3 a 40) |
-| `nome` | `Palestra Felicidade Não É Sorte` | Aparece para os participantes |
-| `bairro`, `cidade`, `estado`, `pais` | `Boa Viagem`, `Recife`, `PE`, `Brasil` | Cidade, estado e país são obrigatórios. Use a sigla do estado |
-| `setor`, `empresa` | opcionais | |
+| Participante | Só o próprio mapa (e o do grupo, se o gestor liberar) | Responder |
+| Gestor de grupo | Os grupos em que foi cadastrado | Liberar o mapa, abrir o telão, editar o grupo |
+| Gestor de instituição | Todos os grupos da instituição e o mapa da instituição | Criar e desativar grupos, cadastrar gestores dos grupos |
+| Administrador | Tudo, inclusive o mapa geral | Cadastrar gestores de instituição |
 
-Para encerrar um grupo, mude `ativo` para `false`: o link deixa de aceitar respostas e os dados continuam no mapa.
+Cada gestor precisa de uma conta de login com o mesmo e-mail: **Supabase → Authentication → Users → Add user** (marque *Auto Confirm User*). A lista de gestores no painel mostra se a conta já foi criada. Depois do primeiro acesso, a pessoa troca a senha na própria Área do gestor.
 
-Ou pelo SQL Editor:
+### Manter o banco ativo
 
-```sql
-insert into grupos (codigo, nome, bairro, cidade, estado, pais)
-values ('palestra-recife-dez26', 'Palestra Felicidade Não É Sorte', 'Boa Viagem', 'Recife', 'PE', 'Brasil');
-```
-
-Depois, abra `https://afetos.felicidadenaoesorte.com.br/?qr=palestra-recife-dez26` para baixar o cartaz.
+O Supabase gratuito pausa depois de 7 dias sem uso. A rotina **Manter o banco ativo** (GitHub → Actions) consulta o banco a cada 3 dias. O GitHub desliga rotinas agendadas depois de 60 dias sem nenhuma alteração no repositório: se isso acontecer, abra Actions → Manter o banco ativo → *Enable workflow*.
 
 ## 3. Publicação (GitHub Pages)
 
