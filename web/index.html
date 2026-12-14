@@ -84,6 +84,21 @@ td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:start}
 td.h{font-weight:600}
 .scroll{overflow-x:auto}
+.pbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.gf{margin-bottom:18px}.opc{font-weight:400;color:var(--soft)}
+.inst{margin-top:26px}.inst:first-child{margin-top:6px}
+.inst-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.inst-h h3{margin:0;font-size:20px}
+.setor{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:700;padding-top:14px!important}
+tr.off td{opacity:.55}
+.acts{white-space:nowrap}.acts>*{margin:2px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tag.ok{color:#1d7a4f;border-color:#bfe5d1;background:#eefaf3}.tag.no{color:#a3471f;border-color:#f3d2c2;background:#fff4ee}
+.lnkbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-weight:400;color:var(--ink)}
+@media(max-width:640px){#p-grupos thead{display:none}#p-grupos table,#p-grupos tbody,#p-grupos tr,#p-grupos td{display:block;width:100%}
+#p-grupos tr{padding:10px 0;border-bottom:1px solid var(--line)}#p-grupos td{border:0;padding:4px 0;text-align:left}#p-grupos td:nth-child(2):not([colspan])::before{content:"Respostas: ";color:var(--soft)}
+#p-grupos .acts{white-space:normal;display:flex;flex-wrap:wrap;gap:6px}#p-grupos .acts>*{margin:0}#p-grupos td.setor{padding-top:16px!important}}
+.lnkbox code{background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:8px;word-break:break-all;font-size:14px}
 .msg{min-height:1.5em;color:var(--acc);font-weight:600;margin-top:10px}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:22px}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -164,20 +179,40 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div><svg class="radar" id="g-radar" role="img" aria-label="Gráfico de radar do seu grupo"></svg><div class="key" id="g-key"></div></div>
 <div><div class="rows" id="g-rows"></div><p class="note">A barra mostra a média; as marcas finas, a menor e a maior nota.</p></div>
 </div>
+<div id="g-comp" class="scroll"></div>
 <p class="note" id="g-status"></p>
 </section>
 
 <section id="v-painel" hidden>
 <h2>Painel</h2>
 <p class="lead" id="p-lead">Os grupos que você acompanha. O mapa de cada grupo é visto por você; os participantes só o veem se você liberar.</p>
-<div id="p-admin" hidden style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><a class="btn sm" href="#mapa">Mapa geral</a><a class="btn sm ghost" href="?telao=geral">Telão geral</a></div>
-<div class="scroll"><table id="p-grupos"></table></div>
-<div class="msg" id="p-msg" role="status"></div>
-<div id="p-gestores" hidden style="margin-top:30px">
-<h3>Gestores</h3>
-<p class="note" style="margin-top:0">O gestor precisa ter uma conta criada no Supabase (Authentication → Users → Add user) com o mesmo e-mail. Ele verá só os grupos cadastrados aqui.</p>
+<div class="pbar"><span id="p-admin" hidden><a class="btn sm" href="#mapa">Mapa geral</a> <a class="btn sm ghost" href="?telao=geral">Telão geral</a></span><button class="sm" id="p-novo" hidden>+ Novo grupo</button></div>
+<form id="gf" class="card gf" hidden>
+<h3 id="gf-tit" style="margin-top:0">Novo grupo</h3>
+<div class="form">
+<div><label class="f" for="gf-emp">Instituição ou empresa</label><input id="gf-emp" list="gf-emps" maxlength="60" autocomplete="off"><select id="gf-emp-sel" hidden></select><datalist id="gf-emps"></datalist></div>
+<div><label class="f" for="gf-setor">Curso ou setor <span class="opc">(opcional)</span></label><input id="gf-setor" list="gf-setores" maxlength="60" autocomplete="off"><datalist id="gf-setores"></datalist></div>
+<div><label class="f" for="gf-nome">Turma, equipe ou evento</label><input id="gf-nome" maxlength="80" required placeholder="ex.: Turma 2027.1"></div>
+<div><label class="f" for="gf-cidade">Cidade</label><input id="gf-cidade" maxlength="60" required></div>
+<div><label class="f" for="gf-estado">Estado</label><input id="gf-estado" maxlength="40" required placeholder="ex.: SE"></div>
+<div><label class="f" for="gf-bairro">Bairro <span class="opc">(opcional)</span></label><input id="gf-bairro" maxlength="60"></div>
+</div>
+<p class="note" id="gf-cod"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="submit" id="gf-ok">Criar grupo</button><button type="button" class="ghost" id="gf-cancel">Cancelar</button></div>
+</form>
+<div class="msg" id="p-msg" role="status" aria-live="polite"></div>
+<div id="p-grupos"></div>
+<div id="p-gestores" hidden style="margin-top:34px">
+<h3>Gestores de grupo</h3>
+<p class="note" style="margin-top:0" id="g-nota"></p>
 <form id="g-form" class="form" style="align-items:end;margin-bottom:12px"><div><label class="f" for="g-email">E-mail do gestor</label><input type="email" id="g-email" required></div><div><label class="f" for="g-grupo">Grupo</label><select id="g-grupo"></select></div><div><button type="submit" class="sm">Cadastrar gestor</button></div></form>
 <div class="scroll"><table id="g-lista"></table></div>
+</div>
+<div id="p-ginst" hidden style="margin-top:34px">
+<h3>Gestores de instituição</h3>
+<p class="note" style="margin-top:0">Veem o mapa da instituição inteira, criam grupos nela e cadastram os gestores desses grupos. Ideal para coordenação de curso, RH ou reitoria.</p>
+<form id="gi-form" class="form" style="align-items:end;margin-bottom:12px"><div><label class="f" for="gi-email">E-mail</label><input type="email" id="gi-email" required></div><div><label class="f" for="gi-inst">Instituição ou empresa</label><input id="gi-inst" list="gf-emps" required maxlength="60" autocomplete="off"></div><div><button type="submit" class="sm">Cadastrar</button></div></form>
+<div class="scroll"><table id="gi-lista"></table></div>
 </div>
 </section>
 
@@ -185,7 +220,8 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <h2>Acesso de gestores</h2>
 <div id="adm-out"><p class="lead">Área para gestores de grupos e administradores do Mapa AFETOS. Participantes veem apenas o próprio mapa: cada um cuida da sua felicidade.</p>
 <form id="adm-form" class="form" style="max-width:640px;align-items:end"><div><label class="f" for="adm-email">E-mail</label><input type="email" id="adm-email" autocomplete="username" required></div><div><label class="f" for="adm-pass">Senha</label><input type="password" id="adm-pass" autocomplete="current-password" required></div><div><button type="submit" id="adm-go">Entrar</button></div></form></div>
-<div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#painel">Abrir o painel</a><button class="ghost sm" id="adm-sair">Sair</button></div></div>
+<div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#painel">Abrir o painel</a><button class="ghost sm" id="adm-sair">Sair</button></div>
+<form id="pw-form" class="form" style="max-width:640px;align-items:end;margin-top:28px"><div style="grid-column:1/-1"><h3 style="margin:0">Trocar minha senha</h3></div><div><label class="f" for="pw-1">Nova senha</label><input type="password" id="pw-1" autocomplete="new-password" minlength="8" required></div><div><label class="f" for="pw-2">Repita a nova senha</label><input type="password" id="pw-2" autocomplete="new-password" minlength="8" required></div><div><button type="submit" class="sm" id="pw-go">Trocar senha</button></div></form></div>
 <div class="msg" id="adm-msg" role="status"></div>
 </section>
 
@@ -269,9 +305,9 @@ async function authReq(grant,body){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.error||"falha");return j}
 function salvaSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(sess&&sess.email)||""};store.set("afetos-admin",sess)}
 async function token(){if(!sess)return null;if(Date.now()>sess.exp){try{salvaSess(await authReq("refresh_token",{refresh_token:sess.rt}))}catch(e){sair();return null}}return sess.at}
-function sair(){sess=null;souAdmin=false;souGestor=false;painelSel=null;try{localStorage.removeItem("afetos-admin")}catch(e){}aplicaPapel()}
-let souGestor=false;
-async function verificaPapel(){souAdmin=false;souGestor=false;if(sess&&ready){try{const r=await rpc("meu_papel",{});souAdmin=!!r.admin;souGestor=!!(r.gestor||r.admin)}catch(e){}}aplicaPapel();return souGestor}
+function sair(){sess=null;souAdmin=false;souGestor=false;minhasInst=[];painelSel=null;try{localStorage.removeItem("afetos-admin")}catch(e){}aplicaPapel()}
+let souGestor=false,minhasInst=[];
+async function verificaPapel(){souAdmin=false;souGestor=false;minhasInst=[];if(sess&&ready){try{const r=await rpc("meu_papel",{});souAdmin=!!r.admin;souGestor=!!(r.gestor||r.admin);minhasInst=r.instituicoes||[]}catch(e){}}aplicaPapel();return souGestor}
 async function verificaAdmin(){await verificaPapel();return souAdmin}
 
 async function rpc(fn,args){
@@ -529,47 +565,130 @@ async function carregaGrupoHist(){
 let grupoTimer=null;
 async function renderGrupo(){
   const c=grupoAtual();
-  if(!c){$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
+  if(!c){$("g-comp").innerHTML="";$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
     $("g-status").textContent="O mapa de grupo aparece para quem entra pelo link ou pelo QR Code do grupo.";return}
-  $("g-title").textContent=`Mapa do grupo: ${c.nome}`;
-  let st;try{st=await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
+  $("g-title").textContent=c.inst?`Mapa da instituição: ${c.inst}`:`Mapa do grupo: ${c.nome}`;
+  if(c.inst)renderComp(c.inst);else $("g-comp").innerHTML="";
+  let st;try{st=c.inst?await rpc("resumo_instituicao",{p_instituicao:c.inst}):await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
     $("g-status").textContent=String(e.code).includes("nao_autorizado")?"O mapa deste grupo não está liberado. Quem decide é o gestor do grupo.":"Não foi possível carregar o mapa do grupo agora.";return}
   $("g-status").textContent="";
   if(!st||!st.media){
     $("g-stats").innerHTML=`<div><span class="big">${st&&st.n||0}</span><small>${st&&st.n===1?"resposta":"respostas"}: aguardando ao menos ${MIN} para mostrar as notas</small></div>`;
     radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";return}
   const avg=st.media.map(Number),lo=avg.indexOf(Math.min(...avg)),hi=avg.indexOf(Math.max(...avg));
-  $("g-stats").innerHTML=`<div><span class="big">${st.n}</span><small>respostas no grupo</small></div><div><span class="big">${D[hi].k}</span><small>maior média: ${D[hi].n} (${num(avg[hi])})</small></div><div><span class="big">${D[lo].k}</span><small>menor média: ${D[lo].n} (${num(avg[lo])})</small></div><div><span class="live">atualiza sozinho</span><small>última resposta ${esc(fmtDate(st.ultima))}</small></div>`;
+  $("g-stats").innerHTML=`<div><span class="big">${st.n}</span><small>respostas ${c.inst?"na instituição":"no grupo"}</small></div><div><span class="big">${D[hi].k}</span><small>maior média: ${D[hi].n} (${num(avg[hi])})</small></div><div><span class="big">${D[lo].k}</span><small>menor média: ${D[lo].n} (${num(avg[lo])})</small></div><div><span class="live">atualiza sozinho</span><small>última resposta ${esc(fmtDate(st.ultima))}</small></div>`;
   const ser=[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:"Média do grupo"}];
-  const h=(store.get("afetos-hist")||[]).filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
+  const h=c.inst?[]:(store.get("afetos-hist")||[]).filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
   radar($("g-radar"),ser);$("g-key").innerHTML=keyHtml(ser);$("g-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
 }
 
 /* ---------- painel do gestor ---------- */
-let pGrupos=[];
+let pGrupos=[],pGest=[],pInst=[],gfEdit=null;
+async function renderComp(inst){
+  let rs=[];try{rs=await rpc("comparar_instituicao",{p_instituicao:inst,p_por:"grupo"})||[]}catch(e){}
+  $("g-comp").innerHTML=rs.length?`<h3>Grupos da instituição</h3><table><thead><tr><th>Grupo</th><th>Respostas</th>${D.map(d=>`<th title="${d.n}">${d.k}</th>`).join("")}</tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.rotulo)}</td><td>${r.n}</td>${["a","f","e","t","o","s"].map(k=>`<td>${r[k]==null?"–":num(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">Médias só aparecem em grupos com ${MIN} ou mais respostas.</p>`:""}
+const podeCriar=()=>souAdmin||minhasInst.length>0;
+const instKey=s=>String(s||"").trim().toLowerCase();
+const gereInst=e=>souAdmin||minhasInst.some(i=>instKey(i)===instKey(e));
+function linkBox(c){const l=linkOf(c);return `<span class="lnkbox"><code>${esc(l)}</code><button type="button" class="sm ghost" data-copy="${esc(l)}">Copiar link</button><a class="btn sm ghost" href="?qr=${encodeURIComponent(c)}" target="_blank" rel="noopener">QR Code</a></span>`}
 async function renderPainel(){
   if(!souGestor)return;
-  $("p-admin").hidden=!souAdmin;$("p-gestores").hidden=!souAdmin;
+  $("p-admin").hidden=!souAdmin;$("p-novo").hidden=!podeCriar();document.querySelector(".pbar").hidden=!souAdmin&&!podeCriar();
+  $("g-nota").textContent=souAdmin?"O gestor vê só os grupos cadastrados aqui. Ele precisa de uma conta de login com o mesmo e-mail: crie em Supabase → Authentication → Users → Add user (marque Auto Confirm User).":"O gestor vê só os grupos cadastrados aqui. Ele entra com uma conta de login com o mesmo e-mail, criada pelo administrador do Mapa AFETOS.";
+  $("p-gestores").hidden=!podeCriar();$("p-ginst").hidden=!souAdmin;
+  $("p-lead").textContent=souAdmin?"Você é administrador: vê e organiza todos os grupos. Os participantes só veem o mapa de um grupo se ele for liberado."
+    :minhasInst.length?`Você é gestor de ${minhasInst.join(", ")}: cria grupos, vê o mapa da instituição e libera o mapa de cada grupo para os participantes.`
+    :"Os grupos que você acompanha. O mapa de cada grupo é visto por você; os participantes só o veem se você liberar.";
   try{pGrupos=await rpc("meus_grupos",{})||[]}catch(e){$("p-msg").textContent="Não foi possível carregar os grupos.";return}
-  $("p-grupos").innerHTML=pGrupos.length?`<thead><tr><th>Grupo</th><th>Respostas</th><th>Mapa para os participantes</th><th></th></tr></thead><tbody>${pGrupos.map((g,i)=>`<tr><td><b>${esc(g.nome)}</b><br><span class="note" style="margin:0">${esc([g.empresa,g.setor].filter(Boolean).join(" · "))}</span></td><td>${g.n}</td><td><label class="chk" style="font-weight:400"><input type="checkbox" data-lib="${i}"${g.mapa_liberado?" checked":""}> ${g.mapa_liberado?"liberado":"fechado"}</label></td><td style="white-space:nowrap"><button class="sm" data-ver="${i}">Ver mapa</button> <a class="btn sm ghost" href="?telao=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">Telão</a> <a class="btn sm ghost" href="?qr=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">QR</a></td></tr>`).join("")}</tbody>`:`<tbody><tr><td>Nenhum grupo vinculado a esta conta ainda.</td></tr></tbody>`;
+  // agrupa por instituição → curso/setor
+  const insts=[];pGrupos.forEach((g,i)=>{const k=instKey(g.empresa);let b=insts.find(x=>x.k===k);if(!b){b={k,nome:g.empresa||"",gs:[]};insts.push(b)}b.gs.push(i)});
+  minhasInst.forEach(n=>{if(!insts.some(x=>x.k===instKey(n)))insts.push({k:instKey(n),nome:n,gs:[]})});
+  insts.sort((a,b)=>(!a.nome)-(!b.nome)||a.nome.localeCompare(b.nome,"pt-BR"));
+  $("p-grupos").innerHTML=insts.length?insts.map(b=>{
+    let setor=null;
+    const rows=b.gs.map(i=>{const g=pGrupos[i];let h="";
+      if((g.setor||"")!==setor){setor=g.setor||"";if(setor)h+=`<tr><td colspan="4" class="setor">${esc(setor)}</td></tr>`}
+      return h+`<tr${g.ativo?"":` class="off"`}><td><b>${esc(g.nome)}</b>${g.ativo?"":` <span class="tag no">desativado</span>`}<br><span class="note" style="margin:0">${esc([g.cidade,g.estado].filter(Boolean).join("/"))} · código ${esc(g.codigo)}</span></td><td>${g.n}</td><td><label class="chk" style="font-weight:400"><input type="checkbox" data-lib="${i}"${g.mapa_liberado?" checked":""}${g.ativo?"":" disabled"}> ${g.mapa_liberado?"liberado":"fechado"}</label></td><td class="acts"><button class="sm" data-ver="${i}">Ver mapa</button> <a class="btn sm ghost" href="?telao=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">Telão</a> <button class="sm ghost" data-link="${i}">Link e QR</button> <button class="sm ghost" data-ed="${i}">Editar</button>${g.pode_editar?` <button class="sm ghost" data-at="${i}">${g.ativo?"Desativar":"Reativar"}</button>`:""}</td></tr><tr hidden data-lk="${i}"><td colspan="4">${linkBox(g.codigo)}</td></tr>`}).join("");
+    const gi=b.nome&&gereInst(b.nome);
+    return `<div class="inst"><div class="inst-h"><h3>${esc(b.nome||"Sem instituição")}</h3><span>${gi?`<button class="sm" data-inst="${esc(b.nome)}">Mapa da instituição</button> `:""}${gi&&podeCriar()?`<button class="sm ghost" data-novo="${esc(b.nome)}">+ Grupo aqui</button>`:""}</span></div><div class="scroll"><table>${rows?`<thead><tr><th>Grupo</th><th>Respostas</th><th>Mapa para os participantes</th><th></th></tr></thead><tbody>${rows}</tbody>`:`<tbody><tr><td class="note">Nenhum grupo ainda. Use “+ Grupo aqui”.</td></tr></tbody>`}</table></div></div>`}).join("")
+    :`<p class="note">Nenhum grupo vinculado a esta conta ainda.</p>`;
+  // sugestões do formulário
+  const emps=[...new Set(pGrupos.map(g=>g.empresa).filter(Boolean).concat(minhasInst))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  $("gf-emps").innerHTML=emps.map(e=>`<option value="${esc(e)}">`).join("");
+  $("gf-emp-sel").innerHTML=minhasInst.map(e=>`<option>${esc(e)}</option>`).join("");
+  $("gf-setores").innerHTML=[...new Set(pGrupos.map(g=>g.setor).filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join("");
+  if(podeCriar()){
+    $("g-grupo").innerHTML=pGrupos.filter(g=>g.pode_editar&&g.ativo).map(g=>`<option value="${esc(g.codigo)}">${esc([g.empresa,g.nome].filter(Boolean).join(" · "))}</option>`).join("");
+    try{pGest=await rpc("gestores_listar",{})||[]}catch(e){pGest=[]}
+    $("g-lista").innerHTML=pGest.length?`<thead><tr><th>Gestor</th><th>Grupo</th><th>Conta de login</th><th></th></tr></thead><tbody>${pGest.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc([x.empresa,x.nome].filter(Boolean).join(" · "))}</td><td>${contaTag(x.conta)}</td><td><button class="sm ghost" data-rm="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de grupo cadastrado.</td></tr></tbody>`;
+  }
   if(souAdmin){
-    $("g-grupo").innerHTML=pGrupos.map(g=>`<option value="${esc(g.codigo)}">${esc(g.nome)}</option>`).join("");
-    let gs=[];try{gs=await rpc("gestores_listar",{})||[]}catch(e){}
-    $("g-lista").innerHTML=gs.length?`<thead><tr><th>Gestor</th><th>Grupo</th><th></th></tr></thead><tbody>${gs.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.nome)}</td><td><button class="sm ghost" data-rm="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor cadastrado.</td></tr></tbody>`;
-    $("g-lista").dataset.rows=JSON.stringify(gs);
+    try{pInst=await rpc("gestores_inst_listar",{})||[]}catch(e){pInst=[]}
+    $("gi-lista").innerHTML=pInst.length?`<thead><tr><th>Gestor</th><th>Instituição</th><th>Conta de login</th><th></th></tr></thead><tbody>${pInst.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.instituicao)}</td><td>${contaTag(x.conta)}</td><td><button class="sm ghost" data-rmi="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de instituição cadastrado.</td></tr></tbody>`;
   }
 }
+const contaTag=c=>c===true?`<span class="tag ok">criada</span>`:c===false?`<span class="tag no">falta criar</span>`:"";
+const pmsg=(t,html)=>{$("p-msg")[html?"innerHTML":"textContent"]=t};
+const errTxt=e=>{const c=String(e&&e.code||"");return c.includes("nao_autorizado")?"Sem permissão para isso.":c.includes("email_invalido")?"E-mail inválido.":c.includes("nome_obrigatorio")?"Informe o nome do grupo.":c.includes("local_incompleto")?"Informe cidade e estado.":c.includes("instituicao_obrigatoria")?"Informe a instituição.":"Não foi possível agora. Tente de novo."};
+function abreForm(g,inst){
+  gfEdit=g||null;const f=$("gf");f.hidden=false;
+  $("gf-tit").textContent=g?"Editar grupo":"Novo grupo";$("gf-ok").textContent=g?"Salvar alterações":"Criar grupo";
+  const fixa=!souAdmin&&!g;$("gf-emp").hidden=fixa;$("gf-emp-sel").hidden=!fixa;
+  $("gf-emp").disabled=!!g&&!souAdmin;
+  const base=g||pGrupos.find(x=>inst&&instKey(x.empresa)===instKey(inst))||{};
+  $("gf-emp").value=g?g.empresa||"":inst||"";if(fixa&&inst)$("gf-emp-sel").value=minhasInst.find(i=>instKey(i)===instKey(inst))||minhasInst[0];
+  $("gf-setor").value=g?g.setor||"":"";$("gf-nome").value=g?g.nome:"";
+  $("gf-cidade").value=base.cidade||"";$("gf-estado").value=base.estado||"";$("gf-bairro").value=g?g.bairro||"":"";
+  $("gf-cod").textContent=g?`Código: ${g.codigo}. O código, o link e o QR Code não mudam ao editar.`:"O código do grupo é gerado automaticamente, com um final aleatório que ninguém consegue adivinhar.";
+  f.scrollIntoView({block:"start",behavior:"smooth"});setTimeout(()=>(g||inst?$("gf-nome"):$("gf-emp").hidden?$("gf-setor"):$("gf-emp")).focus({preventScroll:true}),300)}
+$("p-novo").onclick=()=>abreForm(null,minhasInst.length===1&&!souAdmin?minhasInst[0]:"");
+$("gf-cancel").onclick=()=>{$("gf").hidden=true;gfEdit=null};
+$("gf").addEventListener("submit",async e=>{e.preventDefault();const b=$("gf-ok");b.disabled=true;
+  const v=id=>$(id).value.trim();
+  try{
+    if(gfEdit){await rpc("grupo_editar",{p_codigo:gfEdit.codigo,p_nome:v("gf-nome"),p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro"),p_empresa:souAdmin?v("gf-emp"):null});
+      pmsg(`Grupo “${esc(v("gf-nome"))}” atualizado.`,1)}
+    else{const emp=$("gf-emp-sel").hidden?v("gf-emp"):$("gf-emp-sel").value;
+      const r=await rpc("grupo_criar",{p_nome:v("gf-nome"),p_empresa:emp,p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro")});
+      pmsg(`Grupo “${esc(v("gf-nome"))}” criado. Envie este link ou o QR Code aos participantes:${linkBox(r.codigo)}`,1)}
+    $("gf").hidden=true;gfEdit=null;await renderPainel();$("p-msg").scrollIntoView({block:"center",behavior:"smooth"})}
+  catch(err){pmsg(errTxt(err))}
+  b.disabled=false});
+$("v-painel").addEventListener("click",async e=>{
+  const cp=e.target.closest("button[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);cp.textContent="Copiado ✓"}catch(err){prompt("Copie o link:",cp.dataset.copy)}return}
+  const nv=e.target.closest("button[data-novo]");if(nv){abreForm(null,nv.dataset.novo);return}
+  const ins=e.target.closest("button[data-inst]");if(ins){painelSel={inst:ins.dataset.inst,nome:ins.dataset.inst,lib:true};aplicaPapel();location.hash="grupo";return}});
 $("p-grupos").addEventListener("change",async e=>{const c=e.target.closest("input[data-lib]");if(!c)return;const g=pGrupos[+c.dataset.lib];
-  c.disabled=true;try{await rpc("liberar_mapa",{p_codigo:g.codigo,p_liberado:c.checked});$("p-msg").textContent=c.checked?`Mapa de “${g.nome}” liberado para os participantes.`:`Mapa de “${g.nome}” fechado para os participantes.`}
-  catch(err){c.checked=!c.checked;$("p-msg").textContent="Não foi possível alterar agora."}renderPainel()});
-$("p-grupos").addEventListener("click",e=>{const b=e.target.closest("button[data-ver]");if(!b)return;const g=pGrupos[+b.dataset.ver];
-  painelSel={codigo:g.codigo,nome:g.nome,lib:true};aplicaPapel();location.hash="grupo"});
+  c.disabled=true;try{await rpc("liberar_mapa",{p_codigo:g.codigo,p_liberado:c.checked});pmsg(c.checked?`Mapa de “${g.nome}” liberado para os participantes.`:`Mapa de “${g.nome}” fechado para os participantes.`)}
+  catch(err){c.checked=!c.checked;pmsg("Não foi possível alterar agora.")}renderPainel()});
+$("p-grupos").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-ver]");if(b){const g=pGrupos[+b.dataset.ver];painelSel={codigo:g.codigo,nome:g.nome,lib:true};aplicaPapel();location.hash="grupo";return}
+  const l=e.target.closest("button[data-link]");if(l){const r=$("p-grupos").querySelector(`tr[data-lk="${l.dataset.link}"]`);r.hidden=!r.hidden;return}
+  const ed=e.target.closest("button[data-ed]");if(ed){abreForm(pGrupos[+ed.dataset.ed]);return}
+  const at=e.target.closest("button[data-at]");if(at){const g=pGrupos[+at.dataset.at];
+    if(g.ativo&&at.dataset.ok!=="1"){at.dataset.ok="1";at.textContent="Confirmar: desativar";pmsg(`Desativar “${g.nome}”: o link deixa de aceitar respostas. As respostas já dadas continuam guardadas, e dá para reativar depois.`);return}
+    try{await rpc("grupo_ativar",{p_codigo:g.codigo,p_ativo:!g.ativo});pmsg(g.ativo?`Grupo “${g.nome}” desativado.`:`Grupo “${g.nome}” reativado.`)}catch(err){pmsg(errTxt(err))}renderPainel()}});
 $("g-form").addEventListener("submit",async e=>{e.preventDefault();
-  try{await rpc("gestor_definir",{p_email:$("g-email").value,p_grupo:$("g-grupo").value,p_ativo:true});$("g-email").value="";$("p-msg").textContent="Gestor cadastrado."}
-  catch(err){$("p-msg").textContent=String(err.code).includes("email_invalido")?"E-mail inválido.":"Não foi possível cadastrar."}renderPainel()});
-$("g-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const x=JSON.parse($("g-lista").dataset.rows||"[]")[+b.dataset.rm];
+  try{await rpc("gestor_definir",{p_email:$("g-email").value,p_grupo:$("g-grupo").value,p_ativo:true});$("g-email").value="";pmsg("Gestor cadastrado.")}
+  catch(err){pmsg(errTxt(err))}renderPainel()});
+$("g-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const x=pGest[+b.dataset.rm];
   if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar";return}
-  try{await rpc("gestor_definir",{p_email:x.email,p_grupo:x.grupo,p_ativo:false});$("p-msg").textContent="Gestor removido."}catch(err){$("p-msg").textContent="Não foi possível remover."}renderPainel()});
+  try{await rpc("gestor_definir",{p_email:x.email,p_grupo:x.grupo,p_ativo:false});pmsg("Gestor removido.")}catch(err){pmsg(errTxt(err))}renderPainel()});
+$("gi-form").addEventListener("submit",async e=>{e.preventDefault();
+  try{await rpc("gestor_inst_definir",{p_email:$("gi-email").value,p_instituicao:$("gi-inst").value,p_ativo:true});$("gi-email").value="";$("gi-inst").value="";pmsg("Gestor de instituição cadastrado.")}
+  catch(err){pmsg(errTxt(err))}renderPainel()});
+$("gi-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-rmi]");if(!b)return;const x=pInst[+b.dataset.rmi];
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar";return}
+  try{await rpc("gestor_inst_definir",{p_email:x.email,p_instituicao:x.instituicao,p_ativo:false});pmsg("Gestor de instituição removido.")}catch(err){pmsg(errTxt(err))}renderPainel()});
+$("pw-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("pw-1").value,b=$("pw-2").value;
+  if(a.length<8){$("adm-msg").textContent="A senha precisa ter ao menos 8 caracteres.";return}
+  if(a!==b){$("adm-msg").textContent="As duas senhas não conferem.";return}
+  $("pw-go").disabled=true;
+  try{const tk=await token();const r=await fetch(`${API()}/auth/v1/user`,{method:"PUT",headers:{apikey:CFG.key,"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({password:a})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||"falha");
+    $("pw-1").value="";$("pw-2").value="";$("adm-msg").textContent="Senha trocada. Use a nova senha no próximo acesso."}
+  catch(err){$("adm-msg").textContent=/different|same/i.test(err.message)?"A nova senha precisa ser diferente da atual.":/weak|short|least/i.test(err.message)?"Senha fraca demais. Use ao menos 8 caracteres, misturando letras e números.":"Não foi possível trocar a senha agora."}
+  $("pw-go").disabled=false});
 
 /* ---------- papel (participante, gestor ou administrador) ---------- */
 function aplicaPapel(){
