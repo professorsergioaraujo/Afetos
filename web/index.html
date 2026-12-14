@@ -35,7 +35,7 @@ p.lead{color:var(--soft);margin:0 0 20px;max-width:70ch}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:18px;padding:20px}
 label.f{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
-input[type=text],select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
+input[type=text],input[type=email],input[type=password],select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button,a.btn{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;background:var(--acc);color:#fff;display:inline-flex;align-items:center;text-decoration:none}
 button.ghost,a.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
@@ -102,7 +102,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <body>
 <header><div class="wrap">
 <div><h1><img src="simbolo.svg" alt=""><span style="color:#fff">Mapa <span>AFETOS</span></span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
-<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#mapa" id="t-mapa">Mapa geral</a></nav>
+<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#grupo" id="t-grupo" hidden>Meu grupo</a><a href="#mapa" hidden id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
 <div class="err" id="cfgerr" hidden>O aplicativo ainda não está ligado ao banco de dados. Preencha o arquivo <b>config.js</b>.</div>
@@ -143,6 +143,25 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div><svg class="radar" id="me-radar" role="img" aria-label="Gráfico de radar do seu mapa AFETOS"></svg><div class="key" id="me-key"></div></div>
 <div><div class="rows" id="me-rows"></div><div class="step" id="me-step" hidden></div><div class="step" id="me-lembra" hidden></div><div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div></div>
 </div>
+</section>
+
+<section id="v-grupo" hidden>
+<h2 id="g-title">Meu grupo</h2>
+<p class="lead">O mapa médio do seu grupo. As notas só aparecem a partir de 3 respostas, para que ninguém seja identificado.</p>
+<div class="stats" id="g-stats"></div>
+<div class="grid">
+<div><svg class="radar" id="g-radar" role="img" aria-label="Gráfico de radar do seu grupo"></svg><div class="key" id="g-key"></div></div>
+<div><div class="rows" id="g-rows"></div><p class="note">A barra mostra a média; as marcas finas, a menor e a maior nota.</p></div>
+</div>
+<p class="note" id="g-status"></p>
+</section>
+
+<section id="v-admin" hidden>
+<h2>Acesso do administrador</h2>
+<div id="adm-out"><p class="lead">O mapa geral, com todos os grupos, filtros e comparações, é restrito aos administradores do Mapa AFETOS. Participantes veem o próprio mapa e o mapa do seu grupo.</p>
+<form id="adm-form" class="form" style="max-width:640px;align-items:end"><div><label class="f" for="adm-email">E-mail</label><input type="email" id="adm-email" autocomplete="username" required></div><div><label class="f" for="adm-pass">Senha</label><input type="password" id="adm-pass" autocomplete="current-password" required></div><div><button type="submit" id="adm-go">Entrar</button></div></form></div>
+<div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#mapa">Abrir o mapa geral</a><a class="btn sm ghost" href="?telao=geral">Telão geral</a><button class="ghost sm" id="adm-sair">Sair</button></div></div>
+<div class="msg" id="adm-msg" role="status"></div>
 </section>
 
 <section id="v-mapa" hidden>
@@ -186,7 +205,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde.</p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="#admin" class="lnk" id="adm-link">Acesso do administrador</a></p></footer>
 </main>
 
 <script src="config.js"></script>
@@ -217,9 +236,21 @@ $("cfgerr").hidden=ready;
 $("resp").innerHTML=`<b>Responsável pela pesquisa:</b> ${esc(CFG.responsavel||"")}${CFG.contato?`. Contato: ${esc(CFG.contato)}`:""}.`;
 
 /* ---------- API ---------- */
+/* ---------- administrador (Supabase Auth) ---------- */
+let sess=store.get("afetos-admin"),souAdmin=false;
+const API=()=>CFG.url.replace(/\/$/,"");
+async function authReq(grant,body){
+  const r=await fetch(`${API()}/auth/v1/token?grant_type=${grant}`,{method:"POST",headers:{apikey:CFG.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.error||"falha");return j}
+function salvaSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(sess&&sess.email)||""};store.set("afetos-admin",sess)}
+async function token(){if(!sess)return null;if(Date.now()>sess.exp){try{salvaSess(await authReq("refresh_token",{refresh_token:sess.rt}))}catch(e){sair();return null}}return sess.at}
+function sair(){sess=null;souAdmin=false;try{localStorage.removeItem("afetos-admin")}catch(e){}aplicaPapel()}
+async function verificaAdmin(){souAdmin=false;if(sess&&ready){try{souAdmin=(await rpc("sou_admin",{}))===true}catch(e){}}aplicaPapel();return souAdmin}
+
 async function rpc(fn,args){
   if(!ready)throw new Error("sem_config");
-  const r=await fetch(`${CFG.url.replace(/\/$/,"")}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({apikey:CFG.key,"Content-Type":"application/json"},/^eyJ/.test(CFG.key)?{Authorization:"Bearer "+CFG.key}:{}),body:JSON.stringify(args||{})});
+  const tk=await token();
+  const r=await fetch(`${API()}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({apikey:CFG.key,"Content-Type":"application/json"},tk?{Authorization:"Bearer "+tk}:/^eyJ/.test(CFG.key)?{Authorization:"Bearer "+CFG.key}:{}),body:JSON.stringify(args||{})});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok){const e=new Error((j&&j.message)||("http_"+r.status));e.code=(j&&j.message)||"";throw e}
   return j;
@@ -324,7 +355,7 @@ async function submit(){
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
   $("msg").textContent="";ans=Array(30).fill(null);store.set("afetos-draft",ans);step=0;renderQuiz();
   mapFilt=m==="grupo"?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
-  location.hash="minha-roda";
+  aplicaPapel();location.hash="minha-roda";
 }
 
 /* ---------- minha roda ---------- */
@@ -370,6 +401,7 @@ function renderLembrete(last){
 let mapFilt=store.get("afetos-filtros")||{},by=store.get("afetos-by")||"grupo",mapTimer=null,cmpRows=[],mapBusy=false;
 const labelOf=(f,r)=>r.rotulo||r.valor;
 async function renderMap(){
+  if(!souAdmin)return;
   if(mapBusy||!ready){if(!ready)$("m-status").textContent="";return}
   mapBusy=true;
   try{
@@ -442,11 +474,12 @@ async function renderQR(c){
 async function telao(c){
   document.body.classList.add("tv");
   const g=c&&c!=="geral"?await loadGrupo(c):null;
+  if(!g&&!(await verificaAdmin())){$("tv-title").textContent=c&&c!=="geral"?"Grupo não encontrado":"Acesso restrito ao administrador";document.querySelector(".tvqr").hidden=true;$("tv-wait").textContent=c&&c!=="geral"?"Confira o link do telão.":"Entre como administrador em “Acesso do administrador” e abra o telão de novo.";return}
   $("tv-title").textContent=g?g.nome:"Mapa geral AFETOS";
   if(g)$("tv-qr").innerHTML=qrOf(linkOf(c)).createSvgTag({cellSize:4,margin:2,scalable:true});else document.querySelector(".tvqr").hidden=true;
   const p=g?{grupo:c}:{};
   const tick=async()=>{
-    try{const st=await rpc("resumo",{p});
+    try{const st=g?await rpc("resumo_grupo",{p_codigo:c}):await rpc("resumo",{p});
       $("tv-n").textContent=st.n||0;$("tv-nl").textContent=st.n===1?"resposta":"respostas";
       if(st.media){const avg=st.media.map(Number);radar($("tv-radar"),[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:""}],true);$("tv-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10));$("tv-wait").textContent=""}
       else{radar($("tv-radar"),[],true);$("tv-rows").innerHTML="";$("tv-wait").textContent=`O mapa aparece a partir de ${MIN} respostas.`}
@@ -455,12 +488,53 @@ async function telao(c){
   tick();setInterval(tick,5000);
 }
 
+/* ---------- meu grupo ---------- */
+function grupoAtual(){
+  if(chosen&&grupo)return{codigo:chosen,nome:grupo.nome};
+  const h=(store.get("afetos-hist")||[]).filter(r=>r.grupo);const r=h[h.length-1];
+  return r?{codigo:r.grupo,nome:r.gnome||r.grupo}:null}
+let grupoTimer=null;
+async function renderGrupo(){
+  const c=grupoAtual();
+  if(!c){$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
+    $("g-status").textContent="O mapa de grupo aparece para quem entra pelo link ou pelo QR Code do grupo.";return}
+  $("g-title").textContent=`Mapa do grupo: ${c.nome}`;
+  let st;try{st=await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-status").textContent="Não foi possível carregar o mapa do grupo agora.";return}
+  $("g-status").textContent="";
+  if(!st||!st.media){
+    $("g-stats").innerHTML=`<div><span class="big">${st&&st.n||0}</span><small>${st&&st.n===1?"resposta":"respostas"}: aguardando ao menos ${MIN} para mostrar as notas</small></div>`;
+    radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";return}
+  const avg=st.media.map(Number),lo=avg.indexOf(Math.min(...avg)),hi=avg.indexOf(Math.max(...avg));
+  $("g-stats").innerHTML=`<div><span class="big">${st.n}</span><small>respostas no grupo</small></div><div><span class="big">${D[hi].k}</span><small>maior média: ${D[hi].n} (${num(avg[hi])})</small></div><div><span class="big">${D[lo].k}</span><small>menor média: ${D[lo].n} (${num(avg[lo])})</small></div><div><span class="live">atualiza sozinho</span><small>última resposta ${esc(fmtDate(st.ultima))}</small></div>`;
+  const ser=[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:"Média do grupo"}];
+  const h=(store.get("afetos-hist")||[]).filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
+  radar($("g-radar"),ser);$("g-key").innerHTML=keyHtml(ser);$("g-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
+}
+
+/* ---------- papel (participante ou administrador) ---------- */
+function aplicaPapel(){
+  $("t-mapa").hidden=!souAdmin;$("t-grupo").hidden=!grupoAtual();
+  $("adm-out").hidden=souAdmin;$("adm-in").hidden=!souAdmin;$("adm-who").textContent=sess&&sess.email||"";
+  $("adm-link").textContent=souAdmin?"Administrador: sair":"Acesso do administrador";
+}
+$("adm-form").addEventListener("submit",async e=>{e.preventDefault();
+  $("adm-go").disabled=true;$("adm-msg").textContent="Entrando…";
+  try{salvaSess(await authReq("password",{email:$("adm-email").value.trim(),password:$("adm-pass").value}));$("adm-pass").value="";
+    if(await verificaAdmin()){$("adm-msg").textContent="";location.hash="mapa"}
+    else{sair();$("adm-msg").textContent="Esta conta não tem acesso de administrador."}}
+  catch(err){$("adm-msg").textContent="E-mail ou senha incorretos."}
+  $("adm-go").disabled=false});
+$("adm-sair").onclick=()=>{sair();location.hash="responder"};
+$("adm-link").addEventListener("click",e=>{if(souAdmin){e.preventDefault();sair();location.hash="responder"}});
+
 /* ---------- rotas ---------- */
-const views=["responder","minha-roda","mapa"];
+const views=["responder","minha-roda","grupo","mapa","admin"];
 function route(){
   let v=location.hash.slice(1);if(!views.includes(v))v="responder";
-  views.forEach(x=>{$("v-"+x).hidden=x!==v;const t=$("t-"+x);x===v?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current")});
-  clearInterval(mapTimer);
+  if(v==="mapa"&&!souAdmin)v="admin";
+  views.forEach(x=>{$("v-"+x).hidden=x!==v;const t=$("t-"+x);if(t)x===v?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current")});
+  clearInterval(mapTimer);clearInterval(grupoTimer);
+  if(v==="grupo"){renderGrupo();grupoTimer=setInterval(()=>{if(!document.hidden)renderGrupo()},20000)}
   if(v==="responder")renderBanner();
   if(v==="minha-roda")renderMe();
   if(v==="mapa"){renderMap();mapTimer=setInterval(()=>{if(!document.hidden)renderMap()},20000)}
@@ -470,8 +544,9 @@ const ro=new ResizeObserver(()=>{if(!$("v-minha-roda").hidden)renderMe()});ro.ob
 if(qs.get("telao")!==null){views.forEach(x=>$("v-"+x).hidden=true);$("v-telao").hidden=false;telao(norm(qs.get("telao")))}
 else if(qs.get("qr")){views.forEach(x=>$("v-"+x).hidden=true);$("v-qr").hidden=false;document.querySelector("nav").hidden=true;renderQR(norm(qs.get("qr")))}
 else{
-  addEventListener("hashchange",route);renderQuiz();route();
-  if(chosen)loadGrupo(chosen).then(g=>{grupo=g;grupoLoaded=true;renderBanner();
+  addEventListener("hashchange",route);renderQuiz();aplicaPapel();route();
+  if(sess)verificaAdmin().then(()=>route());
+  if(chosen)loadGrupo(chosen).then(g=>{grupo=g;grupoLoaded=true;renderBanner();aplicaPapel();
     if(g&&!store.get("afetos-loc")&&!locI.peek().bairro){preLoc={pais:g.pais,estado:g.estado,cidade:g.cidade,bairro:""};if(BR)locI.set(preLoc)}});
 }
 }

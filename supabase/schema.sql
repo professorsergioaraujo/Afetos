@@ -114,8 +114,25 @@ begin
   return found;
 end $$;
 
--- Resumo de um recorte. As notas só aparecem com 3 ou mais respostas.
-create or replace function public.resumo(p jsonb default '{}'::jsonb)
+-- Administradores: e-mails de contas do Supabase Auth que podem ver o mapa geral.
+create table if not exists public.admins (
+  email     text primary key check (email = lower(email)),
+  criado_em timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+revoke all on public.admins from anon, authenticated;
+
+create or replace function public._eh_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where email = lower(coalesce(auth.jwt() ->> 'email', '')))
+$$;
+
+-- O app pergunta se quem está logado é administrador.
+create or replace function public.sou_admin()
+returns boolean language sql stable security definer set search_path = public as $$ select public._eh_admin() $$;
+
+-- Resumo de um recorte (interno). As notas só aparecem com 3 ou mais respostas.
+create or replace function public._resumo(p jsonb default '{}'::jsonb)
 returns json language sql stable security definer set search_path = public as $$
   with x as (select * from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb)))
   select case when count(*) < 3 then json_build_object('n', count(*))
@@ -129,8 +146,8 @@ returns json language sql stable security definer set search_path = public as $$
   end from x
 $$;
 
--- Comparação por nível (pais, estado, cidade, bairro, empresa, setor, grupo). Médias só com 3 ou mais respostas.
-create or replace function public.comparar(p jsonb default '{}'::jsonb, p_por text default 'grupo')
+-- Comparação por nível (interno). Médias só com 3 ou mais respostas.
+create or replace function public._comparar(p jsonb default '{}'::jsonb, p_por text default 'grupo')
 returns table (valor text, rotulo text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language sql stable security definer set search_path = public as $$
   with x as (
@@ -156,9 +173,37 @@ language sql stable security definer set search_path = public as $$
   from x group by chave order by count(*) desc, 2
 $$;
 
--- Só as funções acima ficam disponíveis para o app.
-revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb) from public, anon, authenticated;
+-- Mapa geral, filtros e comparação: só administradores.
+create or replace function public.resumo(p jsonb default '{}'::jsonb)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  return public._resumo(p);
+end $$;
+
+create or replace function public.comparar(p jsonb default '{}'::jsonb, p_por text default 'grupo')
+returns table (valor text, rotulo text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  return query select * from public._comparar(p, p_por);
+end $$;
+
+-- Mapa de UM grupo: quem tem o link (código) do grupo vê só o dele.
+create or replace function public.resumo_grupo(p_codigo text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare c text := lower(trim(coalesce(p_codigo, '')));
+begin
+  if not exists (select 1 from public.grupos where codigo = c) then raise exception 'grupo_inexistente'; end if;
+  return public._resumo(jsonb_build_object('grupo', c));
+end $$;
+
+-- Só as funções públicas abaixo ficam disponíveis para o app.
+revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb), public._eh_admin(),
+  public._resumo(jsonb), public._comparar(jsonb, text) from public, anon, authenticated;
 revoke all on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
-  public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text) from public;
+  public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
+  public.resumo_grupo(text), public.sou_admin() from public;
 grant execute on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
-  public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text) to anon, authenticated;
+  public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
+  public.resumo_grupo(text), public.sou_admin() to anon, authenticated;
