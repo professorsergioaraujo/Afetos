@@ -22,6 +22,10 @@ jobs:
           select 'gestores_cadastrados:', (select count(*) from public.gestores);
           select 'gestores_distintos:', (select count(distinct email) from public.gestores);
           select 'gestores_com_conta_confirmada:', (select count(distinct g.email) from public.gestores g join auth.users u on lower(u.email) = g.email where u.email_confirmed_at is not null);
+          select 'funcoes_novas_9_de_9:', count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('grupo_criar','grupo_editar','grupo_ativar','gestores_inst_listar','gestor_inst_definir','resumo_instituicao','comparar_instituicao','_tem_conta','_novo_codigo');
+          select 'le_contas_de_login:', public._tem_conta((select email from public.admins limit 1));
+          select 'codigo_aleatorio_ok:', public._novo_codigo('Teste Ação 2027') ~ '^teste-acao-2027-[a-z0-9]{5}$';
+          select 'anon_nao_cria_grupo:', not has_function_privilege('anon', 'public._novo_codigo(text)', 'execute');
           select 'respostas_por_grupo:', coalesce(grupo,'(sem grupo)'), count(*) from public.respostas group by 2 order by 2;
           SQL
           URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
