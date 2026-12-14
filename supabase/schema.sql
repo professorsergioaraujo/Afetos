@@ -19,6 +19,8 @@ create table if not exists public.grupos (
   criado_em  timestamptz not null default now()
 );
 comment on table public.grupos is 'Grupos convidados (palestras, turmas, equipes). Cada grupo tem um link e um QR Code.';
+-- O gestor do grupo decide se os participantes podem ver o mapa do grupo.
+alter table public.grupos add column if not exists mapa_liberado boolean not null default false;
 
 create table if not exists public.respostas (
   id              uuid primary key default gen_random_uuid(),
@@ -74,7 +76,8 @@ $$;
 create or replace function public.grupo_info(p_codigo text)
 returns json language sql stable security definer set search_path = public as $$
   select json_build_object('codigo', codigo, 'nome', nome, 'setor', setor, 'empresa', empresa,
-                           'bairro', bairro, 'cidade', cidade, 'estado', estado, 'pais', pais)
+                           'bairro', bairro, 'cidade', cidade, 'estado', estado, 'pais', pais,
+                           'mapa_liberado', mapa_liberado)
   from public.grupos where codigo = lower(p_codigo) and ativo
 $$;
 
@@ -131,6 +134,85 @@ $$;
 create or replace function public.sou_admin()
 returns boolean language sql stable security definer set search_path = public as $$ select public._eh_admin() $$;
 
+-- Gestores: líderes que acompanham um ou mais grupos (cadastrados pelo administrador).
+create table if not exists public.gestores (
+  email     text not null check (email = lower(email)),
+  grupo     text not null references public.grupos(codigo) on delete cascade,
+  criado_em timestamptz not null default now(),
+  primary key (email, grupo)
+);
+alter table public.gestores enable row level security;
+revoke all on public.gestores from anon, authenticated;
+
+create or replace function public._email()
+returns text language sql stable as $$ select lower(coalesce(auth.jwt() ->> 'email', '')) $$;
+
+-- Gestor do grupo (ou administrador).
+create or replace function public._gere_grupo(c text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public._eh_admin() or exists (select 1 from public.gestores where email = public._email() and email <> '' and grupo = lower(c))
+$$;
+
+-- Pode ver o mapa do grupo: gestor, administrador, ou qualquer um se o gestor liberou.
+create or replace function public._ve_grupo(c text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public._gere_grupo(c) or exists (select 1 from public.grupos where codigo = lower(c) and mapa_liberado)
+$$;
+
+-- Papel de quem está logado.
+create or replace function public.meu_papel()
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('email', public._email(), 'admin', public._eh_admin(),
+    'gestor', public._eh_admin() or exists (select 1 from public.gestores where email = public._email() and email <> ''))
+$$;
+
+-- Grupos que o gestor acompanha (o administrador vê todos).
+create or replace function public.meus_grupos()
+returns table (codigo text, nome text, empresa text, setor text, cidade text, estado text, mapa_liberado boolean, n bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public._email() = '' then raise exception 'nao_autorizado'; end if;
+  return query
+    select g.codigo, g.nome, g.empresa, g.setor, g.cidade, g.estado, g.mapa_liberado,
+           (select count(*) from public.respostas r where r.grupo = g.codigo)
+    from public.grupos g
+    where g.ativo and (public._eh_admin() or exists (select 1 from public.gestores x where x.grupo = g.codigo and x.email = public._email()))
+    order by g.empresa nulls last, g.nome;
+end $$;
+
+-- O gestor libera ou fecha o mapa do grupo para os participantes.
+create or replace function public.liberar_mapa(p_codigo text, p_liberado boolean)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public._gere_grupo(p_codigo) then raise exception 'nao_autorizado'; end if;
+  update public.grupos set mapa_liberado = coalesce(p_liberado, false) where codigo = lower(p_codigo);
+  return found;
+end $$;
+
+-- Administrador: lista, cadastra e remove gestores.
+create or replace function public.gestores_listar()
+returns table (email text, grupo text, nome text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  return query select x.email, x.grupo, g.nome from public.gestores x join public.grupos g on g.codigo = x.grupo order by x.email, g.nome;
+end $$;
+
+create or replace function public.gestor_definir(p_email text, p_grupo text, p_ativo boolean)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+declare e text := lower(trim(coalesce(p_email, '')));
+begin
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email_invalido'; end if;
+  if p_ativo then
+    if not exists (select 1 from public.grupos where codigo = lower(p_grupo)) then raise exception 'grupo_inexistente'; end if;
+    insert into public.gestores (email, grupo) values (e, lower(p_grupo)) on conflict do nothing;
+  else
+    delete from public.gestores where email = e and grupo = lower(p_grupo);
+  end if;
+  return true;
+end $$;
+
 -- Resumo de um recorte (interno). As notas só aparecem com 3 ou mais respostas.
 create or replace function public._resumo(p jsonb default '{}'::jsonb)
 returns json language sql stable security definer set search_path = public as $$
@@ -177,13 +259,7 @@ $$;
 create or replace function public.resumo(p jsonb default '{}'::jsonb)
 returns json language plpgsql stable security definer set search_path = public as $$
 begin
-  -- Sem login, só é aceito o recorte de UM grupo existente (quem tem o código do grupo).
-  if not public._eh_admin() then
-    if p is null or (select count(*) from jsonb_object_keys(p)) <> 1 or p->>'grupo' is null
-       or not exists (select 1 from public.grupos where codigo = p->>'grupo') then
-      raise exception 'nao_autorizado';
-    end if;
-  end if;
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
   return public._resumo(p);
 end $$;
 
@@ -195,21 +271,25 @@ begin
   return query select * from public._comparar(p, p_por);
 end $$;
 
--- Mapa de UM grupo: quem tem o link (código) do grupo vê só o dele.
+-- Mapa de UM grupo: gestor e administrador; participantes só se o gestor liberou.
 create or replace function public.resumo_grupo(p_codigo text)
 returns json language plpgsql stable security definer set search_path = public as $$
 declare c text := lower(trim(coalesce(p_codigo, '')));
 begin
   if not exists (select 1 from public.grupos where codigo = c) then raise exception 'grupo_inexistente'; end if;
+  if not public._ve_grupo(c) then raise exception 'nao_autorizado'; end if;
   return public._resumo(jsonb_build_object('grupo', c));
 end $$;
 
 -- Só as funções públicas abaixo ficam disponíveis para o app.
 revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb), public._eh_admin(),
-  public._resumo(jsonb), public._comparar(jsonb, text) from public, anon, authenticated;
+  public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text)
+  from public, anon, authenticated;
 revoke all on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
-  public.resumo_grupo(text), public.sou_admin() from public;
+  public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
+  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean) from public;
 grant execute on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
-  public.resumo_grupo(text), public.sou_admin() to anon, authenticated;
+  public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
+  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean) to anon, authenticated;

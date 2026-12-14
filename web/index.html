@@ -102,7 +102,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <body>
 <header><div class="wrap">
 <div><h1><img src="simbolo.svg" alt=""><span style="color:#fff">Mapa <span>AFETOS</span></span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
-<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#grupo" id="t-grupo" hidden>Meu grupo</a><a href="#mapa" hidden id="t-mapa">Mapa geral</a></nav>
+<nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#grupo" id="t-grupo" hidden>Meu grupo</a><a href="#painel" id="t-painel" hidden>Painel</a><a href="#mapa" hidden id="t-mapa">Mapa geral</a></nav>
 </div></header>
 <main class="wrap">
 <div class="err" id="cfgerr" hidden>O aplicativo ainda não está ligado ao banco de dados. Preencha o arquivo <b>config.js</b>.</div>
@@ -156,11 +156,25 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <p class="note" id="g-status"></p>
 </section>
 
+<section id="v-painel" hidden>
+<h2>Painel</h2>
+<p class="lead" id="p-lead">Os grupos que você acompanha. O mapa de cada grupo é visto por você; os participantes só o veem se você liberar.</p>
+<div id="p-admin" hidden style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><a class="btn sm" href="#mapa">Mapa geral</a><a class="btn sm ghost" href="?telao=geral">Telão geral</a></div>
+<div class="scroll"><table id="p-grupos"></table></div>
+<div class="msg" id="p-msg" role="status"></div>
+<div id="p-gestores" hidden style="margin-top:30px">
+<h3>Gestores</h3>
+<p class="note" style="margin-top:0">O gestor precisa ter uma conta criada no Supabase (Authentication → Users → Add user) com o mesmo e-mail. Ele verá só os grupos cadastrados aqui.</p>
+<form id="g-form" class="form" style="align-items:end;margin-bottom:12px"><div><label class="f" for="g-email">E-mail do gestor</label><input type="email" id="g-email" required></div><div><label class="f" for="g-grupo">Grupo</label><select id="g-grupo"></select></div><div><button type="submit" class="sm">Cadastrar gestor</button></div></form>
+<div class="scroll"><table id="g-lista"></table></div>
+</div>
+</section>
+
 <section id="v-admin" hidden>
-<h2>Acesso do administrador</h2>
-<div id="adm-out"><p class="lead">O mapa geral, com todos os grupos, filtros e comparações, é restrito aos administradores do Mapa AFETOS. Participantes veem o próprio mapa e o mapa do seu grupo.</p>
+<h2>Acesso de gestores</h2>
+<div id="adm-out"><p class="lead">Área para gestores de grupos e administradores do Mapa AFETOS. Participantes veem apenas o próprio mapa: cada um cuida da sua felicidade.</p>
 <form id="adm-form" class="form" style="max-width:640px;align-items:end"><div><label class="f" for="adm-email">E-mail</label><input type="email" id="adm-email" autocomplete="username" required></div><div><label class="f" for="adm-pass">Senha</label><input type="password" id="adm-pass" autocomplete="current-password" required></div><div><button type="submit" id="adm-go">Entrar</button></div></form></div>
-<div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#mapa">Abrir o mapa geral</a><a class="btn sm ghost" href="?telao=geral">Telão geral</a><button class="ghost sm" id="adm-sair">Sair</button></div></div>
+<div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#painel">Abrir o painel</a><button class="ghost sm" id="adm-sair">Sair</button></div></div>
 <div class="msg" id="adm-msg" role="status"></div>
 </section>
 
@@ -197,7 +211,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <section id="v-telao" hidden>
 <div><svg class="radar" id="tv-radar" role="img" aria-label="Mapa médio do grupo"></svg></div>
 <div>
-<h2 id="tv-title">Mapa AFETOS</h2>
+<h2 id="tv-title">Mapa AFETOS</h2><p id="tv-lock" hidden style="font-size:clamp(16px,1.6vw,24px);color:#d9c8e2;margin:6px 0 0">O mapa deste grupo é restrito. Entre em “Acesso de gestores”, neste navegador, e abra o telão de novo.</p>
 <div><span class="count" id="tv-n">0</span> <span id="tv-nl" style="font-size:clamp(18px,2vw,32px)">respostas</span></div>
 <div class="rows" id="tv-rows" style="margin-top:3vh"></div>
 <p id="tv-wait" style="font-size:clamp(18px,1.8vw,30px)"></p>
@@ -205,7 +219,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="#admin" class="lnk" id="adm-link">Acesso do administrador</a></p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
 </main>
 
 <script src="config.js"></script>
@@ -244,8 +258,10 @@ async function authReq(grant,body){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.error||"falha");return j}
 function salvaSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(sess&&sess.email)||""};store.set("afetos-admin",sess)}
 async function token(){if(!sess)return null;if(Date.now()>sess.exp){try{salvaSess(await authReq("refresh_token",{refresh_token:sess.rt}))}catch(e){sair();return null}}return sess.at}
-function sair(){sess=null;souAdmin=false;try{localStorage.removeItem("afetos-admin")}catch(e){}aplicaPapel()}
-async function verificaAdmin(){souAdmin=false;if(sess&&ready){try{souAdmin=(await rpc("sou_admin",{}))===true}catch(e){}}aplicaPapel();return souAdmin}
+function sair(){sess=null;souAdmin=false;souGestor=false;painelSel=null;try{localStorage.removeItem("afetos-admin")}catch(e){}aplicaPapel()}
+let souGestor=false;
+async function verificaPapel(){souAdmin=false;souGestor=false;if(sess&&ready){try{const r=await rpc("meu_papel",{});souAdmin=!!r.admin;souGestor=!!(r.gestor||r.admin)}catch(e){}}aplicaPapel();return souGestor}
+async function verificaAdmin(){await verificaPapel();return souAdmin}
 
 async function rpc(fn,args){
   if(!ready)throw new Error("sem_config");
@@ -474,32 +490,39 @@ async function renderQR(c){
 async function telao(c){
   document.body.classList.add("tv");
   const g=c&&c!=="geral"?await loadGrupo(c):null;
-  if(!g&&!(await verificaAdmin())){$("tv-title").textContent=c&&c!=="geral"?"Grupo não encontrado":"Acesso restrito ao administrador";document.querySelector(".tvqr").hidden=true;$("tv-wait").textContent=c&&c!=="geral"?"Confira o link do telão.":"Entre como administrador em “Acesso do administrador” e abra o telão de novo.";return}
+  if(sess)await verificaPapel();
+  if(!g&&!souAdmin){$("tv-title").textContent=c&&c!=="geral"?"Grupo não encontrado":"Acesso restrito ao administrador";document.querySelector(".tvqr").hidden=true;$("tv-wait").textContent=c&&c!=="geral"?"Confira o link do telão.":"Entre como administrador em “Acesso do administrador” e abra o telão de novo.";return}
   $("tv-title").textContent=g?g.nome:"Mapa geral AFETOS";
   if(g)$("tv-qr").innerHTML=qrOf(linkOf(c)).createSvgTag({cellSize:4,margin:2,scalable:true});else document.querySelector(".tvqr").hidden=true;
   const p=g?{grupo:c}:{};
   const tick=async()=>{
-    try{const st=g?await rpc("resumo_grupo",{p_codigo:c}):await rpc("resumo",{p});
+    try{const st=g?await rpc("resumo_grupo",{p_codigo:c}):await rpc("resumo",{p});$("tv-lock").hidden=true;
       $("tv-n").textContent=st.n||0;$("tv-nl").textContent=st.n===1?"resposta":"respostas";
       if(st.media){const avg=st.media.map(Number);radar($("tv-radar"),[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:""}],true);$("tv-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10));$("tv-wait").textContent=""}
       else{radar($("tv-radar"),[],true);$("tv-rows").innerHTML="";$("tv-wait").textContent=`O mapa aparece a partir de ${MIN} respostas.`}
-    }catch(e){}
+    }catch(e){if(String(e.code).includes("nao_autorizado")){$("tv-lock").hidden=false;$("tv-wait").textContent="";radar($("tv-radar"),[],true);$("tv-rows").innerHTML=""}}
   };
   tick();setInterval(tick,5000);
 }
 
 /* ---------- meu grupo ---------- */
+let painelSel=null,grupoHist=null;
 function grupoAtual(){
-  if(chosen&&grupo)return{codigo:chosen,nome:grupo.nome};
-  const h=(store.get("afetos-hist")||[]).filter(r=>r.grupo);const r=h[h.length-1];
-  return r?{codigo:r.grupo,nome:r.gnome||r.grupo}:null}
+  if(painelSel)return painelSel;
+  if(chosen&&grupo)return{codigo:chosen,nome:grupo.nome,lib:!!grupo.mapa_liberado};
+  if(grupoHist)return grupoHist;
+  return null}
+async function carregaGrupoHist(){
+  const h=(store.get("afetos-hist")||[]).filter(r=>r.grupo);const r=h[h.length-1];if(!r||chosen)return;
+  const g=await loadGrupo(r.grupo);if(g)grupoHist={codigo:r.grupo,nome:g.nome,lib:!!g.mapa_liberado};aplicaPapel()}
 let grupoTimer=null;
 async function renderGrupo(){
   const c=grupoAtual();
   if(!c){$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
     $("g-status").textContent="O mapa de grupo aparece para quem entra pelo link ou pelo QR Code do grupo.";return}
   $("g-title").textContent=`Mapa do grupo: ${c.nome}`;
-  let st;try{st=await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-status").textContent="Não foi possível carregar o mapa do grupo agora.";return}
+  let st;try{st=await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
+    $("g-status").textContent=String(e.code).includes("nao_autorizado")?"O mapa deste grupo não está liberado. Quem decide é o gestor do grupo.":"Não foi possível carregar o mapa do grupo agora.";return}
   $("g-status").textContent="";
   if(!st||!st.media){
     $("g-stats").innerHTML=`<div><span class="big">${st&&st.n||0}</span><small>${st&&st.n===1?"resposta":"respostas"}: aguardando ao menos ${MIN} para mostrar as notas</small></div>`;
@@ -511,29 +534,58 @@ async function renderGrupo(){
   radar($("g-radar"),ser);$("g-key").innerHTML=keyHtml(ser);$("g-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
 }
 
-/* ---------- papel (participante ou administrador) ---------- */
+/* ---------- painel do gestor ---------- */
+let pGrupos=[];
+async function renderPainel(){
+  if(!souGestor)return;
+  $("p-admin").hidden=!souAdmin;$("p-gestores").hidden=!souAdmin;
+  try{pGrupos=await rpc("meus_grupos",{})||[]}catch(e){$("p-msg").textContent="Não foi possível carregar os grupos.";return}
+  $("p-grupos").innerHTML=pGrupos.length?`<thead><tr><th>Grupo</th><th>Respostas</th><th>Mapa para os participantes</th><th></th></tr></thead><tbody>${pGrupos.map((g,i)=>`<tr><td><b>${esc(g.nome)}</b><br><span class="note" style="margin:0">${esc([g.empresa,g.setor].filter(Boolean).join(" · "))}</span></td><td>${g.n}</td><td><label class="chk" style="font-weight:400"><input type="checkbox" data-lib="${i}"${g.mapa_liberado?" checked":""}> ${g.mapa_liberado?"liberado":"fechado"}</label></td><td style="white-space:nowrap"><button class="sm" data-ver="${i}">Ver mapa</button> <a class="btn sm ghost" href="?telao=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">Telão</a> <a class="btn sm ghost" href="?qr=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">QR</a></td></tr>`).join("")}</tbody>`:`<tbody><tr><td>Nenhum grupo vinculado a esta conta ainda.</td></tr></tbody>`;
+  if(souAdmin){
+    $("g-grupo").innerHTML=pGrupos.map(g=>`<option value="${esc(g.codigo)}">${esc(g.nome)}</option>`).join("");
+    let gs=[];try{gs=await rpc("gestores_listar",{})||[]}catch(e){}
+    $("g-lista").innerHTML=gs.length?`<thead><tr><th>Gestor</th><th>Grupo</th><th></th></tr></thead><tbody>${gs.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.nome)}</td><td><button class="sm ghost" data-rm="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor cadastrado.</td></tr></tbody>`;
+    $("g-lista").dataset.rows=JSON.stringify(gs);
+  }
+}
+$("p-grupos").addEventListener("change",async e=>{const c=e.target.closest("input[data-lib]");if(!c)return;const g=pGrupos[+c.dataset.lib];
+  c.disabled=true;try{await rpc("liberar_mapa",{p_codigo:g.codigo,p_liberado:c.checked});$("p-msg").textContent=c.checked?`Mapa de “${g.nome}” liberado para os participantes.`:`Mapa de “${g.nome}” fechado para os participantes.`}
+  catch(err){c.checked=!c.checked;$("p-msg").textContent="Não foi possível alterar agora."}renderPainel()});
+$("p-grupos").addEventListener("click",e=>{const b=e.target.closest("button[data-ver]");if(!b)return;const g=pGrupos[+b.dataset.ver];
+  painelSel={codigo:g.codigo,nome:g.nome,lib:true};aplicaPapel();location.hash="grupo"});
+$("g-form").addEventListener("submit",async e=>{e.preventDefault();
+  try{await rpc("gestor_definir",{p_email:$("g-email").value,p_grupo:$("g-grupo").value,p_ativo:true});$("g-email").value="";$("p-msg").textContent="Gestor cadastrado."}
+  catch(err){$("p-msg").textContent=String(err.code).includes("email_invalido")?"E-mail inválido.":"Não foi possível cadastrar."}renderPainel()});
+$("g-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const x=JSON.parse($("g-lista").dataset.rows||"[]")[+b.dataset.rm];
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar";return}
+  try{await rpc("gestor_definir",{p_email:x.email,p_grupo:x.grupo,p_ativo:false});$("p-msg").textContent="Gestor removido."}catch(err){$("p-msg").textContent="Não foi possível remover."}renderPainel()});
+
+/* ---------- papel (participante, gestor ou administrador) ---------- */
 function aplicaPapel(){
-  $("t-mapa").hidden=!souAdmin;$("t-grupo").hidden=!grupoAtual();
-  $("adm-out").hidden=souAdmin;$("adm-in").hidden=!souAdmin;$("adm-who").textContent=sess&&sess.email||"";
-  $("adm-link").textContent=souAdmin?"Administrador: sair":"Acesso do administrador";
+  const ga=grupoAtual();
+  $("t-mapa").hidden=!souAdmin;$("t-painel").hidden=!souGestor;$("t-grupo").hidden=!(ga&&(ga.lib||souGestor&&painelSel));
+  $("adm-out").hidden=souGestor;$("adm-in").hidden=!souGestor;$("adm-who").textContent=sess&&sess.email||"";
+  $("adm-link").textContent=souGestor?"Sair da área de gestores":"Acesso de gestores";
 }
 $("adm-form").addEventListener("submit",async e=>{e.preventDefault();
   $("adm-go").disabled=true;$("adm-msg").textContent="Entrando…";
   try{salvaSess(await authReq("password",{email:$("adm-email").value.trim(),password:$("adm-pass").value}));$("adm-pass").value="";
-    if(await verificaAdmin()){$("adm-msg").textContent="";location.hash="mapa"}
-    else{sair();$("adm-msg").textContent="Esta conta não tem acesso de administrador."}}
+    if(await verificaPapel()){$("adm-msg").textContent="";location.hash="painel"}
+    else{sair();$("adm-msg").textContent="Esta conta não é de gestor nem de administrador."}}
   catch(err){$("adm-msg").textContent="E-mail ou senha incorretos."}
   $("adm-go").disabled=false});
 $("adm-sair").onclick=()=>{sair();location.hash="responder"};
-$("adm-link").addEventListener("click",e=>{if(souAdmin){e.preventDefault();sair();location.hash="responder"}});
+$("adm-link").addEventListener("click",e=>{if(souGestor){e.preventDefault();sair();location.hash="responder"}});
 
 /* ---------- rotas ---------- */
-const views=["responder","minha-roda","grupo","mapa","admin"];
+const views=["responder","minha-roda","grupo","painel","mapa","admin"];
 function route(){
   let v=location.hash.slice(1);if(!views.includes(v))v="responder";
-  if(v==="mapa"&&!souAdmin)v="admin";
+  if(v==="mapa"&&!souAdmin||v==="painel"&&!souGestor)v="admin";
+  if(v!=="grupo"&&v!=="painel")painelSel=null;
   views.forEach(x=>{$("v-"+x).hidden=x!==v;const t=$("t-"+x);if(t)x===v?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current")});
   clearInterval(mapTimer);clearInterval(grupoTimer);
+  if(v==="painel")renderPainel();
   if(v==="grupo"){renderGrupo();grupoTimer=setInterval(()=>{if(!document.hidden)renderGrupo()},20000)}
   if(v==="responder")renderBanner();
   if(v==="minha-roda")renderMe();
@@ -545,7 +597,8 @@ if(qs.get("telao")!==null){views.forEach(x=>$("v-"+x).hidden=true);$("v-telao").
 else if(qs.get("qr")){views.forEach(x=>$("v-"+x).hidden=true);$("v-qr").hidden=false;document.querySelector("nav").hidden=true;renderQR(norm(qs.get("qr")))}
 else{
   addEventListener("hashchange",route);renderQuiz();aplicaPapel();route();
-  if(sess)verificaAdmin().then(()=>route());
+  if(sess)verificaPapel().then(()=>route());
+  carregaGrupoHist();
   if(chosen)loadGrupo(chosen).then(g=>{grupo=g;grupoLoaded=true;renderBanner();aplicaPapel();
     if(g&&!store.get("afetos-loc")&&!locI.peek().bairro){preLoc={pais:g.pais,estado:g.estado,cidade:g.cidade,bairro:""};if(BR)locI.set(preLoc)}});
 }
