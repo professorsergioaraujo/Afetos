@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 14/12/2026. **Concluído: 59% · Faltam: 41%**
+Atualizado em 14/12/2026. **Concluído: 60% · Faltam: 40%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -13,13 +13,13 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 2 | Autodiagnóstico e mapa individual | 15% | 100% | 15,0 |
 | 3 | Grupos e eventos | 10% | 100% | 10,0 |
 | 4 | Marca e identidade | 5% | 100% | 5,0 |
-| 5 | Controle de acesso | 10% | 90% | 9,0 |
+| 5 | Controle de acesso | 10% | 100% | 10,0 |
 | 6 | Validação em campo | 10% | 10% | 1,0 |
 | 7 | Operação e segurança | 10% | 20% | 2,0 |
 | 8 | Autonomia de gestão | 10% | 0% | 0,0 |
 | 9 | Análise e pesquisa | 10% | 15% | 1,5 |
 | 10 | Governança e ética | 5% | 10% | 0,5 |
-| | **Total** | **100%** | | **59%** |
+| | **Total** | **100%** | | **60%** |
 
 ---
 
@@ -46,13 +46,14 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Nome Mapa AFETOS e slogan "Felicidade não é sorte. É ciência."
 - [x] Símbolo, ícone do celular e versão didática
 
-## 5. Controle de acesso: 90%
+## 5. Controle de acesso: 100% ✅
 - [x] Participante vê só o próprio mapa
 - [x] Gestor vê os grupos dele e libera ou fecha o mapa para os participantes
 - [x] Administrador vê tudo e cadastra gestores
-- [ ] **Sérgio:** criar o login de administrador no Supabase
-- [ ] **Sérgio:** desligar cadastros abertos no Supabase
-- [ ] Primeiro uso real do painel (login, telão pelo painel)
+- [x] Login de administrador criado e confirmado
+- [x] Cadastros abertos desligados
+- [x] Primeiro uso real do painel (2 gestores cadastrados)
+- Pendência operacional: criar no Supabase a conta de login de cada gestor cadastrado
 
 ## 6. Validação em campo: 10%
 - [x] Grupos criados (Família Feliz, HunteRH, UFS, SEAD, Veraxs)
