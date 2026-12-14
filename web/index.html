@@ -18,7 +18,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--band);color:#fff}
 .wrap{max-width:1140px;margin:0 auto;padding:0 18px}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:18px 0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:18px 0;position:relative}
+.acesso{position:absolute;top:24px;right:18px;display:flex;gap:6px;align-items:center}
+.gbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;line-height:1;transition:background .2s,border-color .2s;white-space:nowrap}
+.gbtn:hover,.gbtn:focus-visible{background:rgba(255,255,255,.12);border-color:#fff}
+.gbtn svg{width:16px;height:16px;flex:none}
+.gbtn .gs{display:none}
+.gbtn.on{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);padding-left:6px}
+.gav{width:28px;height:28px;border-radius:50%;background:var(--acc);display:inline-grid;place-items:center;font-size:14px;font-weight:800}
+header button.gsair{background:transparent;color:#d9c8e2;border:0;min-height:40px;padding:0 8px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;border-radius:8px}
+header button.gsair:hover{color:#fff}
+@media(max-width:640px){header .wrap{padding-top:10px}.acesso{position:static;width:100%;justify-content:flex-end;margin-bottom:-6px}.gbtn{min-height:36px;padding:0 12px;font-size:14px}.gbtn.on{padding-left:4px}.gbtn .gl{display:none}.gbtn .gs{display:inline}}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800;display:flex;align-items:center;gap:.28em}
 h1 img{width:1.35em;height:1.35em;flex:none}
 h1 span{color:var(--acc)}
@@ -101,6 +111,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </head>
 <body>
 <header><div class="wrap">
+<div class="acesso"><a href="#admin" class="gbtn" id="gbtn-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg><span class="gl">Área do gestor</span><span class="gs">Gestor</span></a><span id="gchip" hidden style="display:contents"><a href="#painel" class="gbtn on" title=""><span class="gav" id="gav">?</span><span class="gl">Painel</span><span class="gs">Painel</span></a><button type="button" class="gsair" id="gsair">Sair</button></span></div>
 <div><h1><img src="simbolo.svg" alt=""><span style="color:#fff">Mapa <span>AFETOS</span></span></h1><p class="sub">Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões, para você, seu grupo e sua comunidade.</p></div>
 <nav aria-label="Seções"><a href="#responder" id="t-responder">Responder</a><a href="#minha-roda" id="t-minha-roda">Meu mapa</a><a href="#grupo" id="t-grupo" hidden>Meu grupo</a><a href="#painel" id="t-painel" hidden>Painel</a><a href="#mapa" hidden id="t-mapa">Mapa geral</a></nav>
 </div></header>
@@ -566,6 +577,7 @@ function aplicaPapel(){
   $("t-mapa").hidden=!souAdmin;$("t-painel").hidden=!souGestor;$("t-grupo").hidden=!(ga&&(ga.lib||souGestor&&painelSel));
   $("adm-out").hidden=souGestor;$("adm-in").hidden=!souGestor;$("adm-who").textContent=sess&&sess.email||"";
   $("adm-link").textContent=souGestor?"Sair da área de gestores":"Acesso de gestores";
+  $("gbtn-in").hidden=souGestor;$("gchip").hidden=!souGestor;$("gav").textContent=((sess&&sess.email)||"?").charAt(0).toUpperCase();$("gchip").querySelector("a").title=sess&&sess.email||"";
 }
 $("adm-form").addEventListener("submit",async e=>{e.preventDefault();
   $("adm-go").disabled=true;$("adm-msg").textContent="Entrando…";
@@ -575,6 +587,7 @@ $("adm-form").addEventListener("submit",async e=>{e.preventDefault();
   catch(err){$("adm-msg").textContent="E-mail ou senha incorretos."}
   $("adm-go").disabled=false});
 $("adm-sair").onclick=()=>{sair();location.hash="responder"};
+$("gsair").onclick=()=>{sair();location.hash="responder"};
 $("adm-link").addEventListener("click",e=>{if(souGestor){e.preventDefault();sair();location.hash="responder"}});
 
 /* ---------- rotas ---------- */

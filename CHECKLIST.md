@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 14/12/2026. **Concluído: 64% · Faltam: 36%**
+Atualizado em 14/12/2026. **Concluído: 65% · Faltam: 35%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -16,10 +16,10 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 5 | Controle de acesso | 10% | 100% | 10,0 |
 | 6 | Validação em campo | 10% | 50% | 5,0 |
 | 7 | Operação e segurança | 10% | 20% | 2,0 |
-| 8 | Autonomia de gestão | 10% | 0% | 0,0 |
+| 8 | Autonomia de gestão | 10% | 10% | 1,0 |
 | 9 | Análise e pesquisa | 10% | 15% | 1,5 |
 | 10 | Governança e ética | 5% | 10% | 0,5 |
-| | **Total** | **100%** | | **64%** |
+| | **Total** | **100%** | | **65%** |
 
 ---
 
@@ -71,11 +71,11 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [ ] Recuperação de senha pelo próprio app (gestores)
 - [ ] **Sérgio:** redirecionar felicidadenaoesorte.com.br para o app (cPanel)
 
-## 8. Autonomia de gestão: 0%
+## 8. Autonomia de gestão: 10%
 - [ ] Criar, editar e desativar grupos pelo painel, sem SQL
 - [ ] Hierarquia: instituição → curso ou setor → turma ou equipe
 - [ ] Gestor de uma instituição inteira (vê todos os grupos dela)
-- [ ] Botão "Entrar" visível no cabeçalho
+- [x] Botão "Área do gestor" visível no cabeçalho (vira "Painel" + "Sair" após o login)
 
 ## 9. Análise e pesquisa: 15%
 - [x] Mapa geral com filtros, comparação e exportação CSV
