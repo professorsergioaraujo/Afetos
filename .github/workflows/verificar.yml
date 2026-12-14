@@ -1,0 +1,27 @@
+name: Verificar configuração
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir login de administrador e cadastros
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          # Só respostas sim/não: os registros deste repositório são públicos.
+          psql "$SUPABASE_DB_URL" -X -q -t -A -F ' ' <<'SQL'
+          select 'admin_na_tabela_admins:', (select count(*) from public.admins) > 0;
+          select 'admin_com_conta_criada:', exists (select 1 from auth.users u join public.admins a on a.email = lower(u.email));
+          select 'conta_confirmada:', exists (select 1 from auth.users u join public.admins a on a.email = lower(u.email) where u.email_confirmed_at is not null);
+          select 'contas_no_auth:', (select count(*) from auth.users);
+          select 'gestores_cadastrados:', (select count(*) from public.gestores);
+          SQL
+          URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
+          KEY=$(sed -n 's/.*key: "\([^"]*\)".*/\1/p' web/config.js)
+          echo -n "cadastros_novos_desligados: "
+          curl -s "$URL/auth/v1/settings" -H "apikey: $KEY" | python3 -c "import sys,json; print(json.load(sys.stdin).get('disable_signup'))"
