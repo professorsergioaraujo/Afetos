@@ -20,6 +20,7 @@ jobs:
           select 'conta_confirmada:', exists (select 1 from auth.users u join public.admins a on a.email = lower(u.email) where u.email_confirmed_at is not null);
           select 'contas_no_auth:', (select count(*) from auth.users);
           select 'gestores_cadastrados:', (select count(*) from public.gestores);
+          select 'respostas_por_grupo:', coalesce(grupo,'(sem grupo)'), count(*) from public.respostas group by 2 order by 2;
           SQL
           URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
           KEY=$(sed -n 's/.*key: "\([^"]*\)".*/\1/p' web/config.js)
