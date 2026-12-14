@@ -177,7 +177,13 @@ $$;
 create or replace function public.resumo(p jsonb default '{}'::jsonb)
 returns json language plpgsql stable security definer set search_path = public as $$
 begin
-  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  -- Sem login, só é aceito o recorte de UM grupo existente (quem tem o código do grupo).
+  if not public._eh_admin() then
+    if p is null or (select count(*) from jsonb_object_keys(p)) <> 1 or p->>'grupo' is null
+       or not exists (select 1 from public.grupos where codigo = p->>'grupo') then
+      raise exception 'nao_autorizado';
+    end if;
+  end if;
   return public._resumo(p);
 end $$;
 
