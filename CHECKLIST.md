@@ -1,0 +1,96 @@
+# Mapa AFETOS: checklist até a versão 1.0
+
+Atualizado em 14/12/2026. **Concluído: 59% · Faltam: 41%**
+
+O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
+Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
+
+Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já foi feito.
+
+| # | Etapa | Peso | Feito | Conta no total |
+|---|---|---|---|---|
+| 1 | Fundação técnica | 15% | 100% | 15,0 |
+| 2 | Autodiagnóstico e mapa individual | 15% | 100% | 15,0 |
+| 3 | Grupos e eventos | 10% | 100% | 10,0 |
+| 4 | Marca e identidade | 5% | 100% | 5,0 |
+| 5 | Controle de acesso | 10% | 90% | 9,0 |
+| 6 | Validação em campo | 10% | 10% | 1,0 |
+| 7 | Operação e segurança | 10% | 20% | 2,0 |
+| 8 | Autonomia de gestão | 10% | 0% | 0,0 |
+| 9 | Análise e pesquisa | 10% | 15% | 1,5 |
+| 10 | Governança e ética | 5% | 10% | 0,5 |
+| | **Total** | **100%** | | **59%** |
+
+---
+
+## 1. Fundação técnica: 100% ✅
+- [x] Site no GitHub Pages com deploy automático
+- [x] Domínio afetos.felicidadenaoesorte.com.br com HTTPS
+- [x] Banco Supabase com acesso só por funções seguras
+- [x] Atualização automática do banco pelo GitHub (migrações)
+
+## 2. Autodiagnóstico e mapa individual: 100% ✅
+- [x] 30 afirmações, seis dimensões, mapa de radar
+- [x] Termo de consentimento
+- [x] Meu mapa: histórico no aparelho, comparação início × hoje, retirada da resposta
+- [x] Lembrete de 90 dias no calendário
+- [x] Localização obrigatória (país, estado, cidade, bairro)
+
+## 3. Grupos e eventos: 100% ✅
+- [x] Entrada no grupo só por link ou QR
+- [x] Cartaz do QR para slide e impressão
+- [x] Telão ao vivo
+- [x] Padrão de grupos (UFS por turma, empresas por setor)
+
+## 4. Marca e identidade: 100% ✅
+- [x] Nome Mapa AFETOS e slogan "Felicidade não é sorte. É ciência."
+- [x] Símbolo, ícone do celular e versão didática
+
+## 5. Controle de acesso: 90%
+- [x] Participante vê só o próprio mapa
+- [x] Gestor vê os grupos dele e libera ou fecha o mapa para os participantes
+- [x] Administrador vê tudo e cadastra gestores
+- [ ] **Sérgio:** criar o login de administrador no Supabase
+- [ ] **Sérgio:** desligar cadastros abertos no Supabase
+- [ ] Primeiro uso real do painel (login, telão pelo painel)
+
+## 6. Validação em campo: 10%
+- [x] Grupos criados (Família Feliz, HunteRH, UFS, SEAD, Veraxs)
+- [ ] Teste com a família e com a HunteRH
+- [ ] IV Seminário de Felicidade, UFS (15/12, 19h)
+- [ ] Encontro da Rede de Gestão de Pessoas, SEAD (16/12)
+- [ ] Ajustes a partir do que aparecer nos eventos
+
+## 7. Operação e segurança: 20%
+- [x] Senha do banco guardada só no cofre do GitHub
+- [ ] **Evitar a pausa do Supabase gratuito** (ele pausa após 7 dias sem uso): rotina automática que mantém o banco ativo. *Prioridade alta.*
+- [ ] Cópia de segurança dos dados (backup)
+- [ ] Códigos de grupo difíceis de adivinhar, para grupos novos
+- [ ] Recuperação de senha pelo próprio app (gestores)
+- [ ] **Sérgio:** redirecionar felicidadenaoesorte.com.br para o app (cPanel)
+
+## 8. Autonomia de gestão: 0%
+- [ ] Criar, editar e desativar grupos pelo painel, sem SQL
+- [ ] Hierarquia: instituição → curso ou setor → turma ou equipe
+- [ ] Gestor de uma instituição inteira (vê todos os grupos dela)
+- [ ] Botão "Entrar" visível no cabeçalho
+
+## 9. Análise e pesquisa: 15%
+- [x] Mapa geral com filtros, comparação e exportação CSV
+- [ ] Evolução no tempo (antes × depois dos 90 dias) por grupo
+- [ ] Taxa de resposta por grupo
+- [ ] Exportação para estatística, com itens individuais (alfa de Cronbach, análise fatorial)
+- [ ] Relatório do grupo em PDF para o gestor
+
+## 10. Governança e ética: 10%
+- [x] Termo de consentimento simplificado no app
+- [ ] Política de privacidade e termos de uso (LGPD)
+- [ ] Projeto no Comitê de Ética (CEP/Plataforma Brasil), se houver publicação
+- [ ] Modelo de acordo com instituições parceiras
+
+---
+
+## Estimativa de tempo
+- **Etapas 5 a 9 (técnicas):** cerca de 30 a 40 horas de trabalho, em sessões. No seu ritmo, **3 a 4 semanas**.
+- **Etapa 10 (ética e jurídico):** depende de prazos externos. A aprovação no CEP costuma levar **1 a 3 meses** e pode correr em paralelo.
+- **Versão 1.0 técnica:** meados de janeiro de 2027. **Pronta para publicar pesquisa:** quando o CEP aprovar.
