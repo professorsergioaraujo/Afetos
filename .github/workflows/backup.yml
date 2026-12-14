@@ -1,0 +1,45 @@
+name: Backup semanal
+
+# Exporta as tabelas em CSV, compacta e criptografa (AES-256) com a SENHA DO BANCO
+# (a mesma guardada no cofre do GitHub). O arquivo fica em Actions > Backup semanal >
+# Artifacts por 90 dias. Sem a senha do banco, o arquivo é ilegível.
+# Para abrir: gpg -d afetos-backup-AAAA-MM-DD.tar.gz.gpg > backup.tar.gz  (digite a senha do banco)
+# Os registros deste repositório são públicos: aqui só aparecem contagens.
+
+on:
+  schedule:
+    - cron: "41 8 * * 0"   # domingo, 5h41 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exportar e criptografar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          set -euo pipefail
+          D=afetos-backup-$(date -u +%Y-%m-%d)
+          mkdir "$D"
+          for T in grupos respostas gestores gestores_instituicao admins; do
+            psql "$SUPABASE_DB_URL" -X -q -c "\copy public.$T to '$D/$T.csv' with (format csv, header)"
+            echo "$T: $(($(wc -l < "$D/$T.csv") - 1)) linhas"
+          done
+          tar czf "$D.tar.gz" "$D"
+          SENHA=$(python3 -c "import os,urllib.parse as u; print(u.unquote(u.urlparse(os.environ['SUPABASE_DB_URL']).password or ''))")
+          test -n "$SENHA"
+          echo "::add-mask::$SENHA"
+          printf '%s' "$SENHA" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$D.tar.gz.gpg" "$D.tar.gz"
+          rm -rf "$D" "$D.tar.gz"
+          echo "ARQ=$D.tar.gz.gpg" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARQ }}
+          path: ${{ env.ARQ }}
+          retention-days: 90
