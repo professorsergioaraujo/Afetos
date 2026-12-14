@@ -1,0 +1,31 @@
+name: Manter o banco ativo
+
+# O Supabase gratuito pausa após 7 dias sem uso. Esta rotina roda a cada
+# 3 dias e faz uma consulta real no banco e uma na API.
+# Os registros deste repositório são públicos: aqui só aparecem números.
+
+on:
+  schedule:
+    - cron: "17 9 */3 * *"   # a cada 3 dias, 6h17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manter-ativo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consulta no banco e na API
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          echo -n "respostas_no_banco: "
+          psql "$SUPABASE_DB_URL" -X -q -t -A -c "select count(*) from public.respostas"
+          URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
+          KEY=$(sed -n 's/.*key: "\([^"]*\)".*/\1/p' web/config.js)
+          echo -n "api_respondeu_http: "
+          curl -s -o /dev/null -w "%{http_code}\n" "$URL/rest/v1/rpc/grupo_info" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_codigo":"familia"}'
