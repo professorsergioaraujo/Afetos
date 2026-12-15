@@ -1,0 +1,43 @@
+name: Testar contas de gestor
+
+# Cria uma conta de teste pelo mesmo caminho do painel, entra com ela, troca a senha,
+# entra de novo e apaga tudo. Os registros deste repositório são públicos:
+# aqui só aparecem respostas sim/não, nunca e-mails ou senhas.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar, entrar, trocar senha e apagar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
+          KEY=$(sed -n 's/.*key: "\([^"]*\)".*/\1/p' web/config.js)
+          R=$(openssl rand -hex 6)
+          EMAIL="teste-$R@example.com"
+          S1="T1-$(openssl rand -hex 10)"; S2="T2-$(openssl rand -hex 10)"
+          echo "::add-mask::$S1"; echo "::add-mask::$S2"
+          ADM="select set_config('request.jwt.claims', json_build_object('email', (select email from public.admins limit 1))::text, false);"
+          GRP=$(psql "$SUPABASE_DB_URL" -X -q -t -A -c "select codigo from public.grupos where ativo order by criado_em limit 1")
+          q(){ psql "$SUPABASE_DB_URL" -X -q -t -A -v ON_ERROR_STOP=1 -c "$ADM" -c "$1" | tail -1; }
+          entra(){ curl -s "$URL/auth/v1/token?grant_type=password" -H "apikey: $KEY" -H "Content-Type: application/json" \
+            -d "{\"email\":\"$EMAIL\",\"password\":\"$1\"}" | python3 -c "import sys,json; print('access_token' in json.load(sys.stdin))"; }
+          limpa(){ psql "$SUPABASE_DB_URL" -X -q -c "delete from auth.users where email = '$EMAIL'" -c "delete from public.gestores where email = '$EMAIL'" >/dev/null; }
+          trap limpa EXIT
+          echo "cadastrou_gestor: $(q "select public.gestor_definir('$EMAIL', '$GRP', true)")"
+          echo "criou_conta: $(q "select public.conta_criar('$EMAIL', '$S1')")"
+          echo "entrou_com_a_senha: $(entra "$S1")"
+          echo "trocou_senha: $(q "select public.conta_nova_senha('$EMAIL', '$S2')")"
+          echo "entrou_com_a_nova: $(entra "$S2")"
+          echo "senha_antiga_recusada: $([ "$(entra "$S1")" = False ] && echo True || echo False)"
+          limpa; trap - EXIT
+          echo "conta_de_teste_apagada: $(psql "$SUPABASE_DB_URL" -X -q -t -A -c "select not exists (select 1 from auth.users where email = '$EMAIL') and not exists (select 1 from public.gestores where email = '$EMAIL')")"

@@ -497,10 +497,56 @@ begin
     order by r.criado_em;
 end $$;
 
+-- Contas de login dos gestores, criadas pelo painel (sem passar pelo painel do Supabase).
+-- Pode: o administrador, para qualquer gestor; o gestor de instituição, para os gestores de grupo da sua instituição.
+create or replace function public._pode_gerir_conta(e text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public._eh_admin() or (
+    lower(e) <> public._email()
+    and not exists (select 1 from public.admins where email = lower(e))
+    and not exists (select 1 from public.gestores_instituicao where email = lower(e))
+    and exists (select 1 from public.gestores x join public.grupos g on g.codigo = x.grupo
+                where x.email = lower(e) and g.empresa is not null and public._gere_inst(g.empresa)))
+$$;
+
+create or replace function public.conta_criar(p_email text, p_senha text)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+declare e text := lower(trim(coalesce(p_email, ''))); uid uuid := gen_random_uuid();
+begin
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email_invalido'; end if;
+  if not public._pode_gerir_conta(e) then raise exception 'nao_autorizado'; end if;
+  if not (exists (select 1 from public.gestores where email = e) or exists (select 1 from public.gestores_instituicao where email = e)
+          or exists (select 1 from public.admins where email = e)) then raise exception 'nao_e_gestor'; end if;
+  if char_length(coalesce(p_senha, '')) < 8 then raise exception 'senha_curta'; end if;
+  if exists (select 1 from auth.users where lower(email) = e) then raise exception 'conta_existe'; end if;
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+  values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', e,
+    extensions.crypt(p_senha, extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(), '', '', '', '');
+  insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (uid::text, uid, jsonb_build_object('sub', uid::text, 'email', e, 'email_verified', true), 'email', now(), now(), now());
+  return true;
+end $$;
+
+-- Nova senha temporária (para quem esqueceu). A pessoa troca depois, na Área do gestor.
+create or replace function public.conta_nova_senha(p_email text, p_senha text)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+declare e text := lower(trim(coalesce(p_email, '')));
+begin
+  if not public._pode_gerir_conta(e) then raise exception 'nao_autorizado'; end if;
+  if char_length(coalesce(p_senha, '')) < 8 then raise exception 'senha_curta'; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_senha, extensions.gen_salt('bf')),
+    email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now()
+  where lower(email) = e;
+  if not found then raise exception 'sem_conta'; end if;
+  return true;
+end $$;
+
 -- Só as funções públicas abaixo ficam disponíveis para o app.
 revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb), public._eh_admin(),
   public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text),
-  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb)
+  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb), public._pode_gerir_conta(text)
   from public, anon, authenticated;
 revoke all on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
@@ -509,7 +555,8 @@ revoke all on function public.grupo_info(text), public.enviar_resposta(int[], te
   public.grupo_editar(text, text, text, text, text, text, text, integer), public.grupo_ativar(text, boolean),
   public.gestores_inst_listar(), public.gestor_inst_definir(text, text, boolean),
   public.resumo_instituicao(text), public.comparar_instituicao(text, text),
-  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb) from public;
+  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb),
+  public.conta_criar(text, text), public.conta_nova_senha(text, text) from public;
 grant execute on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
   public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
@@ -517,4 +564,5 @@ grant execute on function public.grupo_info(text), public.enviar_resposta(int[],
   public.grupo_editar(text, text, text, text, text, text, text, integer), public.grupo_ativar(text, boolean),
   public.gestores_inst_listar(), public.gestor_inst_definir(text, text, boolean),
   public.resumo_instituicao(text), public.comparar_instituicao(text, text),
-  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb) to anon, authenticated;
+  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb),
+  public.conta_criar(text, text), public.conta_nova_senha(text, text) to anon, authenticated;
