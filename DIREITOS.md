@@ -10,4 +10,5 @@ de seus instrumentos e deste aplicativo dependem de autorização prévia e por 
 
 Exceção: o arquivo `web/qrcode.js` é de Kazuhiko Arase, distribuído sob a licença MIT, conforme o
 cabeçalho do próprio arquivo. A lista de municípios em `web/brasil.json` foi organizada a partir de
-dados públicos do IBGE.
+dados públicos do IBGE. A fonte Outfit, em `web/fontes/`, é de The Outfit Project Authors e está sob a SIL Open Font
+License 1.1 (`web/fontes/OFL.txt`).

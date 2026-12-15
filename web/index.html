@@ -10,8 +10,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B1638">
 <meta name="apple-mobile-web-app-title" content="Mapa AFETOS">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url(fontes/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url(fontes/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<link rel="preload" href="fontes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#2a1533;--soft:#6d5a75;--line:#eadff0;--card:#faf5fc;--band:#2b1638;--acc:#ff5a3c;--gold:#f5b82e}
 *{box-sizing:border-box;min-width:0}
@@ -166,6 +169,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <li><b>Natureza:</b> é um instrumento de reflexão, ainda em validação científica, e não um diagnóstico. Não substitui um profissional de saúde.</li>
 <li id="resp"></li>
 </ul>
+<p class="note" style="margin:-6px 0 14px">Detalhes em <a class="lnk" href="privacidade.html" target="_blank" rel="noopener">Privacidade e termos de uso</a>.</p>
 <label class="chk"><input type="checkbox" id="ok-tcle"> Li e concordo em participar da pesquisa com as condições acima.</label>
 <div class="nav2" style="justify-content:flex-start"><button id="start" disabled>Começar o autodiagnóstico</button></div>
 </div>
@@ -206,6 +210,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <section id="v-painel" hidden>
 <h2>Painel</h2>
 <p class="lead" id="p-lead">Os grupos que você acompanha. O mapa de cada grupo é visto por você; os participantes só o veem se você liberar.</p>
+<p class="note" style="margin:-4px 0 16px">Os resultados servem para cuidar do bem-estar do grupo, nunca para avaliar ou tomar decisões sobre uma pessoa. Veja as <a class="lnk" href="privacidade.html#gestores" target="_blank" rel="noopener">regras para gestores</a>.</p>
 <div class="pbar"><span id="p-admin" hidden><a class="btn sm" href="#mapa">Mapa geral</a> <a class="btn sm ghost" href="?telao=geral">Telão geral</a></span><button class="sm" id="p-novo" hidden>+ Novo grupo</button></div>
 <form id="gf" class="card gf" hidden>
 <h3 id="gf-tit" style="margin-top:0">Novo grupo</h3>
@@ -297,7 +302,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
 </main>
 
 <script src="config.js"></script>
@@ -557,7 +562,7 @@ async function renderQR(c){
   const g=await loadGrupo(c);
   if(!g){$("qr-title").textContent="Grupo não encontrado";$("qr-msg").textContent=ready?"Confira o código do grupo e se ele está ativo.":"O app ainda não está ligado ao banco de dados.";return}
   $("qr-title").textContent=`QR Code: ${g.nome}`;$("qr-link").textContent=linkOf(c);
-  if(document.fonts)try{await document.fonts.ready}catch(e){}
+  if(document.fonts)try{await document.fonts.load("800 84px Outfit");await document.fonts.ready}catch(e){}
   poster($("qr-canvas"),c,g,await loadImg("simbolo.svg"));
   $("qr-png").href=$("qr-canvas").toDataURL("image/png");$("qr-png").download=`qr-afetos-${c}.png`;
   $("qr-tv").href=`?telao=${encodeURIComponent(c)}`;

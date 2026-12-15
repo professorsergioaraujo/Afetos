@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 15/12/2026. **Concluído: 88% · Faltam: 12%**
+Atualizado em 15/12/2026. **Concluído: 91% · Faltam: 9%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -18,8 +18,8 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 7 | Operação e segurança | 10% | 70% | 7,0 |
 | 8 | Autonomia de gestão | 10% | 100% | 10,0 |
 | 9 | Análise e pesquisa | 10% | 100% | 10,0 |
-| 10 | Governança e ética | 5% | 10% | 0,5 |
-| | **Total** | **100%** | | **88%** |
+| 10 | Governança e ética | 5% | 70% | 3,5 |
+| | **Total** | **100%** | | **91%** |
 
 ---
 
@@ -59,7 +59,8 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Grupos criados (Família Feliz, HunteRH, UFS, SEAD, Veraxs)
 - [x] Testes em empresas: HunteRH (5 respostas) e Veraxs Comercial (7 respostas); família com 1 resposta
 - [ ] IV Seminário de Felicidade, UFS (15/12, 19h)
-- [ ] Encontro da Rede de Gestão de Pessoas, SEAD (16/12)
+- [ ] Encontro da Rede de Gestão de Pessoas, SEAD: adiado para janeiro de 2027
+- [ ] Envio às turmas anteriores da disciplina Felicidade (UFS 2024.1 a 2026.1): 16/12
 - [x] 1º ajuste de campo: dados de grupo estavam abertos a todos → corrigido com o controle de acesso
 - [ ] Ajustes a partir do que aparecer nos eventos da UFS e da SEAD
 
@@ -87,11 +88,14 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Exportação para estatística, com os 30 itens de cada resposta anônima (alfa de Cronbach, análise fatorial)
 - [x] Relatório do grupo e da instituição para imprimir ou salvar em PDF
 
-## 10. Governança e ética: 10%
+## 10. Governança e ética: 70%
 - [x] Termo de consentimento simplificado no app
-- [ ] Política de privacidade e termos de uso (LGPD)
-- [ ] Projeto no Comitê de Ética (CEP/Plataforma Brasil), se houver publicação
-- [ ] Modelo de acordo com instituições parceiras
+- [x] Política de privacidade e termos de uso (LGPD) publicados no app, com regras para gestores (revisão por advogado recomendada)
+- [x] Fonte hospedada no próprio app: nenhum dado de navegação vai para o Google
+- [x] Modelo de termo de parceria com instituições (governanca/modelo-acordo-instituicao.md), para revisão jurídica
+- [x] Roteiro para o Comitê de Ética (governanca/roteiro-cep.md)
+- [ ] **Sérgio:** submeter o projeto ao CEP da UFS pela Plataforma Brasil
+- [ ] Termo de consentimento versão 3.0, com os ajustes que o CEP pedir
 
 ---
 
