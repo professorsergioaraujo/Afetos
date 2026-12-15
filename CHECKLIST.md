@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 15/12/2026. **Concluído: 93% · Faltam: 7%**
+Atualizado em 15/12/2026. **Concluído: 94% · Faltam: 6%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -15,11 +15,11 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 4 | Marca e identidade | 5% | 100% | 5,0 |
 | 5 | Controle de acesso | 10% | 100% | 10,0 |
 | 6 | Validação em campo | 10% | 50% | 5,0 |
-| 7 | Operação e segurança | 10% | 90% | 9,0 |
+| 7 | Operação e segurança | 10% | 100% | 10,0 |
 | 8 | Autonomia de gestão | 10% | 100% | 10,0 |
 | 9 | Análise e pesquisa | 10% | 100% | 10,0 |
 | 10 | Governança e ética | 5% | 70% | 3,5 |
-| | **Total** | **100%** | | **93%** |
+| | **Total** | **100%** | | **94%** |
 
 ---
 
@@ -64,7 +64,7 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] 1º ajuste de campo: dados de grupo estavam abertos a todos → corrigido com o controle de acesso
 - [ ] Ajustes a partir do que aparecer nos eventos da UFS e da SEAD
 
-## 7. Operação e segurança: 90%
+## 7. Operação e segurança: 100% ✅
 - [x] Senha do banco guardada só no cofre do GitHub
 - [x] **Evitar a pausa do Supabase gratuito**: rotina "Manter o banco ativo" no GitHub, a cada 3 dias (testada: banco e API responderam)
 - [x] Backup semanal criptografado (domingos; guardado 90 dias em Actions → Backup semanal; abre com a senha do banco). 1º backup feito em 14/12/2026
@@ -73,7 +73,7 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Contas de gestor criadas pelo painel, com senha temporária e mensagem pronta para enviar (testado no Supabase real)
 - [x] Senha esquecida: "Nova senha" no painel (administrador ou gestor da instituição)
 - [ ] Opcional: recuperação automática por e-mail (exige configurar um serviço de envio de e-mail no Supabase)
-- [ ] **Sérgio:** redirecionar felicidadenaoesorte.com.br para o app (cPanel)
+- [x] felicidadenaoesorte.com.br (com e sem www) redireciona para o app (cPanel, redirecionamento temporário 302; certificado válido até 13/03/2027, renovação automática)
 
 ## 8. Autonomia de gestão: 100% ✅
 - [x] Criar, editar e desativar grupos pelo painel, sem SQL (com link e QR Code na hora)
