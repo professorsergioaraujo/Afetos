@@ -21,6 +21,8 @@ create table if not exists public.grupos (
 comment on table public.grupos is 'Grupos convidados (palestras, turmas, equipes). Cada grupo tem um link e um QR Code.';
 -- O gestor do grupo decide se os participantes podem ver o mapa do grupo.
 alter table public.grupos add column if not exists mapa_liberado boolean not null default false;
+-- Participantes previstos (opcional): permite calcular a taxa de resposta.
+alter table public.grupos add column if not exists previstos integer check (previstos between 1 and 100000);
 
 create table if not exists public.respostas (
   id              uuid primary key default gen_random_uuid(),
@@ -223,22 +225,23 @@ $$;
 drop function if exists public.meus_grupos();
 create function public.meus_grupos()
 returns table (codigo text, nome text, empresa text, setor text, cidade text, estado text, mapa_liberado boolean, n bigint,
-               bairro text, pais text, ativo boolean, pode_editar boolean, criado_em timestamptz)
+               bairro text, pais text, ativo boolean, pode_editar boolean, criado_em timestamptz, previstos integer)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if public._email() = '' then raise exception 'nao_autorizado'; end if;
   return query
     select g.codigo, g.nome, g.empresa, g.setor, g.cidade, g.estado, g.mapa_liberado,
            (select count(*) from public.respostas r where r.grupo = g.codigo),
-           g.bairro, g.pais, g.ativo, public._gere_inst(g.empresa), g.criado_em
+           g.bairro, g.pais, g.ativo, public._gere_inst(g.empresa), g.criado_em, g.previstos
     from public.grupos g
     where public._gere_grupo(g.codigo) and (g.ativo or public._gere_inst(g.empresa))
     order by g.empresa nulls last, g.setor nulls first, g.nome;
 end $$;
 
 -- Cria um grupo: administrador (qualquer instituição) ou gestor da instituição.
+drop function if exists public.grupo_criar(text, text, text, text, text, text, text);
 create or replace function public.grupo_criar(p_nome text, p_empresa text, p_setor text, p_cidade text, p_estado text,
-  p_bairro text default null, p_pais text default 'Brasil')
+  p_bairro text default null, p_pais text default 'Brasil', p_previstos integer default null)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare c text; emp text := public._limpa(p_empresa); inst text;
 begin
@@ -255,22 +258,23 @@ begin
   if public._limpa(p_nome, 80) is null then raise exception 'nome_obrigatorio'; end if;
   if public._limpa(p_cidade) is null or public._limpa(p_estado, 40) is null then raise exception 'local_incompleto'; end if;
   c := public._novo_codigo(concat_ws('-', emp, public._limpa(p_setor), public._limpa(p_nome, 80)));
-  insert into public.grupos (codigo, nome, empresa, setor, bairro, cidade, estado, pais)
+  insert into public.grupos (codigo, nome, empresa, setor, bairro, cidade, estado, pais, previstos)
   values (c, public._limpa(p_nome, 80), emp, public._limpa(p_setor), public._limpa(p_bairro), public._limpa(p_cidade),
-          public._limpa(p_estado, 40), coalesce(public._limpa(p_pais, 40), 'Brasil'));
+          public._limpa(p_estado, 40), coalesce(public._limpa(p_pais, 40), 'Brasil'), nullif(p_previstos, 0));
   return json_build_object('codigo', c);
 end $$;
 
 -- Edita nome, setor e local. O código (link e QR) nunca muda. Só o administrador muda a instituição.
+drop function if exists public.grupo_editar(text, text, text, text, text, text, text);
 create or replace function public.grupo_editar(p_codigo text, p_nome text, p_setor text, p_cidade text, p_estado text,
-  p_bairro text default null, p_empresa text default null)
+  p_bairro text default null, p_empresa text default null, p_previstos integer default null)
 returns boolean language plpgsql volatile security definer set search_path = public as $$
 begin
   if not public._gere_grupo(p_codigo) then raise exception 'nao_autorizado'; end if;
   if public._limpa(p_nome, 80) is null then raise exception 'nome_obrigatorio'; end if;
   if public._limpa(p_cidade) is null or public._limpa(p_estado, 40) is null then raise exception 'local_incompleto'; end if;
   update public.grupos set nome = public._limpa(p_nome, 80), setor = public._limpa(p_setor), bairro = public._limpa(p_bairro),
-    cidade = public._limpa(p_cidade), estado = public._limpa(p_estado, 40),
+    cidade = public._limpa(p_cidade), estado = public._limpa(p_estado, 40), previstos = nullif(p_previstos, 0),
     empresa = case when public._eh_admin() and p_empresa is not null then public._limpa(p_empresa) else empresa end
   where codigo = lower(p_codigo);
   return found;
@@ -432,22 +436,85 @@ begin
   return query select * from public._comparar(jsonb_build_object('empresa', btrim(p_instituicao)), case when p_por = 'setor' then 'setor' else 'grupo' end);
 end $$;
 
+-- Evolução mês a mês (interno). Médias só em meses com 3 ou mais respostas.
+create or replace function public._evolucao(p jsonb default '{}'::jsonb)
+returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
+language sql stable security definer set search_path = public as $$
+  select to_char(date_trunc('month', r.criado_em at time zone 'America/Sao_Paulo'), 'YYYY-MM'), count(*),
+    case when count(*) >= 3 then round(avg(r.a),2) end, case when count(*) >= 3 then round(avg(r.f),2) end,
+    case when count(*) >= 3 then round(avg(r.e),2) end, case when count(*) >= 3 then round(avg(r.t),2) end,
+    case when count(*) >= 3 then round(avg(r.o),2) end, case when count(*) >= 3 then round(avg(r.s),2) end
+  from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb))
+  group by 1 order by 1
+$$;
+
+-- Evolução de um grupo (quem pode ver o mapa do grupo), de uma instituição (gestor dela) ou geral (administrador).
+create or replace function public.evolucao(p_escopo text, p_valor text default null)
+returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if p_escopo = 'grupo' then
+    if not exists (select 1 from public.grupos where codigo = lower(p_valor)) then raise exception 'grupo_inexistente'; end if;
+    if not public._ve_grupo(p_valor) then raise exception 'nao_autorizado'; end if;
+    return query select * from public._evolucao(jsonb_build_object('grupo', lower(p_valor)));
+    return;
+  elsif p_escopo = 'instituicao' then
+    if not public._gere_inst(p_valor) then raise exception 'nao_autorizado'; end if;
+    return query select * from public._evolucao(jsonb_build_object('empresa', btrim(p_valor)));
+    return;
+  elsif p_escopo = 'geral' then
+    if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+    return query select * from public._evolucao('{}'::jsonb);
+    return;
+  end if;
+  raise exception 'escopo_invalido';
+end $$;
+
+-- Dados de um grupo para o relatório (gestor do grupo, da instituição ou administrador).
+create or replace function public.grupo_detalhe(p_codigo text)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._gere_grupo(p_codigo) then raise exception 'nao_autorizado'; end if;
+  return (select json_build_object('codigo', codigo, 'nome', nome, 'empresa', empresa, 'setor', setor, 'bairro', bairro,
+    'cidade', cidade, 'estado', estado, 'pais', pais, 'previstos', previstos, 'ativo', ativo, 'criado_em', criado_em,
+    'n', (select count(*) from public.respostas r where r.grupo = g.codigo))
+    from public.grupos g where codigo = lower(p_codigo));
+end $$;
+
+-- Exportação para estatística: uma linha por resposta, com os 30 itens. Só administradores.
+-- Sem identificação: não sai o id, nem o comprovante, nem a hora (só a data).
+create or replace function public.exportar_respostas(p jsonb default '{}'::jsonb)
+returns table (data date, grupo text, grupo_nome text, empresa text, setor text, pais text, estado text, cidade text, bairro text,
+               tcle text, itens smallint[], a smallint, f smallint, e smallint, t smallint, o smallint, s smallint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
+  return query
+    select (r.criado_em at time zone 'America/Sao_Paulo')::date, r.grupo, g.nome, r.empresa, r.setor, r.pais, r.estado, r.cidade, r.bairro,
+           r.tcle_versao, r.itens, r.a, r.f, r.e, r.t, r.o, r.s
+    from public.respostas r left join public.grupos g on g.codigo = r.grupo
+    where public._filtra(r, coalesce(p, '{}'::jsonb))
+    order by r.criado_em;
+end $$;
+
 -- Só as funções públicas abaixo ficam disponíveis para o app.
 revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb), public._eh_admin(),
   public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text),
-  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text)
+  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb)
   from public, anon, authenticated;
 revoke all on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
   public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
-  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text),
-  public.grupo_editar(text, text, text, text, text, text, text), public.grupo_ativar(text, boolean),
+  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text, integer),
+  public.grupo_editar(text, text, text, text, text, text, text, integer), public.grupo_ativar(text, boolean),
   public.gestores_inst_listar(), public.gestor_inst_definir(text, text, boolean),
-  public.resumo_instituicao(text), public.comparar_instituicao(text, text) from public;
+  public.resumo_instituicao(text), public.comparar_instituicao(text, text),
+  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb) from public;
 grant execute on function public.grupo_info(text), public.enviar_resposta(int[], text, text, text, text, text, text),
   public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
   public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
-  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text),
-  public.grupo_editar(text, text, text, text, text, text, text), public.grupo_ativar(text, boolean),
+  public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text, integer),
+  public.grupo_editar(text, text, text, text, text, text, text, integer), public.grupo_ativar(text, boolean),
   public.gestores_inst_listar(), public.gestor_inst_definir(text, text, boolean),
-  public.resumo_instituicao(text), public.comparar_instituicao(text, text) to anon, authenticated;
+  public.resumo_instituicao(text), public.comparar_instituicao(text, text),
+  public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb) to anon, authenticated;

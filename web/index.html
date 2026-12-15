@@ -98,6 +98,24 @@ tr.off td{opacity:.55}
 @media(max-width:640px){#p-grupos thead{display:none}#p-grupos table,#p-grupos tbody,#p-grupos tr,#p-grupos td{display:block;width:100%}
 #p-grupos tr{padding:10px 0;border-bottom:1px solid var(--line)}#p-grupos td{border:0;padding:4px 0;text-align:left}#p-grupos td:nth-child(2):not([colspan])::before{content:"Respostas: ";color:var(--soft)}
 #p-grupos .acts{white-space:normal;display:flex;flex-wrap:wrap;gap:6px}#p-grupos .acts>*{margin:0}#p-grupos td.setor{padding-top:16px!important}}
+.evol td,.evol th{text-align:center}.evol td:first-child,.evol th:first-child{text-align:left}
+.up{color:#1d7a4f;font-weight:700}.dn{color:#b23a17;font-weight:700}
+#v-rel{max-width:820px;margin:0 auto}
+.rel-top{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--band);color:#fff;border-radius:16px;padding:16px 22px;margin:18px 0 22px}
+.rel-top .lg{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}.rel-top .lg img{width:34px;height:34px}.rel-top .lg span span{color:var(--acc)}
+.rel-top small{color:#e9dcf0;font-size:13px;text-align:right}
+#v-rel h2{margin:0 0 4px}#v-rel h3{margin:24px 0 8px;font-size:19px;break-after:avoid}
+.rel-meta{color:var(--soft);margin:0 0 16px}
+.rel-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.rel-stats div{background:var(--card);border-radius:12px;padding:10px 12px}.rel-stats b{display:block;font-size:26px;line-height:1.1}.rel-stats small{color:var(--soft);font-size:12.5px}
+.rel-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:center}
+.rel-grid svg{width:300px;height:auto}
+.rel-sug li{margin-bottom:8px}.rel-sug b{color:var(--acc)}
+.rel-nota{font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
+.rel-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+body.rel header,body.rel footer,body.rel main>section:not(#v-rel){display:none!important}
+@media(max-width:640px){.rel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rel-grid{grid-template-columns:minmax(0,1fr)}.rel-grid svg{width:100%}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rel-acts,.noprint{display:none!important}#v-rel{max-width:none}.rel-top{margin-top:0}.rel-grid{grid-template-columns:280px minmax(0,1fr)}.rel-grid svg{width:280px}table{font-size:12px}tr{break-inside:avoid}}
 .lnkbox code{background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:8px;word-break:break-all;font-size:14px}
 .msg{min-height:1.5em;color:var(--acc);font-weight:600;margin-top:10px}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:22px}
@@ -179,7 +197,9 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div><svg class="radar" id="g-radar" role="img" aria-label="Gráfico de radar do seu grupo"></svg><div class="key" id="g-key"></div></div>
 <div><div class="rows" id="g-rows"></div><p class="note">A barra mostra a média; as marcas finas, a menor e a maior nota.</p></div>
 </div>
+<div id="g-evol" class="scroll"></div>
 <div id="g-comp" class="scroll"></div>
+<div id="g-acts" hidden style="margin-top:18px"><a class="btn sm" id="g-rel" target="_blank" rel="noopener">Relatório para imprimir ou salvar em PDF</a></div>
 <p class="note" id="g-status"></p>
 </section>
 
@@ -196,6 +216,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div><label class="f" for="gf-cidade">Cidade</label><input id="gf-cidade" maxlength="60" required></div>
 <div><label class="f" for="gf-estado">Estado</label><input id="gf-estado" maxlength="40" required placeholder="ex.: SE"></div>
 <div><label class="f" for="gf-bairro">Bairro <span class="opc">(opcional)</span></label><input id="gf-bairro" maxlength="60"></div>
+<div><label class="f" for="gf-prev">Participantes previstos <span class="opc">(opcional)</span></label><input id="gf-prev" type="number" min="1" max="100000" inputmode="numeric" placeholder="para a taxa de resposta"></div>
 </div>
 <p class="note" id="gf-cod"></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="submit" id="gf-ok">Criar grupo</button><button type="button" class="ghost" id="gf-cancel">Cancelar</button></div>
@@ -237,11 +258,21 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div style="margin-top:30px">
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:10px">
 <div style="flex:1 1 260px"><h3>Comparação</h3><label class="f" for="by">Comparar por</label><select id="by" style="max-width:260px"></select></div>
-<button class="ghost sm" id="csv" hidden>Baixar tabela (CSV)</button>
+<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost sm" id="csv" hidden>Baixar tabela (CSV)</button><button class="ghost sm" id="csv-ind">Respostas individuais para estatística (CSV)</button></span>
 </div>
 <div class="scroll"><table id="cmp"></table></div>
 </div>
 <p class="note" id="m-status"></p>
+<p class="note">O arquivo de respostas individuais traz, para cada resposta anônima, a data, o grupo, o local e as 30 notas (0, 1 ou 2), prontos para alfa de Cronbach, análise fatorial e outras análises. Respeita os filtros acima.</p>
+</section>
+
+<section id="v-rel" hidden>
+<div class="rel-top"><span class="lg"><img src="simbolo.svg" alt=""><span>Mapa <span>AFETOS</span></span></span><small id="r-tipo">Relatório</small></div>
+<h2 id="r-title">Relatório</h2>
+<p class="rel-meta" id="r-meta"></p>
+<div id="r-body"><p class="note">Carregando…</p></div>
+<div class="rel-acts"><button id="r-print">Salvar em PDF ou imprimir</button></div>
+<p class="rel-nota" id="r-nota"></p>
 </section>
 
 <section id="v-qr" hidden>
@@ -565,10 +596,12 @@ async function carregaGrupoHist(){
 let grupoTimer=null;
 async function renderGrupo(){
   const c=grupoAtual();
-  if(!c){$("g-comp").innerHTML="";$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
+  if(!c){$("g-comp").innerHTML="";$("g-evol").innerHTML="";$("g-acts").hidden=true;$("g-title").textContent="Meu grupo";$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
     $("g-status").textContent="O mapa de grupo aparece para quem entra pelo link ou pelo QR Code do grupo.";return}
   $("g-title").textContent=c.inst?`Mapa da instituição: ${c.inst}`:`Mapa do grupo: ${c.nome}`;
   if(c.inst)renderComp(c.inst);else $("g-comp").innerHTML="";
+  renderEvol(c);
+  $("g-acts").hidden=!(souGestor&&painelSel);$("g-rel").href=c.inst?`?relatorio=${encodeURIComponent("i:"+c.inst)}`:`?relatorio=${encodeURIComponent("g:"+c.codigo)}`;
   let st;try{st=c.inst?await rpc("resumo_instituicao",{p_instituicao:c.inst}):await rpc("resumo_grupo",{p_codigo:c.codigo})}catch(e){$("g-stats").innerHTML="";radar($("g-radar"),[]);$("g-rows").innerHTML="";$("g-key").innerHTML="";
     $("g-status").textContent=String(e.code).includes("nao_autorizado")?"O mapa deste grupo não está liberado. Quem decide é o gestor do grupo.":"Não foi possível carregar o mapa do grupo agora.";return}
   $("g-status").textContent="";
@@ -581,6 +614,60 @@ async function renderGrupo(){
   const h=c.inst?[]:(store.get("afetos-hist")||[]).filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
   radar($("g-radar"),ser);$("g-key").innerHTML=keyHtml(ser);$("g-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
 }
+
+/* ---------- evolução no tempo ---------- */
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const fmtMes=m=>{const [y,mm]=String(m).split("-");return `${MES[+mm-1]}/${y}`};
+async function evolDe(c){try{return await rpc("evolucao",c.inst?{p_escopo:"instituicao",p_valor:c.inst}:c.geral?{p_escopo:"geral"}:{p_escopo:"grupo",p_valor:c.codigo})||[]}catch(e){return []}}
+function evolHtml(rs,titulo){
+  if(rs.length<2)return "";
+  const K=["a","f","e","t","o","s"],com=rs.filter(r=>r.a!=null),pri=com[0],ult=com[com.length-1];
+  const dif=pri&&ult&&pri!==ult?`<tr><td><b>Variação</b><br><span class="note" style="margin:0">${fmtMes(pri.mes)} → ${fmtMes(ult.mes)}</span></td><td></td>${K.map(k=>{const d=Math.round((ult[k]-pri[k])*10)/10;return `<td class="${d>0?"up":d<0?"dn":""}">${d>0?"+":""}${num(d)}</td>`}).join("")}</tr>`:"";
+  return `<h3>${titulo||"Evolução no tempo"}</h3><table class="evol"><thead><tr><th>Mês</th><th>Respostas</th>${D.map(d=>`<th title="${d.n}">${d.k}</th>`).join("")}</tr></thead><tbody>${rs.map(r=>`<tr><td>${fmtMes(r.mes)}</td><td>${r.n}</td>${r.a==null?`<td colspan="6" class="note" style="margin:0">menos de ${MIN} respostas no mês</td>`:K.map(k=>`<td>${num(r[k])}</td>`).join("")}</tr>`).join("")}${dif}</tbody></table><p class="note">Cada resposta é anônima: a evolução compara a média de cada mês, não as mesmas pessoas. Refaça o autodiagnóstico com o grupo a cada 90 dias para acompanhar.</p>`}
+async function renderEvol(c){$("g-evol").innerHTML=evolHtml(await evolDe(c))}
+
+/* ---------- relatório (imprimir ou salvar em PDF) ---------- */
+async function relatorio(arg){
+  document.body.classList.add("rel");views.forEach(x=>$("v-"+x).hidden=true);$("v-rel").hidden=false;
+  const inst=arg.startsWith("i:")?arg.slice(2):null,cod=arg.startsWith("g:")?norm(arg.slice(2)):null;
+  const hoje=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+  $("r-tipo").textContent=`${inst?"Relatório da instituição":"Relatório do grupo"} · emitido em ${hoje}`;
+  $("r-nota").textContent=`Metodologia AFETOS, v1.0, de ${CFG.responsavel||"Sérgio Luiz Elias de Araújo"}. Felicidade não é sorte. É ciência. Cada dimensão soma cinco afirmações com notas de 0 a 2 (total de 0 a 10). As respostas são anônimas e as médias só aparecem a partir de ${MIN} respostas, para que ninguém seja identificado. Diferenças de um ou dois pontos quase nunca significam algo. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida.`;
+  const fala=t=>{$("r-title").textContent="Relatório";$("r-meta").textContent="";$("r-body").innerHTML=`<p class="lead">${t}</p>`;document.querySelector(".rel-acts").hidden=true};
+  if(sess)await verificaPapel();
+  if(!souGestor)return fala(`Este relatório é para gestores. Entre pela <a class="lnk" href="${SITE}/#admin">Área do gestor</a> neste navegador e abra o relatório de novo.`);
+  let g=null,st,comp=[];
+  try{
+    if(inst){st=await rpc("resumo_instituicao",{p_instituicao:inst});try{comp=await rpc("comparar_instituicao",{p_instituicao:inst,p_por:"grupo"})||[]}catch(e){}}
+    else{g=await rpc("grupo_detalhe",{p_codigo:cod});if(!g)return fala("Grupo não encontrado.");st=await rpc("resumo_grupo",{p_codigo:cod})}
+  }catch(e){return fala(String(e.code).includes("nao_autorizado")?"Esta conta não acompanha este grupo ou instituição.":"Não foi possível carregar o relatório agora.")}
+  const ev=await evolDe(inst?{inst}:{codigo:cod});
+  document.title=`Relatório AFETOS · ${inst||g.nome}`;
+  $("r-title").textContent=inst||g.nome;
+  $("r-meta").textContent=inst?"Todos os grupos da instituição":[g.empresa,g.setor,[g.cidade,g.estado].filter(Boolean).join("/")].filter(Boolean).join(" · ");
+  const n=st&&st.n||0;
+  if(!st||!st.media){$("r-body").innerHTML=`<div class="rel-stats"><div><b>${n}</b><small>${n===1?"resposta":"respostas"}</small></div></div><p class="lead">Ainda não há respostas suficientes. As notas aparecem a partir de ${MIN} respostas, para proteger o anonimato.</p>`;return}
+  const avg=st.media.map(Number),ord=avg.map((v,i)=>i).sort((a,b)=>avg[b]-avg[a]),hi=ord[0],lo=ord[5],low2=ord.slice(4).reverse();
+  const tx=g&&g.previstos?`<div><b>${Math.round(100*n/g.previstos)}%</b><small>taxa de resposta (${n} de ${g.previstos})</small></div>`:`<div><b>${esc(fmtDate(st.ultima))}</b><small>última resposta</small></div>`;
+  $("r-body").innerHTML=`<div class="rel-stats"><div><b>${n}</b><small>respostas</small></div>${tx}<div><b>${D[hi].k} · ${num(avg[hi])}</b><small>maior média: ${D[hi].n}</small></div><div><b>${D[lo].k} · ${num(avg[lo])}</b><small>menor média: ${D[lo].n}</small></div></div>
+  <h3>Mapa médio</h3><div class="rel-grid"><svg class="radar" id="r-radar" role="img" aria-label="Gráfico de radar da média"></svg><div><div class="rows">${barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max)}</div><p class="note">A barra mostra a média (0 a 10); as marcas finas, a menor e a maior nota.</p></div></div>
+  <h3>Por onde começar</h3><p style="margin:0 0 8px">Sugestões do “Mãos à obra” para as duas dimensões com menor média. Vale escolher, com o grupo, a que parecer mais importante e possível de mexer agora.</p><ul class="rel-sug">${low2.map(i=>`<li><b>${D[i].n} (${num(avg[i])})</b>: ${esc(D[i].m)}</li>`).join("")}</ul>
+  ${evolHtml(ev)}
+  ${inst&&comp.length?`<h3>Grupos da instituição</h3><table><thead><tr><th>Grupo</th><th>Respostas</th>${D.map(d=>`<th title="${d.n}">${d.k}</th>`).join("")}</tr></thead><tbody>${comp.map(r=>`<tr><td>${esc(r.rotulo)}</td><td>${r.n}</td>${r.a==null?`<td colspan="6" class="note" style="margin:0">menos de ${MIN} respostas</td>`:["a","f","e","t","o","s"].map(k=>`<td>${num(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`:""}`;
+  radar($("r-radar"),[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:"Média"}]);
+}
+$("r-print").onclick=()=>print();
+
+/* ---------- exportação para estatística ---------- */
+$("csv-ind").onclick=async()=>{const b=$("csv-ind");b.disabled=true;const t=b.textContent;b.textContent="Preparando…";
+  try{const rs=await rpc("exportar_respostas",{p:mapFilt||{}})||[];
+    const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const cab=["data","grupo","grupo_nome","instituicao","setor","pais","estado","cidade","bairro","tcle",...D.flatMap(d=>[1,2,3,4,5].map(i=>d.k+i)),...D.map(d=>d.k)];
+    const lines=[cab.join(";"),...rs.map(r=>[String(r.data).slice(0,10),q(r.grupo),q(r.grupo_nome),q(r.empresa),q(r.setor),q(r.pais),q(r.estado),q(r.cidade),q(r.bairro),q(r.tcle),...r.itens,r.a,r.f,r.e,r.t,r.o,r.s].join(";"))];
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download=`afetos-respostas-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+    b.textContent=`${rs.length} respostas baixadas ✓`;setTimeout(()=>{b.textContent=t},4000)}
+  catch(e){b.textContent="Não foi possível baixar agora";setTimeout(()=>{b.textContent=t},4000)}
+  b.disabled=false};
 
 /* ---------- painel do gestor ---------- */
 let pGrupos=[],pGest=[],pInst=[],gfEdit=null;
@@ -608,7 +695,7 @@ async function renderPainel(){
     let setor=null;
     const rows=b.gs.map(i=>{const g=pGrupos[i];let h="";
       if((g.setor||"")!==setor){setor=g.setor||"";if(setor)h+=`<tr><td colspan="4" class="setor">${esc(setor)}</td></tr>`}
-      return h+`<tr${g.ativo?"":` class="off"`}><td><b>${esc(g.nome)}</b>${g.ativo?"":` <span class="tag no">desativado</span>`}<br><span class="note" style="margin:0">${esc([g.cidade,g.estado].filter(Boolean).join("/"))} · código ${esc(g.codigo)}</span></td><td>${g.n}</td><td><label class="chk" style="font-weight:400"><input type="checkbox" data-lib="${i}"${g.mapa_liberado?" checked":""}${g.ativo?"":" disabled"}> ${g.mapa_liberado?"liberado":"fechado"}</label></td><td class="acts"><button class="sm" data-ver="${i}">Ver mapa</button> <a class="btn sm ghost" href="?telao=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">Telão</a> <button class="sm ghost" data-link="${i}">Link e QR</button> <button class="sm ghost" data-ed="${i}">Editar</button>${g.pode_editar?` <button class="sm ghost" data-at="${i}">${g.ativo?"Desativar":"Reativar"}</button>`:""}</td></tr><tr hidden data-lk="${i}"><td colspan="4">${linkBox(g.codigo)}</td></tr>`}).join("");
+      return h+`<tr${g.ativo?"":` class="off"`}><td><b>${esc(g.nome)}</b>${g.ativo?"":` <span class="tag no">desativado</span>`}<br><span class="note" style="margin:0">${esc([g.cidade,g.estado].filter(Boolean).join("/"))} · código ${esc(g.codigo)}</span></td><td>${taxa(g.n,g.previstos)}</td><td><label class="chk" style="font-weight:400"><input type="checkbox" data-lib="${i}"${g.mapa_liberado?" checked":""}${g.ativo?"":" disabled"}> ${g.mapa_liberado?"liberado":"fechado"}</label></td><td class="acts"><button class="sm" data-ver="${i}">Ver mapa</button> <a class="btn sm ghost" href="?telao=${encodeURIComponent(g.codigo)}" target="_blank" rel="noopener">Telão</a> <button class="sm ghost" data-link="${i}">Link e QR</button> <button class="sm ghost" data-ed="${i}">Editar</button>${g.pode_editar?` <button class="sm ghost" data-at="${i}">${g.ativo?"Desativar":"Reativar"}</button>`:""}</td></tr><tr hidden data-lk="${i}"><td colspan="4">${linkBox(g.codigo)}</td></tr>`}).join("");
     const gi=b.nome&&gereInst(b.nome);
     return `<div class="inst"><div class="inst-h"><h3>${esc(b.nome||"Sem instituição")}</h3><span>${gi?`<button class="sm" data-inst="${esc(b.nome)}">Mapa da instituição</button> `:""}${gi&&podeCriar()?`<button class="sm ghost" data-novo="${esc(b.nome)}">+ Grupo aqui</button>`:""}</span></div><div class="scroll"><table>${rows?`<thead><tr><th>Grupo</th><th>Respostas</th><th>Mapa para os participantes</th><th></th></tr></thead><tbody>${rows}</tbody>`:`<tbody><tr><td class="note">Nenhum grupo ainda. Use “+ Grupo aqui”.</td></tr></tbody>`}</table></div></div>`}).join("")
     :`<p class="note">Nenhum grupo vinculado a esta conta ainda.</p>`;
@@ -627,6 +714,7 @@ async function renderPainel(){
     $("gi-lista").innerHTML=pInst.length?`<thead><tr><th>Gestor</th><th>Instituição</th><th>Conta de login</th><th></th></tr></thead><tbody>${pInst.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.instituicao)}</td><td>${contaTag(x.conta)}</td><td><button class="sm ghost" data-rmi="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de instituição cadastrado.</td></tr></tbody>`;
   }
 }
+const taxa=(n,p)=>p?`${n} de ${p}<br><span class="note" style="margin:0">${Math.round(100*n/p)}%</span>`:String(n);
 const contaTag=c=>c===true?`<span class="tag ok">criada</span>`:c===false?`<span class="tag no">falta criar</span>`:"";
 const pmsg=(t,html)=>{$("p-msg")[html?"innerHTML":"textContent"]=t};
 const errTxt=e=>{const c=String(e&&e.code||"");return c.includes("nao_autorizado")?"Sem permissão para isso.":c.includes("email_invalido")?"E-mail inválido.":c.includes("nome_obrigatorio")?"Informe o nome do grupo.":c.includes("local_incompleto")?"Informe cidade e estado.":c.includes("instituicao_obrigatoria")?"Informe a instituição.":"Não foi possível agora. Tente de novo."};
@@ -638,7 +726,7 @@ function abreForm(g,inst){
   const base=g||pGrupos.find(x=>inst&&instKey(x.empresa)===instKey(inst))||{};
   $("gf-emp").value=g?g.empresa||"":inst||"";if(fixa&&inst)$("gf-emp-sel").value=minhasInst.find(i=>instKey(i)===instKey(inst))||minhasInst[0];
   $("gf-setor").value=g?g.setor||"":"";$("gf-nome").value=g?g.nome:"";
-  $("gf-cidade").value=base.cidade||"";$("gf-estado").value=base.estado||"";$("gf-bairro").value=g?g.bairro||"":"";
+  $("gf-cidade").value=base.cidade||"";$("gf-estado").value=base.estado||"";$("gf-bairro").value=g?g.bairro||"":"";$("gf-prev").value=g&&g.previstos||"";
   $("gf-cod").textContent=g?`Código: ${g.codigo}. O código, o link e o QR Code não mudam ao editar.`:"O código do grupo é gerado automaticamente, com um final aleatório que ninguém consegue adivinhar.";
   f.scrollIntoView({block:"start",behavior:"smooth"});setTimeout(()=>(g||inst?$("gf-nome"):$("gf-emp").hidden?$("gf-setor"):$("gf-emp")).focus({preventScroll:true}),300)}
 $("p-novo").onclick=()=>abreForm(null,minhasInst.length===1&&!souAdmin?minhasInst[0]:"");
@@ -646,10 +734,10 @@ $("gf-cancel").onclick=()=>{$("gf").hidden=true;gfEdit=null};
 $("gf").addEventListener("submit",async e=>{e.preventDefault();const b=$("gf-ok");b.disabled=true;
   const v=id=>$(id).value.trim();
   try{
-    if(gfEdit){await rpc("grupo_editar",{p_codigo:gfEdit.codigo,p_nome:v("gf-nome"),p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro"),p_empresa:souAdmin?v("gf-emp"):null});
+    if(gfEdit){await rpc("grupo_editar",{p_codigo:gfEdit.codigo,p_nome:v("gf-nome"),p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro"),p_empresa:souAdmin?v("gf-emp"):null,p_previstos:+v("gf-prev")||null});
       pmsg(`Grupo “${esc(v("gf-nome"))}” atualizado.`,1)}
     else{const emp=$("gf-emp-sel").hidden?v("gf-emp"):$("gf-emp-sel").value;
-      const r=await rpc("grupo_criar",{p_nome:v("gf-nome"),p_empresa:emp,p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro")});
+      const r=await rpc("grupo_criar",{p_nome:v("gf-nome"),p_empresa:emp,p_setor:v("gf-setor"),p_cidade:v("gf-cidade"),p_estado:v("gf-estado"),p_bairro:v("gf-bairro"),p_previstos:+v("gf-prev")||null});
       pmsg(`Grupo “${esc(v("gf-nome"))}” criado. Envie este link ou o QR Code aos participantes:${linkBox(r.codigo)}`,1)}
     $("gf").hidden=true;gfEdit=null;await renderPainel();$("p-msg").scrollIntoView({block:"center",behavior:"smooth"})}
   catch(err){pmsg(errTxt(err))}
@@ -726,6 +814,7 @@ function route(){
 const ro=new ResizeObserver(()=>{if(!$("v-minha-roda").hidden)renderMe()});ro.observe($("me-radar"));
 
 if(qs.get("telao")!==null){views.forEach(x=>$("v-"+x).hidden=true);$("v-telao").hidden=false;telao(norm(qs.get("telao")))}
+else if(qs.get("relatorio")){relatorio(qs.get("relatorio"))}
 else if(qs.get("qr")){views.forEach(x=>$("v-"+x).hidden=true);$("v-qr").hidden=false;document.querySelector("nav").hidden=true;renderQR(norm(qs.get("qr")))}
 else{
   addEventListener("hashchange",route);renderQuiz();aplicaPapel();route();

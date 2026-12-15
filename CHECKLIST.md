@@ -1,6 +1,6 @@
 # Mapa AFETOS: checklist até a versão 1.0
 
-Atualizado em 14/12/2026. **Concluído: 80% · Faltam: 20%**
+Atualizado em 15/12/2026. **Concluído: 88% · Faltam: 12%**
 
 O que conta como "versão 1.0": o app funcionando sozinho para palestras, empresas e universidades, com gestão pelo painel (sem depender de SQL nem do Claude para o dia a dia), dados protegidos e pronto para a pesquisa de validação.
 Fica **fora** da 1.0, como fase seguinte: o produto para municípios (Mapa AFETOS Cidades) e a monetização.
@@ -17,9 +17,9 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 | 6 | Validação em campo | 10% | 50% | 5,0 |
 | 7 | Operação e segurança | 10% | 70% | 7,0 |
 | 8 | Autonomia de gestão | 10% | 100% | 10,0 |
-| 9 | Análise e pesquisa | 10% | 25% | 2,5 |
+| 9 | Análise e pesquisa | 10% | 100% | 10,0 |
 | 10 | Governança e ética | 5% | 10% | 0,5 |
-| | **Total** | **100%** | | **80%** |
+| | **Total** | **100%** | | **88%** |
 
 ---
 
@@ -79,13 +79,13 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Lista de gestores mostra se a conta de login já foi criada
 - [x] Botão "Área do gestor" visível no cabeçalho (vira "Painel" + "Sair" após o login)
 
-## 9. Análise e pesquisa: 25%
+## 9. Análise e pesquisa: 100% ✅
 - [x] Mapa geral com filtros, comparação e exportação CSV
 - [x] Mapa da instituição com comparação entre os seus grupos
-- [ ] Evolução no tempo (antes × depois dos 90 dias) por grupo
-- [ ] Taxa de resposta por grupo
-- [ ] Exportação para estatística, com itens individuais (alfa de Cronbach, análise fatorial)
-- [ ] Relatório do grupo em PDF para o gestor
+- [x] Evolução no tempo (médias mês a mês e variação) por grupo e por instituição
+- [x] Taxa de resposta por grupo (informando os participantes previstos)
+- [x] Exportação para estatística, com os 30 itens de cada resposta anônima (alfa de Cronbach, análise fatorial)
+- [x] Relatório do grupo e da instituição para imprimir ou salvar em PDF
 
 ## 10. Governança e ética: 10%
 - [x] Termo de consentimento simplificado no app
