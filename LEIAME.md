@@ -48,7 +48,15 @@ Entre pela **Área do gestor** (canto superior direito) e abra o **Painel**.
 | Gestor de instituição | Todos os grupos da instituição e o mapa da instituição | Criar e desativar grupos, cadastrar gestores dos grupos |
 | Administrador | Tudo, inclusive o mapa geral | Cadastrar gestores de instituição |
 
-Cada gestor precisa de uma conta de login com o mesmo e-mail: **Supabase → Authentication → Users → Add user** (marque *Auto Confirm User*). A lista de gestores no painel mostra se a conta já foi criada. Depois do primeiro acesso, a pessoa troca a senha na própria Área do gestor.
+Contas de login, sem passar pelo Supabase:
+
+1. Cadastre o gestor no painel (e-mail + grupo, ou e-mail + instituição).
+2. Na lista, clique em **Criar conta**. O app gera uma senha temporária e um botão **Copiar mensagem para enviar** (endereço, e-mail e senha, pronta para o WhatsApp).
+3. No primeiro acesso, o gestor troca a senha em **Área do gestor → Trocar minha senha**.
+
+Esqueceu a senha? Use **Nova senha** na lista: a senha antiga deixa de funcionar e o app gera outra temporária. O administrador cuida de todos; o gestor de instituição cuida dos gestores de grupo da sua instituição.
+
+A rotina **Testar contas de gestor** (GitHub → Actions) cria uma conta de teste, entra com ela, troca a senha e apaga tudo, para conferir que o caminho continua funcionando.
 
 ### Manter o banco ativo
 

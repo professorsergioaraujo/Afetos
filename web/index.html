@@ -248,6 +248,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <form id="adm-form" class="form" style="max-width:640px;align-items:end"><div><label class="f" for="adm-email">E-mail</label><input type="email" id="adm-email" autocomplete="username" required></div><div><label class="f" for="adm-pass">Senha</label><input type="password" id="adm-pass" autocomplete="current-password" required></div><div><button type="submit" id="adm-go">Entrar</button></div></form></div>
 <div id="adm-in" hidden><p class="lead">Você está conectado como <b id="adm-who"></b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#painel">Abrir o painel</a><button class="ghost sm" id="adm-sair">Sair</button></div>
 <form id="pw-form" class="form" style="max-width:640px;align-items:end;margin-top:28px"><div style="grid-column:1/-1"><h3 style="margin:0">Trocar minha senha</h3></div><div><label class="f" for="pw-1">Nova senha</label><input type="password" id="pw-1" autocomplete="new-password" minlength="8" required></div><div><label class="f" for="pw-2">Repita a nova senha</label><input type="password" id="pw-2" autocomplete="new-password" minlength="8" required></div><div><button type="submit" class="sm" id="pw-go">Trocar senha</button></div></form></div>
+<p class="note" id="adm-esq">Esqueceu a senha? Peça uma senha temporária nova ao gestor da sua instituição ou ao administrador do Mapa AFETOS. Depois de entrar, troque-a aqui mesmo.</p>
 <div class="msg" id="adm-msg" role="status"></div>
 </section>
 
@@ -686,7 +687,7 @@ function linkBox(c){const l=linkOf(c);return `<span class="lnkbox"><code>${esc(l
 async function renderPainel(){
   if(!souGestor)return;
   $("p-admin").hidden=!souAdmin;$("p-novo").hidden=!podeCriar();document.querySelector(".pbar").hidden=!souAdmin&&!podeCriar();
-  $("g-nota").textContent=souAdmin?"O gestor vê só os grupos cadastrados aqui. Ele precisa de uma conta de login com o mesmo e-mail: crie em Supabase → Authentication → Users → Add user (marque Auto Confirm User).":"O gestor vê só os grupos cadastrados aqui. Ele entra com uma conta de login com o mesmo e-mail, criada pelo administrador do Mapa AFETOS.";
+  $("g-nota").textContent="O gestor vê só os grupos cadastrados aqui. Depois de cadastrar, use “Criar conta”: o app gera uma senha temporária para você enviar a ele. Se alguém esquecer a senha, use “Nova senha”.";
   $("p-gestores").hidden=!podeCriar();$("p-ginst").hidden=!souAdmin;
   $("p-lead").textContent=souAdmin?"Você é administrador: vê e organiza todos os grupos. Os participantes só veem o mapa de um grupo se ele for liberado."
     :minhasInst.length?`Você é gestor de ${minhasInst.join(", ")}: cria grupos, vê o mapa da instituição e libera o mapa de cada grupo para os participantes.`
@@ -712,14 +713,18 @@ async function renderPainel(){
   if(podeCriar()){
     $("g-grupo").innerHTML=pGrupos.filter(g=>g.pode_editar&&g.ativo).map(g=>`<option value="${esc(g.codigo)}">${esc([g.empresa,g.nome].filter(Boolean).join(" · "))}</option>`).join("");
     try{pGest=await rpc("gestores_listar",{})||[]}catch(e){pGest=[]}
-    $("g-lista").innerHTML=pGest.length?`<thead><tr><th>Gestor</th><th>Grupo</th><th>Conta de login</th><th></th></tr></thead><tbody>${pGest.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc([x.empresa,x.nome].filter(Boolean).join(" · "))}</td><td>${contaTag(x.conta)}</td><td><button class="sm ghost" data-rm="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de grupo cadastrado.</td></tr></tbody>`;
+    $("g-lista").innerHTML=pGest.length?`<thead><tr><th>Gestor</th><th>Grupo</th><th>Conta de login</th><th></th></tr></thead><tbody>${pGest.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc([x.empresa,x.nome].filter(Boolean).join(" · "))}</td><td>${contaCel(x,"g",i)}</td><td><button class="sm ghost" data-rm="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de grupo cadastrado.</td></tr></tbody>`;
   }
   if(souAdmin){
     try{pInst=await rpc("gestores_inst_listar",{})||[]}catch(e){pInst=[]}
-    $("gi-lista").innerHTML=pInst.length?`<thead><tr><th>Gestor</th><th>Instituição</th><th>Conta de login</th><th></th></tr></thead><tbody>${pInst.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.instituicao)}</td><td>${contaTag(x.conta)}</td><td><button class="sm ghost" data-rmi="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de instituição cadastrado.</td></tr></tbody>`;
+    $("gi-lista").innerHTML=pInst.length?`<thead><tr><th>Gestor</th><th>Instituição</th><th>Conta de login</th><th></th></tr></thead><tbody>${pInst.map((x,i)=>`<tr><td>${esc(x.email)}</td><td>${esc(x.instituicao)}</td><td>${contaCel(x,"i",i)}</td><td><button class="sm ghost" data-rmi="${i}">Remover</button></td></tr>`).join("")}</tbody>`:`<tbody><tr><td class="note">Nenhum gestor de instituição cadastrado.</td></tr></tbody>`;
   }
 }
 const taxa=(n,p)=>p?`${n} de ${p}<br><span class="note" style="margin:0">${Math.round(100*n/p)}%</span>`:String(n);
+const contaCel=(x,k,i)=>{const eu=sess&&x.email===sess.email;
+  return `${contaTag(x.conta)}${x.conta===false?` <button class="sm" data-conta="${i}" data-k="${k}" data-acao="criar">Criar conta</button>`:x.conta===true&&!eu?` <button class="sm ghost" data-conta="${i}" data-k="${k}" data-acao="senha">Nova senha</button>`:""}`};
+function senhaTemp(){const A="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",r=new Uint32Array(12);crypto.getRandomValues(r);
+  return [0,4,8].map(o=>Array.from(r.slice(o,o+4),v=>A[v%A.length]).join("")).join("-")}
 const contaTag=c=>c===true?`<span class="tag ok">criada</span>`:c===false?`<span class="tag no">falta criar</span>`:"";
 const pmsg=(t,html)=>{$("p-msg")[html?"innerHTML":"textContent"]=t};
 const errTxt=e=>{const c=String(e&&e.code||"");return c.includes("nao_autorizado")?"Sem permissão para isso.":c.includes("email_invalido")?"E-mail inválido.":c.includes("nome_obrigatorio")?"Informe o nome do grupo.":c.includes("local_incompleto")?"Informe cidade e estado.":c.includes("instituicao_obrigatoria")?"Informe a instituição.":"Não foi possível agora. Tente de novo."};
@@ -767,6 +772,15 @@ $("g-form").addEventListener("submit",async e=>{e.preventDefault();
 $("g-lista").addEventListener("click",async e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const x=pGest[+b.dataset.rm];
   if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar";return}
   try{await rpc("gestor_definir",{p_email:x.email,p_grupo:x.grupo,p_ativo:false});pmsg("Gestor removido.")}catch(err){pmsg(errTxt(err))}renderPainel()});
+$("v-painel").addEventListener("click",async e=>{const b=e.target.closest("button[data-conta]");if(!b)return;
+  const x=(b.dataset.k==="i"?pInst:pGest)[+b.dataset.conta];if(!x)return;const nova=b.dataset.acao==="senha";
+  if(nova&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar nova senha";pmsg(`A senha atual de ${x.email} deixará de funcionar. Confirme para gerar uma senha temporária nova.`);return}
+  const sen=senhaTemp();b.disabled=true;
+  try{await rpc(nova?"conta_nova_senha":"conta_criar",{p_email:x.email,p_senha:sen});
+    const txt=`Olá! Este é o seu acesso ao painel do Mapa AFETOS.\nEndereço: ${SITE}/#admin\nE-mail: ${x.email}\nSenha temporária: ${sen}\nAo entrar, troque a senha em “Área do gestor” → “Trocar minha senha”.`;
+    pmsg(`<div class="card" style="margin-top:6px;color:var(--ink);font-weight:400"><b>${nova?"Nova senha gerada":"Conta criada"} para ${esc(x.email)}.</b><br>Senha temporária: <code style="font-size:18px;background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:8px">${esc(sen)}</code><br><span class="note" style="margin:0">Ela aparece só agora. Envie ao gestor, que deve trocá-la no primeiro acesso.</span><div class="lnkbox"><button type="button" class="sm" data-copy="${esc(txt)}">Copiar mensagem para enviar</button><button type="button" class="sm ghost" data-copy="${esc(sen)}">Copiar só a senha</button></div></div>`,1);
+    await renderPainel();$("p-msg").scrollIntoView({block:"center",behavior:"smooth"})}
+  catch(err){const c=String(err.code||"");pmsg(c.includes("conta_existe")?"Esta pessoa já tem conta. Use “Nova senha”.":c.includes("sem_conta")?"Esta pessoa ainda não tem conta. Use “Criar conta”.":c.includes("nao_e_gestor")?"Cadastre a pessoa como gestor antes de criar a conta.":errTxt(err));b.disabled=false}});
 $("gi-form").addEventListener("submit",async e=>{e.preventDefault();
   try{await rpc("gestor_inst_definir",{p_email:$("gi-email").value,p_instituicao:$("gi-inst").value,p_ativo:true});$("gi-email").value="";$("gi-inst").value="";pmsg("Gestor de instituição cadastrado.")}
   catch(err){pmsg(errTxt(err))}renderPainel()});
@@ -787,7 +801,7 @@ $("pw-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("p
 function aplicaPapel(){
   const ga=grupoAtual();
   $("t-mapa").hidden=!souAdmin;$("t-painel").hidden=!souGestor;$("t-grupo").hidden=!(ga&&(ga.lib||souGestor&&painelSel));
-  $("adm-out").hidden=souGestor;$("adm-in").hidden=!souGestor;$("adm-who").textContent=sess&&sess.email||"";
+  $("adm-out").hidden=souGestor;$("adm-esq").hidden=souGestor;$("adm-in").hidden=!souGestor;$("adm-who").textContent=sess&&sess.email||"";
   $("adm-link").textContent=souGestor?"Sair da área de gestores":"Acesso de gestores";
   $("gbtn-in").hidden=souGestor;$("gchip").hidden=!souGestor;$("gav").textContent=((sess&&sess.email)||"?").charAt(0).toUpperCase();$("gchip").querySelector("a").title=sess&&sess.email||"";
 }
