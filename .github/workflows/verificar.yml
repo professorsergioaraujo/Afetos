@@ -28,6 +28,11 @@ jobs:
           select 'le_contas_de_login:', public._tem_conta((select email from public.admins limit 1));
           select 'codigo_aleatorio_ok:', public._novo_codigo('Teste Ação 2027') ~ '^teste-acao-2027-[a-z0-9]{5}$';
           select 'anon_nao_cria_grupo:', not has_function_privilege('anon', 'public._novo_codigo(text)', 'execute');
+          select 'pode_inserir_auth_users:', has_table_privilege(current_user, 'auth.users', 'INSERT'), has_table_privilege(current_user, 'auth.users', 'UPDATE'), has_table_privilege(current_user, 'auth.identities', 'INSERT');
+          select 'pgcrypto_schema:', n.nspname from pg_extension e join pg_namespace n on n.oid = e.extnamespace where e.extname = 'pgcrypto';
+          select 'users_obrigatorias_sem_padrao:', string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'auth' and table_name = 'users' and is_nullable = 'NO' and column_default is null and is_generated = 'NEVER';
+          select 'users_tokens:', string_agg(column_name || '=' || coalesce(column_default, 'null'), ',' order by column_name) from information_schema.columns where table_schema = 'auth' and table_name = 'users' and (column_name like '%token%' or column_name like '%change%');
+          select 'identities_colunas:', string_agg(column_name || case when is_nullable = 'NO' and column_default is null and is_generated = 'NEVER' then '*' else '' end, ',' order by ordinal_position) from information_schema.columns where table_schema = 'auth' and table_name = 'identities';
           select 'respostas_por_grupo:', coalesce(grupo,'(sem grupo)'), count(*) from public.respostas group by 2 order by 2;
           SQL
           URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
