@@ -11,7 +11,7 @@ window.AFETOS_TERMO = {
   abertura: "Você está sendo convidado(a) para a pesquisa “[PREENCHER: título do projeto, igual ao da Plataforma Brasil]”. Leia as cinco partes abaixo e decida no fim.",
   itens: [
     { t: "A pesquisa",
-      p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade. São 30 afirmações e leva cerca de 5 minutos. O responsável, Sérgio Luiz Elias de Araújo, é o autor do método e pode vir a ter ganhos com ele.",
+      p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade. São 30 afirmações e leva cerca de 5 minutos. O responsável, Prof. Dr. Sérgio Luiz Elias de Araújo, é o autor do método e pode vir a ter ganhos com ele.",
       mais: [
         "O pesquisador é [PREENCHER: vínculo e unidade na UFS]. Equipe: [PREENCHER: nomes, ou “não há outros pesquisadores”]. Financiamento: [PREENCHER: fonte, ou “recursos próprios do pesquisador”].",
         "Você foi convidado(a) porque [PREENCHER: quem pode participar e por quê]. As afirmações falam de amigos, família, espiritualidade, trabalho, descanso e saúde.",
@@ -36,10 +36,10 @@ window.AFETOS_TERMO = {
       p: "Participar não custa nada e não é pago. Se houver dano por causa da pesquisa, você tem direito a assistência gratuita e a buscar indenização. Dúvidas: pesquisador, [PREENCHER: telefone], ou Comitê de Ética, [CONFIRMAR: (79) 3194-7057].",
       mais: [
         "Se você tiver algum gasto por causa da pesquisa, será ressarcido(a). Aceitar este termo não retira nenhum direito seu.",
-        "Pesquisador: Sérgio Luiz Elias de Araújo, e-mail [CONFIRMAR: e-mail para a pesquisa], endereço [PREENCHER: endereço profissional].",
+        "Pesquisador: Prof. Dr. Sérgio Luiz Elias de Araújo, e-mail [CONFIRMAR: e-mail para a pesquisa], endereço [PREENCHER: endereço profissional].",
         "O Comitê de Ética em Pesquisa (CEP) avalia as pesquisas para proteger quem participa. Esta foi aprovada pelo [CONFIRMAR: CEP Humanidades da Universidade Federal de Sergipe, Cidade Universitária Prof. José Aloísio de Campos, Avenida Marcelo Deda Chagas, s/n, Rosa Elze, São Cristóvão/SE, CEP 49107-230, e-mail cepchs@academico.ufs.br, segunda a sexta-feira, das 8h às 12h], CAAE [PREENCHER: número], parecer nº [PREENCHER: número e data].",
         "Guarde uma via deste termo: salve, imprima ou fotografe a tela. Para saber mais, leia a Cartilha dos Direitos dos Participantes de Pesquisa, da Conep." ] },
   ],
   aceite: "Li o termo, tenho 18 anos ou mais e concordo em participar da pesquisa.",
-  pesquisador: "Declaro que me comprometo a cumprir este termo. Sérgio Luiz Elias de Araújo, pesquisador responsável. [PREENCHER: assinatura eletrônica do pesquisador e data]",
+  pesquisador: "Declaro que me comprometo a cumprir este termo. Prof. Dr. Sérgio Luiz Elias de Araújo, pesquisador responsável. [PREENCHER: assinatura eletrônica do pesquisador e data]",
 };
