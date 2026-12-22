@@ -137,7 +137,8 @@ body.rel header,body.rel footer,body.rel main>section:not(#v-rel){display:none!i
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .tcle ul{padding-inline-start:1.2em;margin:8px 0 16px}.tcle li{margin-bottom:8px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
-.tp-item{border-top:1px solid var(--line);padding:18px 0 14px}.tp-item h4{margin:0 0 8px;font-size:18px}.tp-item p{margin:0 0 10px}
+.tp-item{position:relative;border-top:1px solid var(--line);padding:14px 0 6px}.tp-item h4{margin:0 0 8px;font-size:18px}.tp-item p{margin:0 0 10px}
+.tp-item details{margin:0 0 6px}.tp-item summary{cursor:pointer;color:var(--soft);font-size:15px;padding:6px 0;text-decoration:underline}.tp-item details p{font-size:15px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tp-item .chk,#tp-fim .chk{min-height:44px;align-items:center}.tp-item .chk input,#tp-fim .chk input{margin-top:0}
 #tp-fim{border-top:2px solid var(--line);padding-top:16px;margin-top:6px}#tp-fim .chk:has(input:disabled){opacity:.55}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -457,8 +458,8 @@ const codigoDe=r=>`${r.id}.${r.token}`;
 // Imprime só o termo. rec: resposta enviada, para incluir os dados do aceite.
 function imprimeVia(rec){
   let v=$("via");if(!v){v=document.createElement("div");v.id="via";v.hidden=true;document.querySelector("main").append(v)}
-  v.innerHTML=`<h2>${esc(TP.titulo)}</h2><p>Versão ${esc(rec?rec.termo.v:PQ.versao)}</p>${TP.abertura.map(p=>`<p>${marca(p)}</p>`).join("")}${TP.itens.map((it,i)=>`<h3>${i+1}. ${esc(it.t)}</h3>${it.p.map(p=>`<p>${marca(p)}</p>`).join("")}`).join("")}<p>${marca(TP.pesquisador)}</p>`+
-    (rec?`<h3>Registro do aceite</h3><p>O participante marcou os ${TP.itens.length} itens como lidos e declarou: “${esc(TP.maioridade)}” e “${esc(TP.aceite)}”</p><p>Aceite em ${esc(fmtHora(rec.termo.em))}. Resposta enviada em ${esc(fmtHora(rec.at))}.</p>${rec.id&&rec.token?`<p>Código de retirada: <b style="word-break:break-all">${esc(codigoDe(rec))}</b></p>`:""}`:"");
+  v.innerHTML=`<h2>${esc(TP.titulo)}</h2><p>Versão ${esc(rec?rec.termo.v:PQ.versao)}</p><p>${marca(TP.abertura)}</p>${TP.itens.map((it,i)=>`<h3>${i+1}. ${esc(it.t)}</h3>${[it.p,...it.mais].map(p=>`<p>${marca(p)}</p>`).join("")}`).join("")}<p>${marca(TP.pesquisador)}</p>`+
+    (rec?`<h3>Registro do aceite</h3><p>O participante marcou as ${TP.itens.length} partes como lidas e declarou: “${esc(TP.aceite)}”</p><p>Aceite em ${esc(fmtHora(rec.termo.em))}. Resposta enviada em ${esc(fmtHora(rec.at))}.</p>${rec.id&&rec.token?`<p>Código de retirada: <b style="word-break:break-all">${esc(codigoDe(rec))}</b></p>`:""}`:"");
   v.hidden=false;document.body.classList.add("via");
   const fim=()=>{v.hidden=true;document.body.classList.remove("via")};
   addEventListener("afterprint",fim,{once:true});print();
@@ -466,19 +467,18 @@ function imprimeVia(rec){
 const linkPdf=()=>PQ.pdf?`<a class="lnk" href="${esc(PQ.pdf)}" target="_blank" rel="noopener">Baixar o termo assinado pelo pesquisador (PDF)</a>`:"";
 function renderTermo(){
   const n=TP.itens.length;
-  $("tp").innerHTML=`<h3>${esc(TP.titulo)}</h3>${TP.abertura.map(p=>`<p>${marca(p)}</p>`).join("")}`+
-    TP.itens.map((it,i)=>`<div class="tp-item"><h4>${i+1}. ${esc(it.t)}</h4>${it.p.map(p=>`<p>${marca(p)}</p>`).join("")}<label class="chk"><input type="checkbox" data-lido> Li o item ${i+1}</label></div>`).join("")+
-    `<div id="tp-fim"><p>${marca(TP.pesquisador)}</p><div class="acts" style="margin-bottom:14px;white-space:normal"><button type="button" class="ghost" id="tp-via">Salvar ou imprimir o termo</button></div>${linkPdf()?`<p>${linkPdf()}</p>`:""}
-<h3>A sua decisão</h3><p class="note" id="tp-falta" role="status" style="margin-top:0"></p>
-<label class="chk"><input type="checkbox" id="tp-18"> ${esc(TP.maioridade)}</label><label class="chk"><input type="checkbox" id="tp-ok"> ${esc(TP.aceite)}</label>
-<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim">Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div></div>`;
+  $("tp").innerHTML=`<h3>${esc(TP.tituloCurto)}</h3><p>${marca(TP.abertura)}</p>`+
+    TP.itens.map((it,i)=>`<div class="tp-item"><h4>${i+1}. ${esc(it.t)}</h4><p>${marca(it.p)}</p><details><summary>Ler mais<span class="vh"> sobre ${esc(it.t)}</span></summary>${it.mais.map(p=>`<p>${marca(p)}</p>`).join("")}</details><label class="chk"><input type="checkbox" data-lido> Li esta parte</label></div>`).join("")+
+    `<div id="tp-fim"><p class="note" id="tp-falta" role="status" style="margin-top:0"></p>
+<label class="chk"><input type="checkbox" id="tp-ok"> ${esc(TP.aceite)}</label>
+<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim">Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div><p class="note"><a href="#" class="lnk" id="tp-via">Salvar ou imprimir o termo completo</a>${linkPdf()?` · ${linkPdf()}`:""}</p></div>`;
   const lidos=[...$("tp").querySelectorAll("[data-lido]")];
   const atualiza=()=>{const k=lidos.filter(c=>c.checked).length,tudo=k===n;
-    ["tp-18","tp-ok"].forEach(i=>{$(i).disabled=!tudo;if(!tudo)$(i).checked=false});
-    $("tp-falta").textContent=tudo?"Você marcou todos os itens. Agora decida se quer participar.":`${k} de ${n} itens marcados. Marque todos para poder concordar. Para recusar, não é preciso marcar nada.`;
-    $("tp-sim").disabled=!(tudo&&$("tp-18").checked&&$("tp-ok").checked)};
+    $("tp-ok").disabled=!tudo;if(!tudo)$("tp-ok").checked=false;
+    $("tp-falta").textContent=tudo?"Agora é com você: quer participar?":`${k} de ${n} partes marcadas. Para recusar, não é preciso marcar nada.`;
+    $("tp-sim").disabled=!(tudo&&$("tp-ok").checked)};
   $("tp").onchange=atualiza;atualiza();
-  $("tp-via").onclick=()=>imprimeVia();
+  $("tp-via").onclick=e=>{e.preventDefault();imprimeVia()};
   $("tp-sim").onclick=()=>{guardaAceite({v:TCLE,em:new Date().toISOString()});showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
   $("tp-nao").onclick=()=>{guardaAceite(null);limpaRascunho();
     $("tp").innerHTML=`<h3>Tudo bem, obrigado pela atenção</h3><p>Você escolheu não participar. Nenhuma resposta foi enviada nem guardada.</p><div class="nav2"><button type="button" class="ghost" id="tp-volta">Ler o termo de novo</button></div>`;

@@ -20,7 +20,7 @@ const sql = q => execFileSync("psql", [process.env.SUPABASE_DB_URL, "-X", "-q", 
 
     if (await p.isVisible("#tp")) {   // termo da pesquisa ligado para todos
       for (const c of await p.$$("#tp [data-lido]")) await c.check();
-      await p.check("#tp-18"); await p.check("#tp-ok"); await p.click("#tp-sim");
+      await p.check("#tp-ok"); await p.click("#tp-sim");
     } else { await p.check("#ok-tcle"); await p.click("#start"); }
     await p.selectOption("#i-uf", "SE");
     await p.selectOption("#i-cid", "Aracaju");
