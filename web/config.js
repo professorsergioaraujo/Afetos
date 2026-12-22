@@ -5,6 +5,6 @@ window.AFETOS_CONFIG = {
   url: "https://uundgdzrtzexrhtogqki.supabase.co",            // ex.: "https://abcdefghijk.supabase.co"
   key: "sb_publishable_KTBqQqxA3F_yUJXZAANs1g_LyG87zEP",            // chave "publishable" (sb_publishable_...) ou a antiga "anon public"
   site: "https://afetos.felicidadenaoesorte.com.br",
-  responsavel: "Sérgio Luiz Elias de Araújo",
+  responsavel: "Prof. Dr. Sérgio Luiz Elias de Araújo",
   contato: "ProfessorSergioAraujo@gmail.com"         // e-mail de contato da pesquisa, exibido no termo
 };

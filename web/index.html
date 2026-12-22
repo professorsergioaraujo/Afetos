@@ -323,7 +323,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. O CVV atende pelo telefone 188, de graça, 24 horas por dia. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Prof. Dr. Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. O CVV atende pelo telefone 188, de graça, 24 horas por dia. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
 </main>
 
 <script src="config.js"></script>
@@ -551,7 +551,7 @@ function renderRel(r,f){
   }else h+=`<h3>Parabéns!</h3><p>As seis áreas da sua vida estão bem cuidadas. Felicidade também pede manutenção: volte daqui a ${DIAS} dias, refaça o seu mapa e veja como ele está.</p>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
   $("me-rel").innerHTML=h;
   $("me-conselho").hidden=!f;
-  $("me-conselho").innerHTML=f?`<h3>Um conselho para você</h3><blockquote>“${esc(T.conselhos[f.k])}”</blockquote><footer>Sérgio Araújo</footer>`:"";
+  $("me-conselho").innerHTML=f?`<h3>Um conselho para você</h3><blockquote>“${esc(T.conselhos[f.k])}”</blockquote><footer>Prof. Dr. Sérgio Araújo</footer>`:"";
 }
 $("me-rel").addEventListener("change",e=>{const c=e.target.closest("input[data-sem]");if(!c)return;
   mudaUltima(r=>{r.semanas=[0,1,2,3].map(i=>i===+c.dataset.sem?c.checked:!!(r.semanas&&r.semanas[i]))})});
@@ -739,7 +739,7 @@ async function relatorio(arg){
   const inst=arg.startsWith("i:")?arg.slice(2):null,cod=arg.startsWith("g:")?norm(arg.slice(2)):null;
   const hoje=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
   $("r-tipo").textContent=`${inst?"Relatório da instituição":"Relatório do grupo"} · emitido em ${hoje}`;
-  $("r-nota").textContent=`Metodologia AFETOS, v1.0, de ${CFG.responsavel||"Sérgio Luiz Elias de Araújo"}. Felicidade não é sorte. É ciência. Cada dimensão soma cinco afirmações com notas de 0 a 2 (total de 0 a 10). As respostas são anônimas e as médias só aparecem a partir de ${MIN} respostas, para que ninguém seja identificado. Diferenças de um ou dois pontos quase nunca significam algo. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida.`;
+  $("r-nota").textContent=`Metodologia AFETOS, v1.0, de ${CFG.responsavel||"Prof. Dr. Sérgio Luiz Elias de Araújo"}. Felicidade não é sorte. É ciência. Cada dimensão soma cinco afirmações com notas de 0 a 2 (total de 0 a 10). As respostas são anônimas e as médias só aparecem a partir de ${MIN} respostas, para que ninguém seja identificado. Diferenças de um ou dois pontos quase nunca significam algo. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida.`;
   const fala=t=>{$("r-title").textContent="Relatório";$("r-meta").textContent="";$("r-body").innerHTML=`<p class="lead">${t}</p>`;document.querySelector(".rel-acts").hidden=true};
   if(sess)await verificaPapel();
   if(!souGestor)return fala(`Este relatório é para gestores. Entre pela <a class="lnk" href="${SITE}/#admin">Área do gestor</a> neste navegador e abra o relatório de novo.`);
