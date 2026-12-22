@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa AFETOS · Felicidade não é sorte. É ciência.</title>
-<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja o seu mapa e o do seu grupo.">
+<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações sobre a felicidade, em cerca de 5 minutos. Veja o seu mapa e o do seu grupo.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -59,8 +59,6 @@ button:disabled{opacity:.45;cursor:default}
 .steps{display:flex;gap:6px;margin:18px 0}
 .steps i{flex:1;height:8px;border-radius:9px;background:var(--line)}
 .steps i.on{background:var(--acc)}.steps i.done{background:var(--gold)}
-.dimhead{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
-.letter{font-size:52px;font-weight:800;line-height:1;color:var(--acc)}
 .q{padding:14px 0;border-top:1px solid var(--line)}
 .q p{margin:0 0 10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -170,7 +168,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 
 <section id="v-responder">
 <h2>Autodiagnóstico AFETOS</h2>
-<p class="lead">Pense nos últimos três meses. Para cada afirmação, marque 0 (quase nunca, ou não), 1 (às vezes, ou em parte) ou 2 (quase sempre, ou sim). Cada dimensão soma de 0 a 10. Leva cerca de 5 minutos.</p>
+<p class="lead">Pense nos últimos três meses. Para cada afirmação, marque 0 (quase nunca, ou não), 1 (às vezes, ou em parte) ou 2 (quase sempre, ou sim). As afirmações vêm misturadas e falam de várias áreas da vida. Leva cerca de 5 minutos.</p>
 <div class="card tcle" id="tcle">
 <h3>Termo de consentimento</h3>
 <p>Ao fazer este autodiagnóstico, você participa da <b>pesquisa AFETOS</b>. Leia antes de começar:</p>
@@ -192,8 +190,9 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div id="box-ind"><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Informe onde você <b>mora</b>, não onde está agora. Isso permite conhecer o bem-estar por bairro e por cidade. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
 <p class="note"><a href="#" id="see-tcle" class="lnk">Rever o termo</a></p>
 <div class="steps" id="steps"></div>
+<p class="note" id="parte" style="margin:-8px 0 0"></p>
 <div id="quiz"></div>
-<div class="nav2"><button class="ghost" id="prev">Voltar</button><button id="next">Próxima dimensão</button></div>
+<div class="nav2"><button class="ghost" id="prev">Voltar</button><button id="next">Continuar</button></div>
 <div class="msg" id="msg" role="status"></div>
 </div>
 </section>
@@ -434,7 +433,15 @@ const locI=Loc("i");let preLoc=null;
 fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc")||preLoc)}).catch(()=>locs.forEach(l=>l.fill()));
 
 /* ---------- questionário ---------- */
-let ans=store.get("afetos-draft");if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
+// Ordem única das 30 afirmações, igual para todos e sem o nome da dimensão na tela, para que uma
+// resposta não puxe a outra. Cada grupo de seis traz uma afirmação de cada dimensão, e duas seguidas nunca são da mesma.
+// As respostas continuam guardadas e enviadas na ordem A1 a S5: mudar esta lista não afeta o banco.
+// Depois de iniciada a pesquisa, não altere: grupos que respondem em ordens diferentes deixam de ser comparáveis.
+const ORDEM=("S1 A5 T2 O3 F1 E3 "+"O2 S2 A2 E1 T3 F3 "+"A4 O5 T1 F5 S3 E2 "+"S5 E4 O1 A1 F2 T4 "+"F4 T5 E5 S4 A3 O4").split(" ").map(c=>D.findIndex(d=>d.k===c[0])*5+ +c[1]-1);
+const parte=p=>ORDEM.slice(p*5,p*5+5),completa=p=>parte(p).every(i=>ans[i]!==null);
+// "rascunho2": um questionário começado na ordem antiga, por dimensão, recomeça do zero.
+const RASCUNHO="afetos-rascunho2";try{localStorage.removeItem("afetos-draft")}catch(e){}
+let ans=store.get(RASCUNHO);if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
 let step=0;
 const OPC=["0 · quase nunca","1 · às vezes","2 · quase sempre"];
 function showQuiz(on){$("tcle").hidden=on;$("quizcard").hidden=!on}
@@ -444,17 +451,16 @@ $("see-tcle").onclick=e=>{e.preventDefault();$("ok-tcle").checked=false;$("start
 showQuiz(store.get("afetos-tcle")===TCLE);
 $("steps").innerHTML=D.map(()=>"<i></i>").join("");
 function renderQuiz(){
-  const d=D[step];
-  $("quiz").innerHTML=`<div class="dimhead"><span class="letter">${d.k}</span><h3 style="margin:0;font-size:24px">${d.n}</h3></div>`+
-    d.q.map((q,j)=>{const i=step*5+j;return `<div class="q"><p>${j+1}. ${q}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
-  [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":ans.slice(i*5,i*5+5).every(x=>x!==null)?"done":"");
+  $("parte").textContent=`Parte ${step+1} de 6`;
+  $("quiz").innerHTML=parte(step).map((i,j)=>{const q=D[Math.floor(i/5)].q[i%5];return `<div class="q"><p>${step*5+j+1}. ${q}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
+  [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":completa(i)?"done":"");
   $("prev").disabled=step===0;
-  $("next").textContent=step===5?"Enviar e ver meu mapa":"Próxima dimensão";
+  $("next").textContent=step===5?"Enviar e ver meu mapa":"Continuar";
   updateNext();
 }
-function updateNext(){$("next").disabled=ans.slice(step*5,step*5+5).some(x=>x===null)}
+function updateNext(){$("next").disabled=!completa(step)}
 $("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
-  ans[+b.dataset.i]=+b.dataset.v;store.set("afetos-draft",ans);
+  ans[+b.dataset.i]=+b.dataset.v;store.set(RASCUNHO,ans);
   b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));updateNext()});
 $("prev").onclick=()=>{if(step>0){step--;renderQuiz();$("quiz").scrollIntoView({block:"start"})}};
 $("next").onclick=async()=>{if(step<5){step++;renderQuiz();$("quiz").scrollIntoView({block:"start"});return}await submit()};
@@ -474,7 +480,7 @@ async function submit(){
     $("msg").textContent=k?ERR[k]:"Não foi possível enviar agora. Verifique a internet e tente de novo.";$("next").disabled=false;return}
   const rec={s:scoresOf(ans),itens:ans.slice(),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
-  $("msg").textContent="";ans=Array(30).fill(null);store.set("afetos-draft",ans);step=0;renderQuiz();
+  $("msg").textContent="";ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz();
   mapFilt=m==="grupo"?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
   aplicaPapel();location.hash="minha-roda";
 }
@@ -527,9 +533,9 @@ $("me-rel").addEventListener("change",e=>{const c=e.target.closest("input[data-s
 let extraDe=null;
 function renderMe(){
   const h=historico(),last=h[h.length-1],first=h.length>1?h[0]:null,falta=last?faltaDesempate(last):null;
-  $("me-extra").hidden=!falta;$("me-grid").hidden=!!falta;
+  $("me-extra").hidden=!falta;$("me-grid").hidden=!last||!!falta;
   if(!last||falta){["me-lembra","me-conselho"].forEach(i=>$(i).hidden=true);["me-rows","me-key","me-rel"].forEach(i=>$(i).innerHTML="")}
-  if(!last){radar($("me-radar"),[]);$("me-hist").innerHTML="";return}
+  if(!last){$("me-hist").innerHTML="";return}
   if(falta){$("me-lead").textContent="Falta pouco para ver o seu mapa.";if(extraDe!==last.at){extraDe=last.at;renderExtra(falta)}}
   else{
     extraDe=null;

@@ -7,7 +7,7 @@ alimentam o mapa da felicidade por grupo, bairro, cidade, estado e país.
 
 | Pasta ou arquivo | O que é |
 |---|---|
-| `web/index.html` | O aplicativo (questionário, minha roda, mapa geral, QR Code e telão) |
+| `web/index.html` | O aplicativo (questionário, com a ordem misturada das 30 afirmações na constante `ORDEM`, minha roda, mapa geral, QR Code e telão) |
 | `web/relatorio.js` | Relatório individual: os textos (30 planos, atenção, parabéns, conselhos, perguntas de desempate) e a regra de escolha |
 | `web/config.js` | Endereço e chave pública do Supabase, responsável e contato da pesquisa |
 | `web/brasil.json` | Estados e municípios do Brasil (base do IBGE) |
