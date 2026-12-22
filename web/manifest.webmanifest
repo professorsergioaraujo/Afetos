@@ -1,7 +1,7 @@
 {
   "name": "Mapa AFETOS",
   "short_name": "Mapa AFETOS",
-  "description": "Felicidade não é sorte. É ciência. Autodiagnóstico em seis dimensões: Amigos, Família, Espiritualidade, Trabalho, Ócio criativo e Saúde.",
+  "description": "Felicidade não é sorte. É ciência. Autodiagnóstico com 30 afirmações, em cerca de 5 minutos.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa AFETOS · Felicidade não é sorte. É ciência.</title>
-<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações em seis dimensões da felicidade (Amigos, Família, Espiritualidade, Trabalho, Ócio criativo, Saúde). Veja o seu mapa e o do seu grupo.">
+<meta name="description" content="Autodiagnóstico AFETOS: 30 afirmações sobre a felicidade, em cerca de 5 minutos. Veja o seu mapa e o do seu grupo.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -59,8 +59,6 @@ button:disabled{opacity:.45;cursor:default}
 .steps{display:flex;gap:6px;margin:18px 0}
 .steps i{flex:1;height:8px;border-radius:9px;background:var(--line)}
 .steps i.on{background:var(--acc)}.steps i.done{background:var(--gold)}
-.dimhead{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
-.letter{font-size:52px;font-weight:800;line-height:1;color:var(--acc)}
 .q{padding:14px 0;border-top:1px solid var(--line)}
 .q p{margin:0 0 10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -80,6 +78,20 @@ svg.radar{width:100%;aspect-ratio:1;display:block;overflow:visible}
 .stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:16px}
 .stats small{display:block;color:var(--soft);font-size:14px}
 .live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-inline-end:6px}
+.rows2{display:grid;gap:14px}
+.rows2 .row{gap:4px 10px}
+.rows2 small{grid-column:2/-1;color:var(--soft);font-size:14px;line-height:1.3}
+.rows2 .foco small{color:var(--ink);font-weight:700}
+#me-rel,#me-lembra,#me-conselho{max-width:720px}
+#me-rel h3{margin:30px 0 8px;font-size:22px;line-height:1.2}
+#me-rel p{margin:0 0 12px}
+.plano{background:var(--card);border-radius:18px;padding:20px;margin-top:14px}
+.plano .passo{font-size:19px;line-height:1.4;font-weight:600}
+.semanas{display:flex;flex-wrap:wrap;gap:4px 22px}
+.semanas .chk{min-height:44px;align-items:center;font-weight:400}.semanas .chk input{margin:0}
+#me-conselho{margin:30px 0 0;padding:0}
+#me-conselho blockquote{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.35;font-weight:600}
+#me-conselho footer{color:var(--soft);margin-top:8px}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
 .step{border-inline-start:4px solid var(--gold);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -156,21 +168,21 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 
 <section id="v-responder">
 <h2>Autodiagnóstico AFETOS</h2>
-<p class="lead">Pense nos últimos três meses. Para cada afirmação, marque 0 (quase nunca, ou não), 1 (às vezes, ou em parte) ou 2 (quase sempre, ou sim). Cada dimensão soma de 0 a 10. Leva cerca de 5 minutos.</p>
+<p class="lead">Pense nos últimos três meses. Para cada afirmação, marque 0 (quase nunca, ou não), 1 (às vezes, ou em parte) ou 2 (quase sempre, ou sim). As afirmações vêm misturadas e falam de várias áreas da vida. Leva cerca de 5 minutos.</p>
 <div class="card tcle" id="tcle">
 <h3>Termo de consentimento</h3>
-<p>Ao fazer este autodiagnóstico, você participa da <b>pesquisa AFETOS</b>. Leia antes de começar:</p>
+<p>Ao fazer este autodiagnóstico, você participa da <b>fase piloto do Mapa AFETOS</b>. As suas respostas, sem identificação, ajudam a testar e melhorar o aplicativo. Leia antes de começar:</p>
 <ul>
 <li><b>O que é registrado:</b> as suas respostas às 30 afirmações, a data, o país, o estado, a cidade e o bairro onde você mora. Se você veio por convite de um grupo, registra-se também o grupo (com o setor e a instituição dele).</li>
 <li><b>O que não é registrado:</b> o seu nome, e-mail, telefone ou qualquer dado que identifique você. Não é preciso criar conta.</li>
-<li><b>Como os resultados aparecem:</b> sempre como médias de grupos e de locais. Nenhum recorte com menos de 3 respostas é exibido. Os dados, sem identificação, podem ser usados em estudos para validar o instrumento.</li>
+<li><b>Como os resultados aparecem:</b> sempre como médias de grupos e de locais. Nenhum recorte com menos de 3 respostas é exibido.</li>
 <li><b>O seu histórico:</b> o seu mapa fica guardado só neste aparelho.</li>
-<li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode retirar a sua resposta depois, pela aba “Meu mapa”, neste mesmo aparelho. Se não quiser que os seus resultados entrem na pesquisa, não faça o autodiagnóstico.</li>
-<li><b>Natureza:</b> é um instrumento de reflexão, ainda em validação científica, e não um diagnóstico. Não substitui um profissional de saúde.</li>
+<li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode retirar a sua resposta depois, pela aba “Meu mapa”, neste mesmo aparelho. Se não quiser que as suas respostas sejam guardadas, não faça o autodiagnóstico.</li>
+<li><b>Natureza:</b> é um instrumento de reflexão, em fase piloto e ainda sem validação científica, e não um diagnóstico. Não substitui um profissional de saúde.</li>
 <li id="resp"></li>
 </ul>
 <p class="note" style="margin:-6px 0 14px">Detalhes em <a class="lnk" href="privacidade.html" target="_blank" rel="noopener">Privacidade e termos de uso</a>.</p>
-<label class="chk"><input type="checkbox" id="ok-tcle"> Li e concordo em participar da pesquisa com as condições acima.</label>
+<label class="chk"><input type="checkbox" id="ok-tcle"> Li e concordo em participar com as condições acima.</label>
 <div class="nav2" style="justify-content:flex-start"><button id="start" disabled>Começar o autodiagnóstico</button></div>
 </div>
 <div class="card" id="quizcard" hidden>
@@ -178,8 +190,9 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div id="box-ind"><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Informe onde você <b>mora</b>, não onde está agora. Isso permite conhecer o bem-estar por bairro e por cidade. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
 <p class="note"><a href="#" id="see-tcle" class="lnk">Rever o termo</a></p>
 <div class="steps" id="steps"></div>
+<p class="note" id="parte" style="margin:-8px 0 0"></p>
 <div id="quiz"></div>
-<div class="nav2"><button class="ghost" id="prev">Voltar</button><button id="next">Próxima dimensão</button></div>
+<div class="nav2"><button class="ghost" id="prev">Voltar</button><button id="next">Continuar</button></div>
 <div class="msg" id="msg" role="status"></div>
 </div>
 </section>
@@ -187,10 +200,15 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <section id="v-minha-roda" hidden>
 <h2>Meu mapa</h2>
 <p class="lead" id="me-lead">Responda ao autodiagnóstico para ver o seu mapa.</p>
-<div class="grid">
+<div class="card" id="me-extra" hidden></div>
+<div class="grid" id="me-grid">
 <div><svg class="radar" id="me-radar" role="img" aria-label="Gráfico de radar do seu mapa AFETOS"></svg><div class="key" id="me-key"></div></div>
-<div><div class="rows" id="me-rows"></div><div class="step" id="me-step" hidden></div><div class="step" id="me-lembra" hidden></div><div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div></div>
+<div class="rows2" id="me-rows"></div>
 </div>
+<div id="me-rel"></div>
+<div class="step" id="me-lembra" hidden></div>
+<div id="me-conselho" hidden></div>
+<div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div>
 </section>
 
 <section id="v-grupo" hidden>
@@ -303,16 +321,17 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. O CVV atende pelo telefone 188, de graça, 24 horas por dia. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
 </main>
 
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
+<script src="relatorio.js"></script>
 <script>
 {
 const CFG=window.AFETOS_CONFIG||{};
 const SITE=(CFG.site||location.origin+location.pathname).replace(/\/$/,"");
-const TCLE="2.1",MIN=3,IND="individual";
+const TCLE="2.2",MIN=3,IND="individual";
 const D=[
 {k:"A",n:"Amigos",q:["Tenho ao menos um amigo ou amiga a quem eu ligaria às onze da noite num momento difícil.","Tenho conversas reais com amigos, pessoalmente ou por ligação, e não só trocas de curtidas.","Tomo a iniciativa de chamar e manter contato, sem ficar esperando o outro chamar primeiro.","Há pelo menos um amigo com quem posso ser como realmente sou.","Tenho contato regular com amigos (um café, uma ligação, um treino)."],m:"Envie hoje uma mensagem simples a alguém que desperta saudade, e não dor. Nesta semana, dê um passo de aprofundamento numa amizade morna."},
 {k:"F",n:"Família",q:["Tenho vínculos familiares, de sangue ou de escolha, em que me sinto pertencente.","Depois de uma discussão com alguém da família em quem confio, consigo procurar essa pessoa para fazer as pazes.","Dedico à minha família tempo presente e de qualidade, não apenas o tempo que sobra.","Quando me pego repetindo um jeito da minha família que não quero passar adiante, consigo agir diferente.","Consigo colocar limites nos meus vínculos de família sem romper o afeto, e sinto os meus limites respeitados."],m:"Escolha uma relação segura e faça um gesto concreto nos próximos sete dias: um telefonema sem motivo, uma conversa adiada ou um pedido de desculpas."},
@@ -331,7 +350,7 @@ const num=v=>(+v).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractio
 const linkOf=c=>`${SITE}/?g=${encodeURIComponent(c)}`;
 const ready=!!(CFG.url&&CFG.key);
 $("cfgerr").hidden=ready;
-$("resp").innerHTML=`<b>Responsável pela pesquisa:</b> ${esc(CFG.responsavel||"")}${CFG.contato?`. Contato: ${esc(CFG.contato)}`:""}.`;
+$("resp").innerHTML=`<b>Responsável:</b> ${esc(CFG.responsavel||"")}${CFG.contato?`. Contato: ${esc(CFG.contato)}`:""}.`;
 
 /* ---------- API ---------- */
 /* ---------- administrador (Supabase Auth) ---------- */
@@ -385,7 +404,7 @@ function renderBanner(){
   const m=modo();
   if(!chosen){$("gbanner").hidden=true;return}
   $("gbanner").hidden=false;
-  $("gbanner").innerHTML=grupo?`Você foi convidado pelo grupo <b>${esc(grupo.nome)}</b>${metaLine(grupo)?`<br><span style="color:#d9c8e2">${metaLine(grupo)}</span>`:""}`:grupoLoaded?`Este convite não corresponde a nenhum grupo ativo. Você pode responder informando onde mora, logo abaixo, ou pedir um novo link a quem organiza a pesquisa.`:`Carregando o seu grupo…`;
+  $("gbanner").innerHTML=grupo?`Você foi convidado pelo grupo <b>${esc(grupo.nome)}</b>${metaLine(grupo)?`<br><span style="color:#d9c8e2">${metaLine(grupo)}</span>`:""}`:grupoLoaded?`Este convite não corresponde a nenhum grupo ativo. Você pode responder informando onde mora, logo abaixo, ou pedir um novo link a quem enviou o convite.`:`Carregando o seu grupo…`;
 }
 async function loadGrupo(c){try{return await rpc("grupo_info",{p_codigo:c})}catch(e){return null}}
 
@@ -414,8 +433,17 @@ const locI=Loc("i");let preLoc=null;
 fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc")||preLoc)}).catch(()=>locs.forEach(l=>l.fill()));
 
 /* ---------- questionário ---------- */
-let ans=store.get("afetos-draft");if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
+// Ordem única das 30 afirmações, igual para todos e sem o nome da dimensão na tela, para que uma
+// resposta não puxe a outra. Cada grupo de seis traz uma afirmação de cada dimensão, e duas seguidas nunca são da mesma.
+// As respostas continuam guardadas e enviadas na ordem A1 a S5: mudar esta lista não afeta o banco.
+// Depois de iniciada a pesquisa, não altere: grupos que respondem em ordens diferentes deixam de ser comparáveis.
+const ORDEM=("S1 A5 T2 O3 F1 E3 "+"O2 S2 A2 E1 T3 F3 "+"A4 O5 T1 F5 S3 E2 "+"S5 E4 O1 A1 F2 T4 "+"F4 T5 E5 S4 A3 O4").split(" ").map(c=>D.findIndex(d=>d.k===c[0])*5+ +c[1]-1);
+const parte=p=>ORDEM.slice(p*5,p*5+5),completa=p=>parte(p).every(i=>ans[i]!==null);
+// "rascunho2": um questionário começado na ordem antiga, por dimensão, recomeça do zero.
+const RASCUNHO="afetos-rascunho2";try{localStorage.removeItem("afetos-draft")}catch(e){}
+let ans=store.get(RASCUNHO);if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
 let step=0;
+const OPC=["0 · quase nunca","1 · às vezes","2 · quase sempre"];
 function showQuiz(on){$("tcle").hidden=on;$("quizcard").hidden=!on}
 $("ok-tcle").addEventListener("change",e=>$("start").disabled=!e.target.checked);
 $("start").onclick=()=>{store.set("afetos-tcle",TCLE);showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
@@ -423,17 +451,16 @@ $("see-tcle").onclick=e=>{e.preventDefault();$("ok-tcle").checked=false;$("start
 showQuiz(store.get("afetos-tcle")===TCLE);
 $("steps").innerHTML=D.map(()=>"<i></i>").join("");
 function renderQuiz(){
-  const d=D[step];
-  $("quiz").innerHTML=`<div class="dimhead"><span class="letter">${d.k}</span><h3 style="margin:0;font-size:24px">${d.n}</h3></div>`+
-    d.q.map((q,j)=>{const i=step*5+j;return `<div class="q"><p>${j+1}. ${q}</p><div class="opts" role="group">${["0 · quase nunca","1 · às vezes","2 · quase sempre"].map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
-  [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":ans.slice(i*5,i*5+5).every(x=>x!==null)?"done":"");
+  $("parte").textContent=`Parte ${step+1} de 6`;
+  $("quiz").innerHTML=parte(step).map((i,j)=>{const q=D[Math.floor(i/5)].q[i%5];return `<div class="q"><p>${step*5+j+1}. ${q}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
+  [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":completa(i)?"done":"");
   $("prev").disabled=step===0;
-  $("next").textContent=step===5?"Enviar e ver meu mapa":"Próxima dimensão";
+  $("next").textContent=step===5?"Enviar e ver meu mapa":"Continuar";
   updateNext();
 }
-function updateNext(){$("next").disabled=ans.slice(step*5,step*5+5).some(x=>x===null)}
+function updateNext(){$("next").disabled=!completa(step)}
 $("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
-  ans[+b.dataset.i]=+b.dataset.v;store.set("afetos-draft",ans);
+  ans[+b.dataset.i]=+b.dataset.v;store.set(RASCUNHO,ans);
   b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));updateNext()});
 $("prev").onclick=()=>{if(step>0){step--;renderQuiz();$("quiz").scrollIntoView({block:"start"})}};
 $("next").onclick=async()=>{if(step<5){step++;renderQuiz();$("quiz").scrollIntoView({block:"start"});return}await submit()};
@@ -451,32 +478,81 @@ async function submit(){
   try{res=await rpc("enviar_resposta",args)}
   catch(e){const k=Object.keys(ERR).find(k=>String(e.code||e.message).includes(k));
     $("msg").textContent=k?ERR[k]:"Não foi possível enviar agora. Verifique a internet e tente de novo.";$("next").disabled=false;return}
-  const rec={s:scoresOf(ans),itens:ans.slice(),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,id:res&&res.id,token:res&&res.token};
+  const rec={s:scoresOf(ans),itens:ans.slice(),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
-  $("msg").textContent="";ans=Array(30).fill(null);store.set("afetos-draft",ans);step=0;renderQuiz();
+  $("msg").textContent="";ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz();
   mapFilt=m==="grupo"?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
   aplicaPapel();location.hash="minha-roda";
 }
 
-/* ---------- minha roda ---------- */
+/* ---------- meu mapa e relatório individual ---------- */
+const R=window.AFETOS_RELATORIO,dimDe=k=>D.find(d=>d.k===k);
+const historico=()=>(store.get("afetos-hist")||[]).filter(r=>Array.isArray(r.s)).sort((a,b)=>a.at<b.at?-1:1);
+// Altera a última resposta guardada neste aparelho (perguntas de desempate e semanas cumpridas).
+function mudaUltima(fn){const h=historico();fn(h[h.length-1]);store.set("afetos-hist",h)}
+// Só respostas dadas depois da criação do relatório têm o campo "extras"; as antigas seguem direto para a ordem de reserva.
+const extrasOk=(r,ks)=>!!r.extras&&ks.every(k=>Array.isArray(r.extras[k])&&r.extras[k].length===3&&r.extras[k].every(v=>v!==null));
+const faltaDesempate=r=>{const ks=R.empate(r.s);return ks.length&&"extras" in r&&!extrasOk(r,ks)?ks:null};
+function renderExtra(ks){
+  const n=ks.length*3,qs=[];
+  // alterna as dimensões, para a pessoa não perceber quais estão em jogo
+  [0,1,2].forEach(j=>ks.forEach(k=>qs.push([k,j])));
+  $("me-extra").innerHTML=`<h3>Quase pronto!</h3><p>Duas áreas da sua vida ficaram muito próximas, e queremos entender melhor onde você precisa de mais cuidado. Responda só mais ${n} perguntas rápidas.</p>`+
+    qs.map(([k,j],i)=>`<div class="q"><p>${i+1}. ${esc(R.textos.extras[k][j])}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-k="${k}" data-j="${j}" data-v="${v}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("")+
+    `<div class="nav2"><button type="button" id="ex-ok" disabled>Ver meu mapa</button></div><p class="note">As suas 30 respostas já foram enviadas. Estas últimas não mudam as suas notas e ficam só neste aparelho.</p>`;
+  const resp=Object.fromEntries(ks.map(k=>[k,[null,null,null]]));
+  $("me-extra").querySelector("#ex-ok").onclick=()=>{mudaUltima(r=>{r.extras=resp});renderMe();$("v-minha-roda").scrollIntoView({block:"start"})};
+  $("me-extra").querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{
+    resp[b.dataset.k][+b.dataset.j]=+b.dataset.v;
+    b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("ex-ok").disabled=Object.values(resp).flat().includes(null)});
+}
+function renderRel(r,f){
+  const T=R.textos,nota=k=>r.s[D.findIndex(d=>d.k===k)];
+  const porNota=(a,b)=>nota(a.k)-nota(b.k);
+  const atencao=D.filter(d=>nota(d.k)<R.ALTA&&!(f&&d.k===f.k)).sort(porNota),altas=D.filter(d=>nota(d.k)>=R.ALTA).sort(porNota);
+  const linha=(d,tag,foco)=>`<div class="row${foco?" foco":""}"><span>${d.n}</span><div class="bar"><b style="width:${nota(d.k)*10}%"></b></div><em>${nota(d.k)}</em><small>${tag}</small></div>`;
+  $("me-rows").innerHTML=(f?linha(dimDe(f.k),"Mais cuidado agora",true):"")+atencao.map(d=>linha(d,"Atenção")).join("")+altas.map(d=>linha(d,"Parabéns")).join("");
+  const item=(d,t)=>`<p><b>${d.n} (${nota(d.k)}).</b> ${esc(t)}</p>`;
+  let h="";
+  if(f){
+    const d=dimDe(f.k);h+=`<h3>Onde você precisa de mais cuidado agora: ${d.n}</h3>`;
+    if(f.n){const p=T.planos[f.k+f.n];
+      h+=`<p>Um ponto do questionário mostra por onde começar: <b>“${esc(d.q[f.n-1].replace(/\.$/,""))}”</b>.</p>
+<div class="plano"><p class="passo">Seu passo: ${esc(p.passo)}</p><p><b>Quando:</b> ${esc(p.quando)}</p><p><b>${esc(p.senaoTit||"Se não der")}:</b> ${esc(p.senao)}</p>${p.nota?`<p>${esc(p.nota)}</p>`:""}${f.k==="T"?`<p class="note" style="margin-top:0">Vale para qualquer trabalho, pago ou não: o emprego, a casa, os estudos, o cuidado com alguém, o voluntariado.</p>`:""}
+<p style="margin:16px 0 0"><b>Marque cada semana cumprida:</b></p><div class="semanas">${[0,1,2,3].map(i=>`<label class="chk"><input type="checkbox" data-sem="${i}"${r.semanas&&r.semanas[i]?" checked":""}> Semana ${i+1}</label>`).join("")}</div></div>`}
+    if(atencao.length)h+=`<h3>Pontos de atenção</h3>`+atencao.map(d=>item(d,(nota(d.k)<=R.BAIXA?T.atencaoBaixa:T.atencao)[d.k])).join("");
+    if(altas.length)h+=`<h3>Parabéns</h3>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
+  }else h+=`<h3>Parabéns!</h3><p>As seis áreas da sua vida estão bem cuidadas. Felicidade também pede manutenção: volte daqui a ${DIAS} dias, refaça o seu mapa e veja como ele está.</p>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
+  $("me-rel").innerHTML=h;
+  $("me-conselho").hidden=!f;
+  $("me-conselho").innerHTML=f?`<h3>Um conselho para você</h3><blockquote>“${esc(T.conselhos[f.k])}”</blockquote><footer>Sérgio Araújo</footer>`:"";
+}
+$("me-rel").addEventListener("change",e=>{const c=e.target.closest("input[data-sem]");if(!c)return;
+  mudaUltima(r=>{r.semanas=[0,1,2,3].map(i=>i===+c.dataset.sem?c.checked:!!(r.semanas&&r.semanas[i]))})});
+let extraDe=null;
 function renderMe(){
-  const h=(store.get("afetos-hist")||[]).filter(r=>Array.isArray(r.s)).sort((a,b)=>a.at<b.at?-1:1),last=h[h.length-1],first=h.length>1?h[0]:null;
-  if(!last){$("me-lembra").hidden=true;radar($("me-radar"),[]);$("me-rows").innerHTML="";$("me-key").innerHTML="";$("me-hist").innerHTML="";$("me-step").hidden=true;return}
-  $("me-lead").textContent=`Última resposta em ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${last.gnome}”`:""}. Compare cada dimensão com ela mesma, não com as outras.`;
-  const ser=[{v:last.s,c:"var(--acc)",fill:"var(--acc)",l:"Hoje"}];
-  if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Início (${fmtDate(first.at)})`});
-  radar($("me-radar"),ser);$("me-key").innerHTML=keyHtml(ser);$("me-rows").innerHTML=barRows(last.s);
-  const lo=Math.min(...last.s),low=D.filter((_,i)=>last.s[i]===lo);
-  $("me-step").hidden=false;
-  $("me-step").innerHTML=`<strong>Um passo pequeno.</strong> Não escolha automaticamente a menor nota${low.length===1?` (${low[0].n})`:""}: escolha a dimensão que, com honestidade, pareça importante e possível de mexer agora. Sugestões do “Mãos à obra”:<ul style="margin:8px 0 0;padding-inline-start:1.2em">${low.map(d=>`<li><b>${d.n}:</b> ${d.m}</li>`).join("")}</ul>`;
-  renderLembrete(last);
-  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar da pesquisa</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar da pesquisa” apaga a resposta do mapa geral; ela continua aqui, só para você.</p>`;
+  const h=historico(),last=h[h.length-1],first=h.length>1?h[0]:null,falta=last?faltaDesempate(last):null;
+  $("me-extra").hidden=!falta;$("me-grid").hidden=!last||!!falta;
+  if(!last||falta){["me-lembra","me-conselho"].forEach(i=>$(i).hidden=true);["me-rows","me-key","me-rel"].forEach(i=>$(i).innerHTML="")}
+  if(!last){$("me-hist").innerHTML="";return}
+  if(falta){$("me-lead").textContent="Falta pouco para ver o seu mapa.";if(extraDe!==last.at){extraDe=last.at;renderExtra(falta)}}
+  else{
+    extraDe=null;
+    const f=R.foco(last.s,last.itens,extrasOk(last,R.empate(last.s))?last.extras:null);
+    $("me-lead").innerHTML=`Obrigado por parar alguns minutos para olhar a sua vida com sinceridade. Sua nota geral foi <b style="color:var(--ink)">${num(last.s.reduce((a,b)=>a+b,0)/6)} de 10</b>.${f?" O desenho mostra onde um pequeno cuidado agora faz mais diferença.":""}<br><span style="font-size:14px">Resposta de ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${esc(last.gnome)}”`:""}.</span>`;
+    const ser=[{v:last.s,c:"var(--acc)",fill:"var(--acc)",l:"Hoje"}];
+    if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Início (${fmtDate(first.at)})`});
+    radar($("me-radar"),ser);$("me-key").innerHTML=keyHtml(ser);
+    renderRel(last,f);renderLembrete(last);
+  }
+  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga a resposta do nosso banco de dados; ela continua aqui, só para você.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
   const h=store.get("afetos-hist")||[],r=h[+b.dataset.wd];if(!r)return;
   if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar retirada";return}
   b.disabled=true;
-  try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a resposta foi retirada da pesquisa.";renderMe()}
+  try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a sua resposta foi retirada.";renderMe()}
   catch(err){b.disabled=false;$("wd-msg").textContent="Não foi possível retirar agora. Tente de novo em instantes."}});
 
 /* ---------- lembrete de 90 dias ---------- */
@@ -493,7 +569,7 @@ function renderLembrete(last){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${icsDate(d)}/${icsDate(fim)}&details=${encodeURIComponent(texto)}`;
   const el=$("me-lembra");el.hidden=false;
-  el.innerHTML=`<strong>Refaça em ${DIAS} dias.</strong> Felicidade não é sorte: volte em ${esc(fmtDate(d.toISOString()))} e compare o seu mapa de hoje com o novo. Use este mesmo aparelho, para ver os dois mapas juntos.
+  el.innerHTML=`<strong>Até daqui a ${DIAS} dias.</strong> Você já deu o primeiro passo ao parar para olhar a sua vida. Volte, refaça o seu mapa e compare os dois desenhos. Anote agora na sua agenda: <b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b>. Use este mesmo aparelho, para ver os dois mapas juntos.
 <div class="acts" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn sm" id="lb-ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}"${ios?"":` download="lembrete-mapa-afetos.ics"`}>Lembrar-me no calendário</a><a class="btn sm ghost" href="${esc(g)}" target="_blank" rel="noopener">Google Agenda</a></div>`;
 }
 

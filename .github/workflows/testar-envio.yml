@@ -1,0 +1,39 @@
+name: Testar envio
+
+# Responde ao questionário no site no ar, pelo grupo "teste", confere se a resposta
+# chegou certa ao banco e a retira pelo próprio app. No fim, apaga qualquer sobra deste teste.
+# Os registros deste repositório são públicos: aqui só aparecem respostas sim/não.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BAIRRO: Teste automático ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          npm install --no-save --no-package-lock --prefix scripts playwright-core@1
+      - name: Responder, conferir e retirar
+        run: |
+          SITE=$(sed -n 's/.*site: "\(https[^"]*\)".*/\1/p' web/config.js)
+          node scripts/testar-envio.js "$SITE" "$BAIRRO"
+      - name: Apagar sobras deste teste
+        if: always()
+        run: |
+          psql "$SUPABASE_DB_URL" -X -q -v b="$BAIRRO" <<'SQL'
+          delete from public.respostas where grupo = 'teste' and bairro = :'b';
+          SQL
+          echo -n "nada_ficou_no_banco: "
+          psql "$SUPABASE_DB_URL" -X -q -t -A -v b="$BAIRRO" <<'SQL'
+          select not exists (select 1 from public.respostas where bairro = :'b');
+          SQL
