@@ -471,7 +471,7 @@ function renderTermo(){
     `<div id="tp-fim"><p>${marca(TP.pesquisador)}</p><div class="acts" style="margin-bottom:14px;white-space:normal"><button type="button" class="ghost" id="tp-via">Salvar ou imprimir o termo</button></div>${linkPdf()?`<p>${linkPdf()}</p>`:""}
 <h3>A sua decisão</h3><p class="note" id="tp-falta" role="status" style="margin-top:0"></p>
 <label class="chk"><input type="checkbox" id="tp-18"> ${esc(TP.maioridade)}</label><label class="chk"><input type="checkbox" id="tp-ok"> ${esc(TP.aceite)}</label>
-<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim">Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não quero participar</button></div></div>`;
+<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim">Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div></div>`;
   const lidos=[...$("tp").querySelectorAll("[data-lido]")];
   const atualiza=()=>{const k=lidos.filter(c=>c.checked).length,tudo=k===n;
     ["tp-18","tp-ok"].forEach(i=>{$(i).disabled=!tudo;if(!tudo)$(i).checked=false});
