@@ -150,8 +150,8 @@ const textos = {
     F: ["Posso contar com alguém da minha família, de sangue ou de escolha, numa emergência.", "Em geral, me sinto bem depois de conversar com a minha família.", "Sinto que a minha família me conhece de verdade."],
     E: ["Nos momentos difíceis, encontro força em algo além de mim (fé, propósito, natureza, comunidade).", "Nas últimas semanas, tive momentos de paz interior.", "Sinto que a minha vida tem sentido, mesmo nos dias comuns."],
     T: ["Termino a maioria dos dias com energia para a minha vida fora do trabalho.", "Sinto que o que faço é reconhecido por alguém.", "Se pudesse escolher, continuaria fazendo, em boa parte, o que faço hoje."],
-    O: ["Nas últimas semanas, tive pelo menos um momento de lazer que realmente me recarregou.", "Consigo passar algumas horas longe do celular sem ficar inquieto.", "Tenho na semana um tempo livre que é só meu."],
-    S: ["Acordo descansado na maioria dos dias.", "Tenho energia para as atividades do dia a dia.", "Estou com as consultas e os exames de rotina em dia."],
+    O: ["Nas últimas semanas, tive pelo menos um momento de lazer que realmente me recarregou.", "Consigo passar algumas horas longe do celular sem sentir inquietação.", "Tenho na semana um tempo livre que é só meu."],
+    S: ["Acordo com a sensação de ter descansado na maioria dos dias.", "Tenho energia para as atividades do dia a dia.", "Estou com as consultas e os exames de rotina em dia."],
   },
   // Empate entre afirmações da mesma dimensão: a primeira da lista vence.
   ordemItens: {
