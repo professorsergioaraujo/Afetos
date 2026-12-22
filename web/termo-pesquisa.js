@@ -27,9 +27,9 @@ window.AFETOS_TERMO = {
         "As respostas servem para esta pesquisa e para as médias do seu grupo e do lugar onde você mora.",
         "Os dados ficam em um serviço on-line com servidores nos Estados Unidos, que pode registrar o endereço IP dos acessos, sem ligação com as respostas. No fim da coleta, vão para equipamento do pesquisador, com senha, e são apagados do serviço. São destruídos 5 anos depois do fim da pesquisa." ] },
     { t: "A sua liberdade",
-      p: "Participar é voluntário, e recusar não traz nenhum prejuízo. Você pode parar quando quiser e deixar afirmações em branco. Com duas ou mais em branco na mesma área, a participação termina e nada é guardado. Depois de enviar, você pode retirar a resposta.",
+      p: "Participar é voluntário, e recusar não traz nenhum prejuízo. Você pode parar quando quiser e deixar afirmações em branco. Com duas ou mais em branco na mesma área, não dá para calcular o mapa: a participação termina, sem prejuízo, e nada é guardado. Depois de enviar, você pode retirar a resposta.",
       mais: [
-        "Cada área tem 5 afirmações, e a nota exige pelo menos 4 respostas. Com uma em branco, a nota é proporcional às outras quatro. Com duas ou mais, o aplicativo avisa, e você pode voltar e responder antes de encerrar.",
+        "O mapa só pode ser calculado com um mínimo de respostas: 4 das 5 afirmações de cada área. Com uma em branco, a nota é proporcional às outras quatro. Com duas ou mais, o aplicativo avisa, e você decide se volta para responder ou encerra.",
         "Para retirar a resposta, use a aba “Meu mapa” neste aparelho. Em outro, use o código do comprovante, ou envie o código por e-mail ao pesquisador, que confirmará a retirada. As cópias de segurança são apagadas em até 90 dias.",
         "Guarde o comprovante: como não sabemos quem você é, sem o código não encontramos a sua resposta. A retirada é possível até [PREENCHER: data em que o banco será fechado para análise]." ] },
     { t: "Direitos e contatos",
