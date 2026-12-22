@@ -61,6 +61,16 @@ returns text language sql immutable as $$
   select nullif(left(regexp_replace(btrim(coalesce(t, '')), '\s+', ' ', 'g'), maxlen), '')
 $$;
 
+-- Nota de 0 a 10 de uma dimensão (d de 0 a 5: A, F, E, T, O, S).
+-- Com as 5 respostas, é a soma. Com 1 em branco (null), é proporcional: soma / pontos possíveis x 10.
+-- Com menos de 4 respostas, não há nota. As colunas a, f, e, t, o, s da tabela só valem para dimensões
+-- completas (ficam nulas se houver branco): use sempre esta função.
+create or replace function public._nota(p_itens smallint[], d int)
+returns numeric language sql immutable as $$
+  select case count(v) when 5 then sum(v)::numeric when 4 then round(sum(v) * 10 / 8.0, 2) end
+  from unnest(p_itens[d * 5 + 1 : d * 5 + 5]) v
+$$;
+
 create or replace function public._filtra(r public.respostas, p jsonb)
 returns boolean language sql stable as $$
   select (p->>'pais'    is null or lower(r.pais)    = lower(p->>'pais'))
@@ -90,8 +100,12 @@ create or replace function public.enviar_resposta(
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare g public.grupos; r public.respostas;
 begin
-  if p_itens is null or array_length(p_itens, 1) <> 30 or exists (select 1 from unnest(p_itens) v where v is null or v not between 0 and 2) then
+  if p_itens is null or array_length(p_itens, 1) is distinct from 30 or exists (select 1 from unnest(p_itens) v where v not between 0 and 2) then
     raise exception 'respostas_invalidas';
+  end if;
+  -- Item em branco (null) é permitido: no máximo 1 em cada dimensão.
+  if exists (select 1 from generate_series(0, 5) d where public._nota(p_itens::smallint[], d) is null) then
+    raise exception 'respostas_insuficientes';
   end if;
   if public._limpa(p_tcle, 10) is null then raise exception 'termo_nao_aceito'; end if;
 
@@ -329,7 +343,9 @@ end $$;
 -- Resumo de um recorte (interno). As notas só aparecem com 3 ou mais respostas.
 create or replace function public._resumo(p jsonb default '{}'::jsonb)
 returns json language sql stable security definer set search_path = public as $$
-  with x as (select * from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb)))
+  with x as (
+    select r.grupo, r.criado_em, public._nota(r.itens, 0) as a, public._nota(r.itens, 1) as f, public._nota(r.itens, 2) as e, public._nota(r.itens, 3) as t, public._nota(r.itens, 4) as o, public._nota(r.itens, 5) as s
+    from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb)))
   select case when count(*) < 3 then json_build_object('n', count(*))
   else json_build_object(
     'n', count(*),
@@ -346,7 +362,7 @@ create or replace function public._comparar(p jsonb default '{}'::jsonb, p_por t
 returns table (valor text, rotulo text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language sql stable security definer set search_path = public as $$
   with x as (
-    select r.*,
+    select public._nota(r.itens, 0) as a, public._nota(r.itens, 1) as f, public._nota(r.itens, 2) as e, public._nota(r.itens, 3) as t, public._nota(r.itens, 4) as o, public._nota(r.itens, 5) as s,
       case p_por
         when 'pais' then lower(r.pais) when 'estado' then lower(r.estado) when 'cidade' then lower(r.cidade)
         when 'bairro' then lower(coalesce(r.bairro, '')) when 'empresa' then lower(coalesce(r.empresa, ''))
@@ -441,9 +457,9 @@ create or replace function public._evolucao(p jsonb default '{}'::jsonb)
 returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language sql stable security definer set search_path = public as $$
   select to_char(date_trunc('month', r.criado_em at time zone 'America/Sao_Paulo'), 'YYYY-MM'), count(*),
-    case when count(*) >= 3 then round(avg(r.a),2) end, case when count(*) >= 3 then round(avg(r.f),2) end,
-    case when count(*) >= 3 then round(avg(r.e),2) end, case when count(*) >= 3 then round(avg(r.t),2) end,
-    case when count(*) >= 3 then round(avg(r.o),2) end, case when count(*) >= 3 then round(avg(r.s),2) end
+    case when count(*) >= 3 then round(avg(public._nota(r.itens, 0)),2) end, case when count(*) >= 3 then round(avg(public._nota(r.itens, 1)),2) end,
+    case when count(*) >= 3 then round(avg(public._nota(r.itens, 2)),2) end, case when count(*) >= 3 then round(avg(public._nota(r.itens, 3)),2) end,
+    case when count(*) >= 3 then round(avg(public._nota(r.itens, 4)),2) end, case when count(*) >= 3 then round(avg(public._nota(r.itens, 5)),2) end
   from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb))
   group by 1 order by 1
 $$;
@@ -481,17 +497,19 @@ begin
     from public.grupos g where codigo = lower(p_codigo));
 end $$;
 
--- Exportação para estatística: uma linha por resposta, com os 30 itens. Só administradores.
+-- Exportação para estatística: uma linha por resposta, com os 30 itens (em branco = null). Só administradores.
 -- Sem identificação: não sai o id, nem o comprovante, nem a hora (só a data).
+drop function if exists public.exportar_respostas(jsonb);
 create or replace function public.exportar_respostas(p jsonb default '{}'::jsonb)
 returns table (data date, grupo text, grupo_nome text, empresa text, setor text, pais text, estado text, cidade text, bairro text,
-               tcle text, itens smallint[], a smallint, f smallint, e smallint, t smallint, o smallint, s smallint)
+               tcle text, itens smallint[], a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public._eh_admin() then raise exception 'nao_autorizado'; end if;
   return query
     select (r.criado_em at time zone 'America/Sao_Paulo')::date, r.grupo, g.nome, r.empresa, r.setor, r.pais, r.estado, r.cidade, r.bairro,
-           r.tcle_versao, r.itens, r.a, r.f, r.e, r.t, r.o, r.s
+           r.tcle_versao, r.itens,
+           public._nota(r.itens, 0), public._nota(r.itens, 1), public._nota(r.itens, 2), public._nota(r.itens, 3), public._nota(r.itens, 4), public._nota(r.itens, 5)
     from public.respostas r left join public.grupos g on g.codigo = r.grupo
     where public._filtra(r, coalesce(p, '{}'::jsonb))
     order by r.criado_em;
@@ -544,7 +562,7 @@ begin
 end $$;
 
 -- Só as funções públicas abaixo ficam disponíveis para o app.
-revoke all on function public._limpa(text, int), public._filtra(public.respostas, jsonb), public._eh_admin(),
+revoke all on function public._limpa(text, int), public._nota(smallint[], int), public._filtra(public.respostas, jsonb), public._eh_admin(),
   public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text),
   public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb), public._pode_gerir_conta(text)
   from public, anon, authenticated;

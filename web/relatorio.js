@@ -6,6 +6,7 @@ window.AFETOS_RELATORIO = (() => {
 const DIMS = ["A", "F", "E", "T", "O", "S"];
 const ALTA = 8;            // de 8 a 10: parabéns
 const BAIXA = 4;           // de 0 a 4
+const MIN_RESPOSTAS = 4;   // de 5: abaixo disso não há nota, e o questionário se encerra
 const MAX_EMPATE = 2;      // no máximo 2 dimensões vão para as perguntas de reserva (6 perguntas)
 // Empate que persiste depois das perguntas de reserva. É um critério do método,
 // não um resultado científico: o app não o apresenta como tal.
@@ -164,6 +165,15 @@ const textos = {
   },
 };
 
+// itens: as 30 respostas (0, 1, 2 ou null). Devolve as 6 notas, na ordem de DIMS.
+// Com as 5 respostas, é a soma. Com 1 em branco, soma / pontos possíveis x 10. É a mesma conta de _nota, no banco.
+function notas(itens) {
+  return DIMS.map((_, d) => {
+    const r = itens.slice(d * 5, d * 5 + 5).filter(x => x !== null);
+    return r.length < MIN_RESPOSTAS ? null : r.reduce((a, b) => a + b, 0) * 10 / (2 * r.length);
+  });
+}
+
 // notas: as 6 notas, na ordem de DIMS.
 // Devolve as dimensões que precisam das perguntas de reserva, ou [] se não houver empate.
 function empate(notas) {
@@ -173,7 +183,7 @@ function empate(notas) {
   return iguais.length > 1 ? iguais.slice(0, MAX_EMPATE) : [];
 }
 
-// itens: as 30 respostas (0, 1 ou 2). extras: {S: [0, 1, 2], F: [...]}, ou nada.
+// itens: as 30 respostas (0, 1, 2 ou null, em branco). extras: {S: [0, 1, 2], F: [...]}, ou nada.
 // Devolve {k: dimensão, n: número da afirmação} ou null, quando tudo está em 8 ou mais.
 // n é null se o registro não tiver as 30 respostas.
 function foco(notas, itens, extras) {
@@ -188,9 +198,10 @@ function foco(notas, itens, extras) {
   }
   if (!Array.isArray(itens) || itens.length !== 30) return {k, n: null};
   const resp = n => itens[DIMS.indexOf(k) * 5 + n - 1];
-  const n = textos.ordemItens[k].reduce((a, b) => resp(b) < resp(a) ? b : a);
+  // item em branco não conta como zero: fica fora da escolha.
+  const n = textos.ordemItens[k].filter(i => resp(i) !== null).reduce((a, b) => resp(b) < resp(a) ? b : a);
   return {k, n};
 }
 
-return {ALTA, BAIXA, textos, empate, foco};
+return {ALTA, BAIXA, MIN_RESPOSTAS, textos, notas, empate, foco};
 })();

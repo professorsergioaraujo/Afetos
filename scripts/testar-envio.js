@@ -1,4 +1,5 @@
 // Responde ao questionário no site no ar, pelo grupo "teste", confere no banco e retira a resposta.
+// Faz isso duas vezes: com as 30 respostas e com um item em branco.
 // Uso: SUPABASE_DB_URL=... node testar-envio.js <endereço do site> <bairro que identifica o teste>
 // Chamado por .github/workflows/testar-envio.yml. Os registros são públicos: só mostra sim ou não.
 const { chromium } = require("playwright-core");
@@ -7,7 +8,10 @@ const [site, bairro] = process.argv.slice(2);
 const mostra = (nome, ok) => { console.log(`${nome}: ${ok}`); if (!ok) process.exitCode = 1; };
 const sql = q => execFileSync("psql", [process.env.SUPABASE_DB_URL, "-X", "-q", "-t", "-A", "-c", q], { encoding: "utf8" }).trim();
 
-(async () => {
+const BRANCO = 7;   // posição do item deixado em branco na segunda vez (F3)
+
+async function rodada(emBranco) {
+  console.log(emBranco === null ? "== 30 respostas" : "== um item em branco");
   const navegador = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" });
   try {
     const p = await navegador.newPage({ viewport: { width: 390, height: 844 } });
@@ -26,15 +30,16 @@ const sql = q => execFileSync("psql", [process.env.SUPABASE_DB_URL, "-X", "-q", 
     // Resposta = posição no banco % 3, para conferir se cada uma foi para o lugar certo.
     for (let parte = 0; parte < 6; parte++) {
       const posicoes = await p.$$eval("#quiz button[data-v='0']", bs => bs.map(b => +b.dataset.i));
-      for (const i of posicoes) await p.click(`#quiz button[data-i="${i}"][data-v="${i % 3}"]`);
+      for (const i of posicoes) if (i !== emBranco) await p.click(`#quiz button[data-i="${i}"][data-v="${i % 3}"]`);
       await p.click("#next");
+      if (posicoes.includes(emBranco)) await p.click("#aviso button:has-text('Continuar sem responder')");
     }
     await p.waitForSelector("#v-minha-roda:not([hidden])");
     const id = await p.evaluate(() => JSON.parse(localStorage.getItem("afetos-hist")).pop().id);
     if (!/^[0-9a-f-]{36}$/.test(id || "")) throw new Error("sem id de resposta");
 
-    const esperado = Array.from({ length: 30 }, (_, i) => i % 3).join(",");
-    mostra("gravou_na_ordem_certa", sql(`select array_to_string(itens, ',') = '${esperado}' and grupo = 'teste' from public.respostas where id = '${id}'`) === "t");
+    const esperado = Array.from({ length: 30 }, (_, i) => i === emBranco ? "x" : i % 3).join(",");
+    mostra("gravou_na_ordem_certa", sql(`select array_to_string(itens, ',', 'x') = '${esperado}' and grupo = 'teste' from public.respostas where id = '${id}'`) === "t");
 
     // Esta combinação empata duas dimensões: responde às perguntas extras.
     const extras = p.locator("#me-extra .opts");
@@ -48,4 +53,6 @@ const sql = q => execFileSync("psql", [process.env.SUPABASE_DB_URL, "-X", "-q", 
     await p.waitForFunction(() => document.getElementById("wd-msg").textContent.startsWith("Pronto"));
     mostra("retirou_pelo_app", sql(`select count(*) from public.respostas where id = '${id}'`) === "0");
   } finally { await navegador.close(); }
-})().catch(e => { console.log("falhou:", e.message.split("\n")[0]); process.exit(1); });
+}
+
+(async () => { await rodada(null); await rodada(BRANCO); })().catch(e => { console.log("falhou:", e.message.split("\n")[0]); process.exit(1); });
