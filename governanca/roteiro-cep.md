@@ -42,7 +42,7 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 
 ### Antes de submeter
 - [ ] Preencher ou confirmar no texto tudo o que está entre `[PREENCHER: ...]` e `[CONFIRMAR: ...]`. O CAAE e o parecer só existem depois da submissão.
-- [ ] Perguntar ao CEP se aceita o aceite eletrônico sem nome (caixas, data, hora e versão) ou se exige assinatura que identifique o participante.
+- [ ] Perguntar ao CEP se aceita o aceite eletrônico sem nome (uma caixa, data, hora e versão) ou se exige assinatura que identifique o participante.
 - [ ] Descrever no projeto o mecanismo do aceite, conforme o documento de apoio.
 
 ### Para ligar, depois da aprovação
@@ -54,7 +54,7 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 6. Rodar a rotina "Testar envio" e uma participação completa num celular, com retirada pelo código.
 
 ### Como funciona
-- Cinco partes curtas, cada uma com "Ler mais" e uma caixa "Li esta parte". O que pesa na decisão fica sempre à vista. A concordância, com a declaração de maioridade, fica separada, no fim. Recusar não exige marcar nada.
+- Cinco partes curtas, cada uma com "Ler mais". O que pesa na decisão fica sempre à vista. No fim, uma única caixa reúne leitura, maioridade e concordância, e nunca vem marcada. Recusar não exige marcar nada.
 - "Salvar ou imprimir o termo completo" junta o texto curto e os detalhes. É esse o texto que vai ao CEP.
 - As perguntas só aparecem depois do aceite, que vale para uma participação e por 24 horas.
 - "Prefiro não responder" em cada afirmação. A área com afirmação pulada fica sem nota, e na exportação o item sai em branco.
