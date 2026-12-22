@@ -6,5 +6,13 @@ window.AFETOS_CONFIG = {
   key: "sb_publishable_KTBqQqxA3F_yUJXZAANs1g_LyG87zEP",            // chave "publishable" (sb_publishable_...) ou a antiga "anon public"
   site: "https://afetos.felicidadenaoesorte.com.br",
   responsavel: "Sérgio Luiz Elias de Araújo",
-  contato: "ProfessorSergioAraujo@gmail.com"         // e-mail de contato da pesquisa, exibido no termo
+  contato: "ProfessorSergioAraujo@gmail.com",        // e-mail de contato da pesquisa, exibido no termo
+
+  // Termo da pesquisa (TCLE para o CEP). Só ligue depois da aprovação: governanca/roteiro-cep.md.
+  pesquisa: {
+    ativa: false,        // true mostra o TCLE de web/termo-pesquisa.js no lugar do termo do piloto
+    versao: "3.0",       // gravada em cada resposta; precisa começar com 3
+    grupos: [],          // códigos dos grupos da pesquisa, ex.: ["pesquisa-2027-1"]; os demais seguem no piloto
+    pdf: ""              // endereço do PDF aprovado e assinado pelo pesquisador, ex.: "tcle-3.0.pdf"
+  }
 };

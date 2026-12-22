@@ -1,6 +1,6 @@
 # Roteiro para o Comitê de Ética em Pesquisa (CEP)
 
-*Versão 1.0 (15/12/2026). Este roteiro organiza o pedido, mas não substitui as orientações do CEP da UFS, que devem ser consultadas antes da submissão.*
+*Versão 1.1 (22/12/2026). Este roteiro organiza o pedido, mas não substitui as orientações do CEP da UFS, que devem ser consultadas antes da submissão.*
 
 ## Ponto mais importante: o tempo dos dados
 
@@ -19,6 +19,8 @@ As respostas coletadas antes disso (família, HunteRH, Veraxs, turmas da UFS) po
 - **Resolução CNS nº 510/2016:** pesquisas em Ciências Humanas e Sociais, com procedimentos de risco mínimo. Provável enquadramento, por se tratar de questionário anônimo sobre bem-estar.
 - **Resolução CNS nº 466/2012:** norma geral de pesquisa com seres humanos.
 - **Ofício Circular nº 2/2021/Conep/SECNS/MS:** orientações para pesquisas em ambiente virtual, como registro do consentimento on-line, cópia do termo ao participante e segurança dos dados.
+- **Lei nº 14.874/2024 e Decreto nº 12.651/2025:** lei da pesquisa com seres humanos e seu regulamento. As resoluções do CNS continuam valendo no que não contrariarem as duas normas (art. 39 do decreto).
+- **Despacho Inaep nº 8/2026:** o aceite eletrônico precisa ser descrito no protocolo e avaliado pelo CEP.
 - **LGPD (Lei nº 13.709/2018):** tratamento de dados para fins de pesquisa.
 
 ## Documentos da submissão (Plataforma Brasil)
@@ -28,25 +30,36 @@ As respostas coletadas antes disso (família, HunteRH, Veraxs, turmas da UFS) po
 | Folha de rosto | A fazer | Gerada na Plataforma Brasil e assinada pelo responsável da instituição proponente (UFS) |
 | Projeto detalhado | A fazer | Objetivos, método, amostra, análise (alfa de Cronbach, AFE/AFC), riscos, benefícios, cronograma e orçamento |
 | Instrumento | Pronto | As 30 afirmações do Autodiagnóstico AFETOS. Anexar em PDF |
-| TCLE | Pronto no app (versão 2.1) | Anexar o texto exatamente como aparece no app. Ver os ajustes abaixo |
+| TCLE | Minuta pronta (`web/termo-pesquisa.js`) | Faltam os dados marcados. Anexar o texto exatamente como aparecerá no app |
 | Cartas de anuência | A pedir | Uma por instituição onde houver coleta, como as empresas e os órgãos públicos |
 | Orçamento | A fazer | Hospedagem gratuita. Custos do pesquisador |
 | Cronograma | A fazer | **A coleta só pode começar depois da aprovação** |
 | Currículo Lattes | Pronto | Do pesquisador e da equipe |
 
-## Ajustes prováveis no termo de consentimento (TCLE)
+## O termo da pesquisa (TCLE) no app
 
-O termo atual já cobre o essencial: o que é registrado, o anonimato, a participação voluntária, a retirada e a natureza não diagnóstica. Os CEPs costumam pedir também:
+O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enquanto isso, o app usa o termo do piloto (versão 2.2), que não autoriza uso em pesquisa.
 
-- [ ] **Título da pesquisa** e **nome da instituição** (UFS), além do nome do pesquisador.
-- [ ] **Contato do CEP da UFS** (endereço, telefone e e-mail) para dúvidas éticas.
-- [ ] **Riscos e como são minimizados:** possível desconforto ao refletir sobre a própria vida. A pessoa pode parar a qualquer momento, e o app orienta procurar alguém de confiança ou um profissional.
-- [ ] **Benefícios:** autoconhecimento e contribuição à ciência do bem-estar.
-- [ ] **Faixa etária:** declarar ter 18 anos ou mais.
-- [ ] **Cópia do termo:** botão para baixar ou imprimir o termo aceito, exigido em ambiente virtual.
-- [ ] **Prazo de guarda dos dados:** em geral, 5 anos após o fim da pesquisa.
+### Antes de submeter
+- [ ] Preencher ou confirmar no texto tudo o que está entre `[PREENCHER: ...]` e `[CONFIRMAR: ...]`. O CAAE e o parecer só existem depois da submissão.
+- [ ] Perguntar ao CEP se aceita o aceite eletrônico sem nome (caixas, data, hora e versão) ou se exige assinatura que identifique o participante.
+- [ ] Descrever no projeto o mecanismo do aceite, conforme o documento de apoio.
 
-Quando o CEP aprovar o texto final, o app ganha o termo na **versão 3.0**. O aceite novo passa a ser pedido a todos, e cada resposta registra a versão aceita. Isso permite separar as respostas anteriores à aprovação das posteriores.
+### Para ligar, depois da aprovação
+1. Deixar `web/termo-pesquisa.js` **idêntico** ao texto aprovado, sem nenhum marcador. Com marcador, o app não liga o termo.
+2. Pôr em `web/` o PDF aprovado e assinado pelo pesquisador e informar o nome do arquivo em `pesquisa.pdf`, em `web/config.js`.
+3. Criar no painel os grupos da pesquisa e pôr os códigos em `pesquisa.grupos`. Com a lista vazia, o termo vale para **todos** os que entrarem no site.
+4. Atualizar `web/privacidade.html` (finalidade, base legal, prazo de guarda e retirada pelo código).
+5. Mudar `pesquisa.ativa` para `true` e publicar.
+6. Rodar a rotina "Testar envio" e uma participação completa num celular, com retirada pelo código.
+
+### Como funciona
+- Uma caixa "Li o item" para cada item. A concordância fica separada, no fim, com a declaração de maioridade. Recusar não exige marcar nada.
+- As perguntas só aparecem depois do aceite, que vale para uma participação e por 24 horas.
+- "Prefiro não responder" em cada afirmação. A área com afirmação pulada fica sem nota, e na exportação o item sai em branco.
+- O banco guarda a versão do termo e a data e a hora do envio. A data e a hora do aceite ficam no comprovante do participante.
+- O comprovante traz um código que permite retirar a resposta em qualquer aparelho.
+- Os grupos da pesquisa só mostram médias quando todas as áreas têm 3 ou mais notas.
 
 ## O que o app já oferece para a pesquisa
 

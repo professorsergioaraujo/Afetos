@@ -164,9 +164,13 @@ const textos = {
   },
 };
 
+// Área sem nota (null: alguma afirmação sem resposta, só na pesquisa) nunca é escolhida.
+const valida = notas => notas.map(v => v == null ? 99 : v);
+
 // notas: as 6 notas, na ordem de DIMS.
 // Devolve as dimensões que precisam das perguntas de reserva, ou [] se não houver empate.
 function empate(notas) {
+  notas = valida(notas);
   const menor = Math.min(...notas);
   if (menor >= ALTA) return [];
   const iguais = ORDEM_DIMS.filter(k => notas[DIMS.indexOf(k)] === menor);
@@ -177,6 +181,7 @@ function empate(notas) {
 // Devolve {k: dimensão, n: número da afirmação} ou null, quando tudo está em 8 ou mais.
 // n é null se o registro não tiver as 30 respostas.
 function foco(notas, itens, extras) {
+  notas = valida(notas);
   const menor = Math.min(...notas);
   if (menor >= ALTA) return null;
   const candidatas = empate(notas);

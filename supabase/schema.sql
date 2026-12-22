@@ -90,7 +90,11 @@ create or replace function public.enviar_resposta(
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare g public.grupos; r public.respostas;
 begin
-  if p_itens is null or array_length(p_itens, 1) <> 30 or exists (select 1 from unnest(p_itens) v where v is null or v not between 0 and 2) then
+  -- Afirmação sem resposta (null) só é aceita com o termo da pesquisa (versão 3), que garante esse direito.
+  -- A dimensão correspondente fica sem nota.
+  if p_itens is null or array_length(p_itens, 1) is distinct from 30
+     or exists (select 1 from unnest(p_itens) v where v not between 0 and 2)
+     or (array_position(p_itens, null) is not null and coalesce(p_tcle, '') !~ '^3') then
     raise exception 'respostas_invalidas';
   end if;
   if public._limpa(p_tcle, 10) is null then raise exception 'termo_nao_aceito'; end if;
@@ -326,11 +330,11 @@ begin
   return true;
 end $$;
 
--- Resumo de um recorte (interno). As notas só aparecem com 3 ou mais respostas.
+-- Resumo de um recorte (interno). As notas só aparecem com 3 ou mais respostas em todas as dimensões.
 create or replace function public._resumo(p jsonb default '{}'::jsonb)
 returns json language sql stable security definer set search_path = public as $$
   with x as (select * from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb)))
-  select case when count(*) < 3 then json_build_object('n', count(*))
+  select case when least(count(a), count(f), count(e), count(t), count(o), count(s)) < 3 then json_build_object('n', count(*))
   else json_build_object(
     'n', count(*),
     'grupos', count(distinct coalesce(grupo, 'individual')),
@@ -362,9 +366,9 @@ language sql stable security definer set search_path = public as $$
       and public._filtra(r, coalesce(p, '{}'::jsonb))
   )
   select chave, coalesce(min(nome), 'Sem informação'), count(*),
-    case when count(*) >= 3 then round(avg(x.a),2) end, case when count(*) >= 3 then round(avg(x.f),2) end,
-    case when count(*) >= 3 then round(avg(x.e),2) end, case when count(*) >= 3 then round(avg(x.t),2) end,
-    case when count(*) >= 3 then round(avg(x.o),2) end, case when count(*) >= 3 then round(avg(x.s),2) end
+    case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.a),2) end, case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.f),2) end,
+    case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.e),2) end, case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.t),2) end,
+    case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.o),2) end, case when least(count(x.a), count(x.f), count(x.e), count(x.t), count(x.o), count(x.s)) >= 3 then round(avg(x.s),2) end
   from x group by chave order by count(*) desc, 2
 $$;
 
@@ -441,9 +445,9 @@ create or replace function public._evolucao(p jsonb default '{}'::jsonb)
 returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language sql stable security definer set search_path = public as $$
   select to_char(date_trunc('month', r.criado_em at time zone 'America/Sao_Paulo'), 'YYYY-MM'), count(*),
-    case when count(*) >= 3 then round(avg(r.a),2) end, case when count(*) >= 3 then round(avg(r.f),2) end,
-    case when count(*) >= 3 then round(avg(r.e),2) end, case when count(*) >= 3 then round(avg(r.t),2) end,
-    case when count(*) >= 3 then round(avg(r.o),2) end, case when count(*) >= 3 then round(avg(r.s),2) end
+    case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.a),2) end, case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.f),2) end,
+    case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.e),2) end, case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.t),2) end,
+    case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.o),2) end, case when least(count(r.a), count(r.f), count(r.e), count(r.t), count(r.o), count(r.s)) >= 3 then round(avg(r.s),2) end
   from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb))
   group by 1 order by 1
 $$;
