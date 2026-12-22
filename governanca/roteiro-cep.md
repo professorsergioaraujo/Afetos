@@ -57,10 +57,9 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 - Cinco partes curtas, cada uma com "Ler mais". O que pesa na decisão fica sempre à vista. No fim, uma única caixa reúne leitura, maioridade e concordância, e nunca vem marcada. Recusar não exige marcar nada.
 - "Salvar ou imprimir o termo completo" junta o texto curto e os detalhes. É esse o texto que vai ao CEP.
 - As perguntas só aparecem depois do aceite, que vale para uma participação e por 24 horas.
-- "Prefiro não responder" em cada afirmação. A área com afirmação pulada fica sem nota, e na exportação o item sai em branco.
+- Uma afirmação em branco por área dá nota proporcional. Com duas ou mais, o app avisa e, se a pessoa não quiser responder, agradece, encerra e não guarda nada. Na exportação, o item sai em branco.
 - O banco guarda a versão do termo e a data e a hora do envio. A data e a hora do aceite ficam no comprovante do participante.
 - O comprovante traz um código que permite retirar a resposta em qualquer aparelho.
-- Os grupos da pesquisa só mostram médias quando todas as áreas têm 3 ou mais notas.
 
 ## O que o app já oferece para a pesquisa
 

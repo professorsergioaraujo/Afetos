@@ -189,6 +189,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <label class="chk"><input type="checkbox" id="ok-tcle"> Li e concordo em participar com as condições acima.</label>
 <div class="nav2" style="justify-content:flex-start"><button id="start" disabled>Começar o autodiagnóstico</button></div>
 </div>
+<div class="card" id="fim" tabindex="-1" hidden><h3>Obrigado pela sua atenção</h3><p>O questionário foi encerrado, e está tudo bem. Nenhuma resposta foi enviada nem ficou guardada.</p><div class="nav2" style="justify-content:flex-start"><button class="ghost" id="de-novo">Começar de novo</button></div></div>
 <div class="card tcle" id="tp" hidden></div>
 <div class="card" id="quizcard" hidden>
 <div class="banner" id="gbanner" hidden></div>
@@ -197,7 +198,8 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div class="steps" id="steps"></div>
 <p class="note" id="parte" style="margin:-8px 0 0"></p>
 <div id="quiz"></div>
-<div class="nav2"><button class="ghost" id="prev">Voltar</button><button id="next">Continuar</button></div>
+<div class="step" id="aviso" role="alert" tabindex="-1" hidden></div>
+<div class="nav2" id="nav-q"><button class="ghost" id="prev">Voltar</button><button id="next">Continuar</button></div>
 <div class="msg" id="msg" role="status"></div>
 </div>
 </section>
@@ -328,7 +330,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 </div>
 </section>
 
-<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. O CVV atende pelo telefone 188, de graça, 24 horas por dia. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
+<footer class="wrap"><p class="note">Baseado na Metodologia AFETOS, v1.0, de Prof. Dr. Sérgio Luiz Elias de Araújo. © 2026. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida. Se algo pesar demais, converse com alguém de confiança ou com um profissional de saúde. O CVV atende pelo telefone 188, de graça, 24 horas por dia. <a href="privacidade.html" class="lnk">Privacidade e termos de uso</a> · <a href="#admin" class="lnk" id="adm-link">Acesso de gestores</a></p></footer>
 </main>
 
 <script src="config.js"></script>
@@ -339,7 +341,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 {
 const CFG=window.AFETOS_CONFIG||{};
 const SITE=(CFG.site||location.origin+location.pathname).replace(/\/$/,"");
-const TCLE_PILOTO="2.2",MIN=3,IND="individual";
+const R=window.AFETOS_RELATORIO,TCLE_PILOTO="2.2",MIN=3,IND="individual";
 const D=[
 {k:"A",n:"Amigos",q:["Tenho ao menos um amigo ou amiga a quem eu ligaria às onze da noite num momento difícil.","Tenho conversas reais com amigos, pessoalmente ou por ligação, e não só trocas de curtidas.","Tomo a iniciativa de chamar e manter contato, sem ficar esperando o outro chamar primeiro.","Há pelo menos um amigo com quem posso ser como realmente sou.","Tenho contato regular com amigos (um café, uma ligação, um treino)."],m:"Envie hoje uma mensagem simples a alguém que desperta saudade, e não dor. Nesta semana, dê um passo de aprofundamento numa amizade morna."},
 {k:"F",n:"Família",q:["Tenho vínculos familiares, de sangue ou de escolha, em que me sinto pertencente.","Depois de uma discussão com alguém da família em quem confio, consigo procurar essa pessoa para fazer as pazes.","Dedico à minha família tempo presente e de qualidade, não apenas o tempo que sobra.","Quando me pego repetindo um jeito da minha família que não quero passar adiante, consigo agir diferente.","Consigo colocar limites nos meus vínculos de família sem romper o afeto, e sinto os meus limites respeitados."],m:"Escolha uma relação segura e faça um gesto concreto nos próximos sete dias: um telefonema sem motivo, uma conversa adiada ou um pedido de desculpas."},
@@ -354,7 +356,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/-+/g,"-").slice(0,40);
 const clean=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,60);
 const fmtDate=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"})};
-const num=v=>v==null?"–":(+v).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const num=v=>(+v).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
 const linkOf=c=>`${SITE}/?g=${encodeURIComponent(c)}`;
 const ready=!!(CFG.url&&CFG.key);
 $("cfgerr").hidden=ready;
@@ -393,13 +395,13 @@ function radar(svg,series,big){
     const [lx,ly]=pt(i,12.6);const a=Math.abs(lx-c)<4?"middle":lx>c?"start":"end";
     h+=`<text x="${lx}" y="${ly}" text-anchor="${a}" dominant-baseline="middle" fill="var(--ink)" font-size="${Math.max(13,W/(big?24:30))}" font-weight="600">${d.k} · ${d.n}</text>`});
   [5,10].forEach(v=>{const [x,y]=pt(0,v);h+=`<text x="${x+5}" y="${y}" font-size="12" fill="var(--soft)" dominant-baseline="middle">${v}</text>`});
-  series.forEach(s=>{if(!s.v)return;const p=s.v.map((v,i)=>v==null?"":pt(i,v).join(",")).filter(Boolean).join(" ");
+  series.forEach(s=>{if(!s.v)return;const p=s.v.map((v,i)=>pt(i,v).join(",")).join(" ");
     h+=`<polygon points="${p}" fill="${s.fill||"none"}" fill-opacity=".25" stroke="${s.c}" stroke-width="${big?5:3}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 5"':""}/>`;
-    if(!s.dash)s.v.forEach((v,i)=>{if(v==null)return;const [x,y]=pt(i,v);h+=`<circle cx="${x}" cy="${y}" r="${big?8:5}" fill="${s.c}"/>`})});
+    if(!s.dash)s.v.forEach((v,i)=>{const [x,y]=pt(i,v);h+=`<circle cx="${x}" cy="${y}" r="${big?8:5}" fill="${s.c}"/>`})});
   svg.setAttribute("viewBox",`${-W*0.17} ${W*0.02} ${W*1.34} ${W*0.96}`);svg.innerHTML=h;
 }
 const keyHtml=series=>series.filter(s=>s.v).map(s=>`<span style="--c:${s.c}">${esc(s.l)}</span>`).join("");
-const fmtV=v=>v==null?"–":Number.isInteger(+v)?String(+v):num(v);
+const fmtV=v=>Number.isInteger(+v)?String(+v):num(v);
 const barRows=(avg,mn,mx)=>D.map((d,i)=>`<div class="row"><span>${d.k} · ${d.n}</span><div class="bar"><b style="width:${avg[i]*10}%"></b>${mn?`<s style="left:${mn[i]*10}%;width:${(mx[i]-mn[i])*10}%"></s>`:""}</div><em>${fmtV(avg[i])}</em></div>`).join("");
 
 /* ---------- convite (grupo) ---------- */
@@ -485,14 +487,14 @@ function renderTermo(){
 // Depois de iniciada a pesquisa, não altere: grupos que respondem em ordens diferentes deixam de ser comparáveis.
 const ORDEM=("S1 A5 T2 O3 F1 E3 "+"O2 S2 A2 E1 T3 F3 "+"A4 O5 T1 F5 S3 E2 "+"S5 E4 O1 A1 F2 T4 "+"F4 T5 E5 S4 A3 O4").split(" ").map(c=>D.findIndex(d=>d.k===c[0])*5+ +c[1]-1);
 const parte=p=>ORDEM.slice(p*5,p*5+5),completa=p=>parte(p).every(i=>ans[i]!==null);
+// ans: 0, 1, 2, null (ainda sem resposta) ou BRANCO (a pessoa confirmou que prefere não responder).
+const BRANCO=-1,semResposta=i=>ans[i]===null||ans[i]===BRANCO,itensDe=a=>a.map(x=>x===BRANCO?null:x);
 // "rascunho2": um questionário começado na ordem antiga, por dimensão, recomeça do zero.
 const RASCUNHO=PESQUISA?"afetos-rascunho-pesquisa":"afetos-rascunho2";try{localStorage.removeItem("afetos-draft")}catch(e){}
 let ans=store.get(RASCUNHO);if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
 let step=0;
-function limpaRascunho(){ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz()}
-const PULA=-1;   // "Prefiro não responder": só existe com o termo da pesquisa
 const OPC=["0 · quase nunca","1 · às vezes","2 · quase sempre"];
-function showQuiz(on){$("tcle").hidden=on||PESQUISA;$("tp").hidden=on||!PESQUISA;$("quizcard").hidden=!on}
+function showQuiz(on){$("tcle").hidden=on||PESQUISA;$("tp").hidden=on||!PESQUISA;$("quizcard").hidden=!on;$("fim").hidden=true}
 $("ok-tcle").addEventListener("change",e=>$("start").disabled=!e.target.checked);
 $("start").onclick=()=>{store.set("afetos-tcle",TCLE);showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
 $("see-tcle").onclick=e=>{e.preventDefault();if(PESQUISA)renderTermo();$("ok-tcle").checked=false;$("start").disabled=true;showQuiz(false)};
@@ -501,26 +503,46 @@ showQuiz(aceitou());
 $("steps").innerHTML=D.map(()=>"<i></i>").join("");
 function renderQuiz(){
   $("parte").textContent=`Parte ${step+1} de 6`;
-  $("quiz").innerHTML=parte(step).map((i,j)=>{const q=D[Math.floor(i/5)].q[i%5];return `<div class="q"><p>${step*5+j+1}. ${q}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}${PESQUISA?`<button type="button" data-i="${i}" data-v="${PULA}" aria-pressed="${ans[i]===PULA}">Prefiro não responder</button>`:""}</div></div>`}).join("");
+  $("quiz").innerHTML=parte(step).map((i,j)=>{const q=D[Math.floor(i/5)].q[i%5];return `<div class="q"><p>${step*5+j+1}. ${q}</p><div class="opts" role="group">${OPC.map((t,v)=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${ans[i]===v}">${t}</button>`).join("")}</div></div>`}).join("");
   [...$("steps").children].forEach((e,i)=>e.className=i===step?"on":completa(i)?"done":"");
   $("prev").disabled=step===0;
   $("next").textContent=step===5?"Enviar e ver meu mapa":"Continuar";
-  updateNext();
+  escondeAviso();
 }
-function updateNext(){$("next").disabled=!completa(step)}
+/* itens em branco: 1 por dimensão, com confirmação; no segundo, responder ou encerrar */
+function escondeAviso(){$("aviso").hidden=true;$("nav-q").hidden=false}
+function mostraAviso(html,acoes){
+  $("aviso").innerHTML=html+`<div class="acts" style="margin-top:12px;white-space:normal">${acoes.map((a,i)=>`<button type="button" class="sm${a.sec?" ghost":""}" data-ac="${i}">${a.t}</button>`).join("")}</div>`;
+  $("aviso").querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>acoes[+b.dataset.ac].f());
+  $("aviso").hidden=false;$("nav-q").hidden=true;$("aviso").focus({preventScroll:true});$("aviso").scrollIntoView({block:"center"})}
+const lista=l=>l.join(", ").replace(/, ([^,]*)$/," e $1");
+function vaiPara(i){const n=ORDEM.indexOf(i);step=Math.floor(n/5);renderQuiz();const q=$("quiz").children[n%5];q.scrollIntoView({block:"center"});q.querySelector("button").focus({preventScroll:true})}
+// Confere a tela atual e chama segue() quando estiver tudo certo.
+function confereBrancos(segue){
+  const novos=parte(step).filter(i=>ans[i]===null),ate=ORDEM.slice(0,step*5+5),n=i=>ORDEM.indexOf(i)+1;
+  const demais=D.map((_,d)=>ate.filter(i=>Math.floor(i/5)===d&&semResposta(i))).find(l=>l.length>5-R.MIN_RESPOSTAS);
+  if(demais){
+    mostraAviso(`<b>Os itens ${lista(demais.map(n))} ficaram em branco e tratam do mesmo assunto.</b> Só um deles pode ficar sem resposta, senão não dá para calcular o seu mapa. Se preferir não responder, tudo bem: encerramos por aqui e nada será enviado.`,
+      [...demais.map((i,k)=>({t:`Responder ao item ${n(i)}`,sec:k>0,f:()=>vaiPara(i)})),{t:"Encerrar o questionário",sec:1,f:encerra}]);return}
+  if(novos.length){const um=novos.length===1;
+    mostraAviso(`<b>Você não respondeu ${um?`ao item ${n(novos[0])}`:`aos itens ${lista(novos.map(n))}`}.</b> Quer continuar mesmo assim? ${um?"Ele fica em branco e não conta":"Eles ficam em branco e não contam"} como zero.`,
+      [{t:"Voltar e responder",f:()=>vaiPara(novos[0])},{t:"Continuar sem responder",sec:1,f:()=>{novos.forEach(i=>ans[i]=BRANCO);store.set(RASCUNHO,ans);escondeAviso();segue()}}]);return}
+  segue()}
+function limpaRascunho(){ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz()}
+function encerra(){limpaRascunho();if(PESQUISA)guardaAceite(null);$("quizcard").hidden=true;$("fim").hidden=false;$("fim").focus({preventScroll:true});$("fim").scrollIntoView({block:"center"})}
+$("de-novo").onclick=()=>{if(PESQUISA)renderTermo();showQuiz(aceitou());$(PESQUISA?"tp":"quizcard").scrollIntoView({block:"start"})};
 $("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
-  ans[+b.dataset.i]=+b.dataset.v;store.set(RASCUNHO,ans);
-  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));updateNext()});
+  // tocar de novo na resposta marcada desmarca
+  const i=+b.dataset.i,v=+b.dataset.v;ans[i]=ans[i]===v?null:v;store.set(RASCUNHO,ans);
+  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===ans[i]));escondeAviso()});
 $("prev").onclick=()=>{if(step>0){step--;renderQuiz();$("quiz").scrollIntoView({block:"start"})}};
-$("next").onclick=async()=>{if(step<5){step++;renderQuiz();$("quiz").scrollIntoView({block:"start"});return}await submit()};
-// Área com alguma afirmação pulada fica sem nota (null), como no banco.
-const scoresOf=a=>D.map((_,i)=>{const p=a.slice(i*5,i*5+5);return p.includes(PULA)?null:p.reduce((s,x)=>s+(x||0),0)});
-const ERR={respostas_invalidas:"Algumas respostas estão faltando.",grupo_inexistente:"Este convite não corresponde a nenhum grupo ativo.",local_incompleto:"Informe país, estado, cidade e bairro.",termo_nao_aceito:"É preciso aceitar o termo."};
+$("next").onclick=()=>confereBrancos(()=>{if(step<5){step++;renderQuiz();$("quiz").scrollIntoView({block:"start"});return}submit()});
+const ERR={respostas_invalidas:"Algumas respostas estão faltando.",respostas_insuficientes:"Há itens demais em branco sobre o mesmo assunto.",grupo_inexistente:"Este convite não corresponde a nenhum grupo ativo.",local_incompleto:"Informe país, estado, cidade e bairro.",termo_nao_aceito:"É preciso aceitar o termo."};
 async function submit(){
   const m=modo();
   if(PESQUISA&&!aceitou()){renderTermo();showQuiz(false);$("tp").scrollIntoView({block:"start"});return}
   if(m==="carregando"){$("msg").textContent="Aguarde: o seu grupo ainda está carregando.";return}
-  const args={p_itens:ans.map(x=>x===PULA?null:x||0),p_tcle:TCLE};let local=null;
+  const args={p_itens:itensDe(ans),p_tcle:TCLE};let local=null;
   {const L=locI.get();if(L.err){$("msg").textContent=L.err+" (no início desta página).";locI.focus();return}
     local=L.v;store.set("afetos-loc",L.v);Object.assign(args,{p_pais:L.v.pais,p_estado:L.v.estado,p_cidade:L.v.cidade,p_bairro:L.v.bairro})}
   if(m==="grupo")args.p_grupo=chosen;
@@ -529,16 +551,16 @@ async function submit(){
   try{res=await rpc("enviar_resposta",args)}
   catch(e){const k=Object.keys(ERR).find(k=>String(e.code||e.message).includes(k));
     $("msg").textContent=k?ERR[k]:"Não foi possível enviar agora. Verifique a internet e tente de novo.";$("next").disabled=false;return}
-  const rec={s:scoresOf(ans),itens:ans.map(x=>x===PULA?null:x),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
+  const rec={s:R.notas(itensDe(ans)),itens:itensDe(ans),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
   if(PESQUISA){rec.termo=aceite;guardaAceite(null);renderTermo();showQuiz(false)}
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
-  $("msg").textContent="";ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz();
+  $("msg").textContent="";$("next").disabled=false;limpaRascunho();
   mapFilt=m==="grupo"?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
   aplicaPapel();location.hash="minha-roda";
 }
 
 /* ---------- meu mapa e relatório individual ---------- */
-const R=window.AFETOS_RELATORIO,dimDe=k=>D.find(d=>d.k===k);
+const dimDe=k=>D.find(d=>d.k===k);
 const historico=()=>(store.get("afetos-hist")||[]).filter(r=>Array.isArray(r.s)).sort((a,b)=>a.at<b.at?-1:1);
 // Altera a última resposta guardada neste aparelho (perguntas de desempate e semanas cumpridas).
 function mudaUltima(fn){const h=historico();fn(h[h.length-1]);store.set("afetos-hist",h)}
@@ -562,11 +584,10 @@ function renderExtra(ks){
 function renderRel(r,f){
   const T=R.textos,nota=k=>r.s[D.findIndex(d=>d.k===k)];
   const porNota=(a,b)=>nota(a.k)-nota(b.k);
-  const atencao=D.filter(d=>nota(d.k)!=null&&nota(d.k)<R.ALTA&&!(f&&d.k===f.k)).sort(porNota),altas=D.filter(d=>nota(d.k)>=R.ALTA).sort(porNota);
-  const semNota=D.filter(d=>nota(d.k)==null);
-  const linha=(d,tag,foco)=>`<div class="row${foco?" foco":""}"><span>${d.n}</span><div class="bar"><b style="width:${nota(d.k)*10}%"></b></div><em>${nota(d.k)}</em><small>${tag}</small></div>`;
-  $("me-rows").innerHTML=(f?linha(dimDe(f.k),"Mais cuidado agora",true):"")+atencao.map(d=>linha(d,"Atenção")).join("")+altas.map(d=>linha(d,"Parabéns")).join("")+semNota.map(d=>`<div class="row"><span>${d.n}</span><div class="bar"></div><em>–</em><small>Sem nota: você preferiu não responder a alguma afirmação</small></div>`).join("");
-  const item=(d,t)=>`<p><b>${d.n} (${nota(d.k)}).</b> ${esc(t)}</p>`;
+  const atencao=D.filter(d=>nota(d.k)<R.ALTA&&!(f&&d.k===f.k)).sort(porNota),altas=D.filter(d=>nota(d.k)>=R.ALTA).sort(porNota);
+  const linha=(d,tag,foco)=>`<div class="row${foco?" foco":""}"><span>${d.n}</span><div class="bar"><b style="width:${nota(d.k)*10}%"></b></div><em>${fmtV(nota(d.k))}</em><small>${tag}${r.itens&&r.itens.slice(D.indexOf(d)*5,D.indexOf(d)*5+5).includes(null)?" · nota calculada com 4 das 5 respostas":""}</small></div>`;
+  $("me-rows").innerHTML=(f?linha(dimDe(f.k),"Mais cuidado agora",true):"")+atencao.map(d=>linha(d,"Atenção")).join("")+altas.map(d=>linha(d,"Parabéns")).join("");
+  const item=(d,t)=>`<p><b>${d.n} (${fmtV(nota(d.k))}).</b> ${esc(t)}</p>`;
   let h="";
   if(f){
     const d=dimDe(f.k);h+=`<h3>Onde você precisa de mais cuidado agora: ${d.n}</h3>`;
@@ -576,11 +597,10 @@ function renderRel(r,f){
 <p style="margin:16px 0 0"><b>Marque cada semana cumprida:</b></p><div class="semanas">${[0,1,2,3].map(i=>`<label class="chk"><input type="checkbox" data-sem="${i}"${r.semanas&&r.semanas[i]?" checked":""}> Semana ${i+1}</label>`).join("")}</div></div>`}
     if(atencao.length)h+=`<h3>Pontos de atenção</h3>`+atencao.map(d=>item(d,(nota(d.k)<=R.BAIXA?T.atencaoBaixa:T.atencao)[d.k])).join("");
     if(altas.length)h+=`<h3>Parabéns</h3>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
-  }else if(!altas.length)h+=`<p>Nenhuma área ficou com nota, porque em todas houve alguma afirmação sem resposta. A sua escolha foi respeitada, e não há nada de errado nisso.</p>`;
-  else h+=`<h3>Parabéns!</h3><p>${semNota.length?"As áreas que você respondeu por inteiro":"As seis áreas da sua vida"} estão bem cuidadas. Felicidade também pede manutenção: volte daqui a ${DIAS} dias, refaça o seu mapa e veja como ele está.</p>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
+  }else h+=`<h3>Parabéns!</h3><p>As seis áreas da sua vida estão bem cuidadas. Felicidade também pede manutenção: volte daqui a ${DIAS} dias, refaça o seu mapa e veja como ele está.</p>`+altas.map(d=>item(d,T.parabens[d.k])).join("");
   $("me-rel").innerHTML=h;
   $("me-conselho").hidden=!f;
-  $("me-conselho").innerHTML=f?`<h3>Um conselho para você</h3><blockquote>“${esc(T.conselhos[f.k])}”</blockquote><footer>Sérgio Araújo</footer>`:"";
+  $("me-conselho").innerHTML=f?`<h3>Um conselho para você</h3><blockquote>“${esc(T.conselhos[f.k])}”</blockquote><footer>Prof. Dr. Sérgio Araújo</footer>`:"";
 }
 $("me-rel").addEventListener("change",e=>{const c=e.target.closest("input[data-sem]");if(!c)return;
   mudaUltima(r=>{r.semanas=[0,1,2,3].map(i=>i===+c.dataset.sem?c.checked:!!(r.semanas&&r.semanas[i]))})});
@@ -597,13 +617,13 @@ function renderMe(){
   else{
     extraDe=null;
     const f=R.foco(last.s,last.itens,extrasOk(last,R.empate(last.s))?last.extras:null);
-    $("me-lead").innerHTML=`Obrigado por parar alguns minutos para olhar a sua vida com sinceridade. ${last.s.includes(null)?"Não há nota geral, porque alguma área ficou sem nota.":`Sua nota geral foi <b style="color:var(--ink)">${num(last.s.reduce((a,b)=>a+b,0)/6)} de 10</b>.`}${f?" O desenho mostra onde um pequeno cuidado agora faz mais diferença.":""}<br><span style="font-size:14px">Resposta de ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${esc(last.gnome)}”`:""}.</span>`;
+    $("me-lead").innerHTML=`Obrigado por parar alguns minutos para olhar a sua vida com sinceridade. Sua nota geral foi <b style="color:var(--ink)">${num(last.s.reduce((a,b)=>a+b,0)/6)} de 10</b>.${f?" O desenho mostra onde um pequeno cuidado agora faz mais diferença.":""}<br><span style="font-size:14px">Resposta de ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${esc(last.gnome)}”`:""}.</span>`;
     const ser=[{v:last.s,c:"var(--acc)",fill:"var(--acc)",l:"Hoje"}];
     if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Início (${fmtDate(first.at)})`});
     radar($("me-radar"),ser);$("me-key").innerHTML=keyHtml(ser);
     renderRel(last,f);renderLembrete(last);
   }
-  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${v==null?"–":+v||0}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga a resposta do nosso banco de dados; ela continua aqui, só para você.</p>`;
+  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${fmtV(v||0)}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga a resposta do nosso banco de dados; ela continua aqui, só para você.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
   const h=store.get("afetos-hist")||[],r=h[+b.dataset.wd];if(!r)return;
@@ -781,7 +801,7 @@ async function relatorio(arg){
   const inst=arg.startsWith("i:")?arg.slice(2):null,cod=arg.startsWith("g:")?norm(arg.slice(2)):null;
   const hoje=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
   $("r-tipo").textContent=`${inst?"Relatório da instituição":"Relatório do grupo"} · emitido em ${hoje}`;
-  $("r-nota").textContent=`Metodologia AFETOS, v1.0, de ${CFG.responsavel||"Sérgio Luiz Elias de Araújo"}. Felicidade não é sorte. É ciência. Cada dimensão soma cinco afirmações com notas de 0 a 2 (total de 0 a 10). As respostas são anônimas e as médias só aparecem a partir de ${MIN} respostas, para que ninguém seja identificado. Diferenças de um ou dois pontos quase nunca significam algo. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida.`;
+  $("r-nota").textContent=`Metodologia AFETOS, v1.0, de ${CFG.responsavel||"Prof. Dr. Sérgio Luiz Elias de Araújo"}. Felicidade não é sorte. É ciência. Cada dimensão soma cinco afirmações com notas de 0 a 2 (total de 0 a 10). As respostas são anônimas e as médias só aparecem a partir de ${MIN} respostas, para que ninguém seja identificado. Diferenças de um ou dois pontos quase nunca significam algo. Uma nota baixa não é acusação: muitas vezes reflete uma condição da vida.`;
   const fala=t=>{$("r-title").textContent="Relatório";$("r-meta").textContent="";$("r-body").innerHTML=`<p class="lead">${t}</p>`;document.querySelector(".rel-acts").hidden=true};
   if(sess)await verificaPapel();
   if(!souGestor)return fala(`Este relatório é para gestores. Entre pela <a class="lnk" href="${SITE}/#admin">Área do gestor</a> neste navegador e abra o relatório de novo.`);
@@ -812,7 +832,7 @@ $("csv-ind").onclick=async()=>{const b=$("csv-ind");b.disabled=true;const t=b.te
   try{const rs=await rpc("exportar_respostas",{p:mapFilt||{}})||[];
     const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
     const cab=["data","grupo","grupo_nome","instituicao","setor","pais","estado","cidade","bairro","tcle",...D.flatMap(d=>[1,2,3,4,5].map(i=>d.k+i)),...D.map(d=>d.k)];
-    const lines=[cab.join(";"),...rs.map(r=>[String(r.data).slice(0,10),q(r.grupo),q(r.grupo_nome),q(r.empresa),q(r.setor),q(r.pais),q(r.estado),q(r.cidade),q(r.bairro),q(r.tcle),...r.itens,r.a,r.f,r.e,r.t,r.o,r.s].join(";"))];
+    const lines=[cab.join(";"),...rs.map(r=>[String(r.data).slice(0,10),q(r.grupo),q(r.grupo_nome),q(r.empresa),q(r.setor),q(r.pais),q(r.estado),q(r.cidade),q(r.bairro),q(r.tcle),...r.itens,...[r.a,r.f,r.e,r.t,r.o,r.s].map(v=>v==null?"":String(v).replace(".",","))].join(";"))];
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download=`afetos-respostas-${new Date().toISOString().slice(0,10)}.csv`;a.click();
     b.textContent=`${rs.length} respostas baixadas ✓`;setTimeout(()=>{b.textContent=t},4000)}
   catch(e){b.textContent="Não foi possível baixar agora";setTimeout(()=>{b.textContent=t},4000)}
