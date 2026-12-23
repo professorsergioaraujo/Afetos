@@ -8,9 +8,9 @@ window.AFETOS_CONFIG = {
   responsavel: "Prof. Dr. Sérgio Luiz Elias de Araújo",
   contato: "ProfessorSergioAraujo@gmail.com",        // e-mail de contato da pesquisa, exibido no termo
 
-  // Termo da pesquisa (TCLE para o CEP). Só ligue depois da aprovação: governanca/roteiro-cep.md.
+  // Registro de consentimento da pesquisa (RCLE, para o CEP Humanidades da UFS). Só ligue depois da aprovação: governanca/roteiro-cep.md.
   pesquisa: {
-    ativa: false,        // true mostra o TCLE de web/termo-pesquisa.js no lugar do termo do piloto
+    ativa: false,        // true mostra o RCLE de web/termo-pesquisa.js no lugar do termo do piloto
     versao: "3.0",       // gravada em cada resposta; precisa começar com 3
     grupos: [],          // códigos dos grupos da pesquisa, ex.: ["pesquisa-2027-1"]; os demais seguem no piloto
     pdf: ""              // endereço do PDF aprovado e assinado pelo pesquisador, ex.: "tcle-3.0.pdf"

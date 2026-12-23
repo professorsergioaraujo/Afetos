@@ -442,12 +442,12 @@ function Loc(p){
 const locI=Loc("i");let preLoc=null;
 fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc")||preLoc)}).catch(()=>locs.forEach(l=>l.fill()));
 
-/* ---------- termo da pesquisa (TCLE) ---------- */
+/* ---------- registro de consentimento da pesquisa (RCLE) ---------- */
 // Desligado por padrão em config.js. Com um campo por preencher no texto, continua desligado.
 const PQ=CFG.pesquisa||{},TP=window.AFETOS_TERMO;
 const termoPronto=()=>!/\[(PREENCHER|CONFIRMAR)/.test(JSON.stringify(TP))&&/^3/.test(PQ.versao||"");
 const PESQUISA=!!(PQ.ativa&&TP&&(PQ.teste||termoPronto())&&(!(PQ.grupos||[]).length||PQ.grupos.includes(chosen)));
-if(PQ.ativa&&!PESQUISA&&!termoPronto())console.warn("Termo da pesquisa desligado: há campos por preencher em termo-pesquisa.js ou a versão não começa com 3.");
+if(PQ.ativa&&!PESQUISA&&!termoPronto())console.warn("RCLE da pesquisa desligado: há campos por preencher em termo-pesquisa.js ou a versão não começa com 3.");
 const TCLE=PESQUISA?PQ.versao:TCLE_PILOTO;
 // O aceite da pesquisa vale para uma participação e por 24 horas, para que a data do envio, gravada no banco, sirva de registro do aceite.
 const ACEITE="afetos-tcle-pesquisa",DIA=864e5;
@@ -457,26 +457,26 @@ const aceitou=()=>PESQUISA?!!aceite&&aceite.v===TCLE&&Date.now()-Date.parse(acei
 const marca=t=>esc(t).replace(/\[(PREENCHER|CONFIRMAR)[^\]]*\]/g,"<mark>$&</mark>");
 const fmtHora=iso=>new Date(iso).toLocaleString("pt-BR",{dateStyle:"long",timeStyle:"short"});
 const codigoDe=r=>`${r.id}.${r.token}`;
-// Imprime só o termo. rec: resposta enviada, para incluir os dados do aceite.
+// Imprime só o registro de consentimento. rec: resposta enviada, para incluir os dados do aceite.
 function imprimeVia(rec){
   let v=$("via");if(!v){v=document.createElement("div");v.id="via";v.hidden=true;document.querySelector("main").append(v)}
   v.innerHTML=`<h2>${esc(TP.titulo)}</h2><p>Versão ${esc(rec?rec.termo.v:PQ.versao)}</p><p>${marca(TP.abertura)}</p>${TP.itens.map((it,i)=>`<h3>${i+1}. ${esc(it.t)}</h3>${[it.p,...it.mais].map(p=>`<p>${marca(p)}</p>`).join("")}`).join("")}<p>${marca(TP.pesquisador)}</p>`+
-    (rec?`<h3>Registro do aceite</h3><p>O participante marcou a caixa em que declara: “${esc(TP.aceite)}”</p><p>Aceite em ${esc(fmtHora(rec.termo.em))}. Resposta enviada em ${esc(fmtHora(rec.at))}.</p>${rec.id&&rec.token?`<p>Código de retirada: <b style="word-break:break-all">${esc(codigoDe(rec))}</b></p>`:""}`:"");
+    (rec?`<h3>Comprovante do aceite</h3><p>O participante marcou a caixa em que declara: “${esc(TP.aceite)}”</p><p>Aceite em ${esc(fmtHora(rec.termo.em))}. Resposta enviada em ${esc(fmtHora(rec.at))}.</p>${rec.id&&rec.token?`<p>Código de retirada: <b style="word-break:break-all">${esc(codigoDe(rec))}</b></p>`:""}`:"");
   v.hidden=false;document.body.classList.add("via");
   const fim=()=>{v.hidden=true;document.body.classList.remove("via")};
   addEventListener("afterprint",fim,{once:true});print();
 }
-const linkPdf=()=>PQ.pdf?`<a class="lnk" href="${esc(PQ.pdf)}" target="_blank" rel="noopener">Baixar o termo assinado pelo pesquisador (PDF)</a>`:"";
+const linkPdf=()=>PQ.pdf?`<a class="lnk" href="${esc(PQ.pdf)}" target="_blank" rel="noopener">Baixar o registro assinado pelo pesquisador (PDF)</a>`:"";
 function renderTermo(){
   $("tp").innerHTML=`<h3>${esc(TP.tituloCurto)}</h3><p>${marca(TP.abertura)}</p>`+
     TP.itens.map((it,i)=>`<div class="tp-item"><h4>${i+1}. ${esc(it.t)}</h4><p>${marca(it.p)}</p><details><summary>Ler mais<span class="vh"> sobre ${esc(it.t)}</span></summary>${it.mais.map(p=>`<p>${marca(p)}</p>`).join("")}</details></div>`).join("")+
     `<div id="tp-fim"><label class="chk"><input type="checkbox" id="tp-ok"> ${esc(TP.aceite)}</label>
-<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim" disabled>Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div><p class="note"><a href="#" class="lnk" id="tp-via">Salvar ou imprimir o termo completo</a>${linkPdf()?` · ${linkPdf()}`:""}</p></div>`;
+<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim" disabled>Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div><p class="note"><a href="#" class="lnk" id="tp-via">Salvar ou imprimir o registro completo</a>${linkPdf()?` · ${linkPdf()}`:""}</p></div>`;
   $("tp-ok").onchange=()=>$("tp-sim").disabled=!$("tp-ok").checked;
   $("tp-via").onclick=e=>{e.preventDefault();imprimeVia()};
   $("tp-sim").onclick=()=>{guardaAceite({v:TCLE,em:new Date().toISOString()});showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
   $("tp-nao").onclick=()=>{guardaAceite(null);limpaRascunho();
-    $("tp").innerHTML=`<h3>Tudo bem, obrigado pela atenção</h3><p>Você escolheu não participar. Nenhuma resposta foi enviada nem guardada.</p><div class="nav2"><button type="button" class="ghost" id="tp-volta">Ler o termo de novo</button></div>`;
+    $("tp").innerHTML=`<h3>Tudo bem, obrigado pela atenção</h3><p>Você escolheu não participar. Nenhuma resposta foi enviada nem guardada.</p><div class="nav2"><button type="button" class="ghost" id="tp-volta">Ler o registro de novo</button></div>`;
     $("tp-volta").onclick=()=>{renderTermo();$("tp").scrollIntoView({block:"start"})};$("tp").scrollIntoView({block:"start"})};
 }
 
@@ -498,7 +498,7 @@ function showQuiz(on){$("tcle").hidden=on||PESQUISA;$("tp").hidden=on||!PESQUISA
 $("ok-tcle").addEventListener("change",e=>$("start").disabled=!e.target.checked);
 $("start").onclick=()=>{store.set("afetos-tcle",TCLE);showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
 $("see-tcle").onclick=e=>{e.preventDefault();if(PESQUISA)renderTermo();$("ok-tcle").checked=false;$("start").disabled=true;showQuiz(false)};
-if(PESQUISA)renderTermo();
+if(PESQUISA){renderTermo();$("see-tcle").textContent="Rever o registro de consentimento"}
 showQuiz(aceitou());
 $("steps").innerHTML=D.map(()=>"<i></i>").join("");
 function renderQuiz(){
@@ -611,7 +611,7 @@ function renderMe(){
   if(!last||falta){["me-lembra","me-conselho"].forEach(i=>$(i).hidden=true);["me-rows","me-key","me-rel"].forEach(i=>$(i).innerHTML="")}
   $("me-cod").hidden=!PESQUISA&&!h.some(r=>r.termo);
   $("me-comp").hidden=!(last&&last.termo&&!falta);
-  if(!$("me-comp").hidden){$("me-comp").innerHTML=`<b>O seu comprovante de participação na pesquisa</b><p style="margin:6px 0">Você aceitou o termo (versão ${esc(last.termo.v)}) em ${esc(fmtHora(last.termo.em))}.</p>${last.id&&last.token?`<p style="margin:6px 0">Código de retirada: <code style="word-break:break-all">${esc(codigoDe(last))}</code></p><p class="note" style="margin:6px 0">Guarde este código. É com ele que você retira a sua resposta em outro aparelho. Quem tiver o código pode apagar a resposta.</p>`:`<p style="margin:6px 0">Esta resposta foi retirada da pesquisa.</p>`}<div class="acts" style="white-space:normal"><button type="button" class="sm" id="comp-via">Salvar ou imprimir a minha via</button></div>${linkPdf()?`<p>${linkPdf()}</p>`:""}`;$("comp-via").onclick=()=>imprimeVia(last)}
+  if(!$("me-comp").hidden){$("me-comp").innerHTML=`<b>O seu comprovante de participação na pesquisa</b><p style="margin:6px 0">Você aceitou o registro de consentimento (versão ${esc(last.termo.v)}) em ${esc(fmtHora(last.termo.em))}.</p>${last.id&&last.token?`<p style="margin:6px 0">Código de retirada: <code style="word-break:break-all">${esc(codigoDe(last))}</code></p><p class="note" style="margin:6px 0">Guarde este código. É com ele que você retira a sua resposta em outro aparelho. Quem tiver o código pode apagar a resposta.</p>`:`<p style="margin:6px 0">Esta resposta foi retirada da pesquisa.</p>`}<div class="acts" style="white-space:normal"><button type="button" class="sm" id="comp-via">Salvar ou imprimir a minha via</button></div>${linkPdf()?`<p>${linkPdf()}</p>`:""}`;$("comp-via").onclick=()=>imprimeVia(last)}
   if(!last){$("me-hist").innerHTML="";return}
   if(falta){$("me-lead").textContent="Falta pouco para ver o seu mapa.";if(extraDe!==last.at){extraDe=last.at;renderExtra(falta)}}
   else{

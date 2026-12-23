@@ -30,13 +30,15 @@ As respostas coletadas antes disso (família, HunteRH, Veraxs, turmas da UFS) po
 | Folha de rosto | A fazer | Gerada na Plataforma Brasil e assinada pelo responsável da instituição proponente (UFS) |
 | Projeto detalhado | A fazer | Objetivos, método, amostra, análise (alfa de Cronbach, AFE/AFC), riscos, benefícios, cronograma e orçamento |
 | Instrumento | Pronto | As 30 afirmações do Autodiagnóstico AFETOS. Anexar em PDF |
-| TCLE | Minuta pronta (`web/termo-pesquisa.js`) | Faltam os dados marcados. Anexar o texto exatamente como aparecerá no app |
+| RCLE (registro de consentimento) | Minuta pronta (`web/termo-pesquisa.js`) | Faltam os dados marcados. Anexar o texto exatamente como aparecerá no app |
 | Cartas de anuência | A pedir | Uma por instituição onde houver coleta, como as empresas e os órgãos públicos |
 | Orçamento | A fazer | Hospedagem gratuita. Custos do pesquisador |
 | Cronograma | A fazer | **A coleta só pode começar depois da aprovação** |
 | Currículo Lattes | Pronto | Do pesquisador e da equipe |
 
-## O termo da pesquisa (TCLE) no app
+## O registro de consentimento (RCLE) no app
+
+O projeto será submetido como pesquisa em Ciências Humanas e Sociais, ao CEP Humanidades da UFS. Por isso, o documento segue a Resolução CNS 510/2016 e o modelo de RCLE da UFS para ambiente virtual. Se o CEP preferir o nome TCLE, basta trocar o título: o conteúdo é o mesmo. O nome não resolve a questão da assinatura, que continua na pergunta ao CEP.
 
 O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enquanto isso, o app usa o termo do piloto (versão 2.2), que não autoriza uso em pesquisa.
 
@@ -46,19 +48,19 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 - [ ] Descrever no projeto o mecanismo do aceite, conforme o documento de apoio.
 
 ### Para ligar, depois da aprovação
-1. Deixar `web/termo-pesquisa.js` **idêntico** ao texto aprovado, sem nenhum marcador. Com marcador, o app não liga o termo.
+1. Deixar `web/termo-pesquisa.js` **idêntico** ao texto aprovado, sem nenhum marcador. Com marcador, o app não liga o registro.
 2. Pôr em `web/` o PDF aprovado e assinado pelo pesquisador e informar o nome do arquivo em `pesquisa.pdf`, em `web/config.js`.
-3. Criar no painel os grupos da pesquisa e pôr os códigos em `pesquisa.grupos`. Com a lista vazia, o termo vale para **todos** os que entrarem no site.
+3. Criar no painel os grupos da pesquisa e pôr os códigos em `pesquisa.grupos`. Com a lista vazia, o registro vale para **todos** os que entrarem no site.
 4. Atualizar `web/privacidade.html` (finalidade, base legal, prazo de guarda e retirada pelo código).
 5. Mudar `pesquisa.ativa` para `true` e publicar.
 6. Rodar a rotina "Testar envio" e uma participação completa num celular, com retirada pelo código.
 
 ### Como funciona
 - Cinco partes curtas, cada uma com "Ler mais". O que pesa na decisão fica sempre à vista. No fim, uma única caixa reúne leitura, maioridade e concordância, e nunca vem marcada. Recusar não exige marcar nada.
-- "Salvar ou imprimir o termo completo" junta o texto curto e os detalhes. É esse o texto que vai ao CEP.
+- "Salvar ou imprimir o registro completo" junta o texto curto e os detalhes. É esse o texto que vai ao CEP.
 - As perguntas só aparecem depois do aceite, que vale para uma participação e por 24 horas.
 - Uma afirmação em branco por área dá nota proporcional. Com duas ou mais, o app avisa e, se a pessoa não quiser responder, agradece, encerra e não guarda nada. Na exportação, o item sai em branco.
-- O banco guarda a versão do termo e a data e a hora do envio. A data e a hora do aceite ficam no comprovante do participante.
+- O banco guarda a versão do registro e a data e a hora do envio. A data e a hora do aceite ficam no comprovante do participante.
 - O comprovante traz um código que permite retirar a resposta em qualquer aparelho.
 
 ## O que o app já oferece para a pesquisa

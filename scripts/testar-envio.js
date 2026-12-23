@@ -22,7 +22,7 @@ async function rodada(emBranco) {
     mostra("grupo_de_teste_ativo", grupoOk);
     if (!grupoOk) return;   // sem o grupo, a resposta entraria como individual
 
-    if (await p.isVisible("#tp")) {   // termo da pesquisa ligado para todos
+    if (await p.isVisible("#tp")) {   // RCLE da pesquisa ligado para todos
       await p.check("#tp-ok"); await p.click("#tp-sim");
     } else { await p.check("#ok-tcle"); await p.click("#start"); }
     await p.selectOption("#i-uf", "SE");
