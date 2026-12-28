@@ -2,21 +2,20 @@
 -- Uso: psql <banco local, já com schema.sql e migrações> -v ON_ERROR_STOP=1 -f scripts/testar-mapa-dinamico.sql
 -- Tudo roda numa transação que é desfeita no fim.
 begin;
-create temp table caixa (para text, codigo text, em serial);
--- No teste, o código cai nesta tabela em vez de ir por e-mail.
-create or replace function public._enviar_codigo(p_para text, p_codigo text) returns void language sql volatile as
-  $$ insert into pg_temp.caixa (para, codigo) values (p_para, p_codigo) $$;
+-- No teste, os e-mails ficam na fila, e o código é lido de lá.
+create or replace function public._acorda_envio() returns void language sql as $$ select $$;
 insert into public.grupos (codigo, nome, empresa, setor, cidade, estado) values
   ('t-vendas', 'Vendas', 'Empresa T', 'Vendas', 'Aracaju', 'SE'), ('t-oficina', 'Oficina', 'Empresa T', 'Oficina', 'Aracaju', 'SE'),
   ('t-cidade', 'Cidade T', 'Prefeitura T', null, 'Aracaju', 'SE');
 
 create function pg_temp.confere(nome text, ok boolean) returns void language plpgsql as $$
 begin if ok is not true then raise exception 'FALHOU: %', nome; end if; raise notice 'ok: %', nome; end $$;
+create function pg_temp.cod() returns text language sql as $$ select substring(assunto from '\d{6}') from public.mensagens where tipo = 'codigo' order by id desc limit 1 $$;
 create function pg_temp.entra(e text) returns json language plpgsql as $$   -- pede e confirma o código
 declare j json; begin
   j := public.pedir_codigo(e); if not (j->>'ok')::boolean then return j; end if;
   update public.codigos set enviado_em = enviado_em - interval '61 seconds' where email = public._email_unico(e);
-  return public.confirmar_codigo(e, (select codigo from caixa order by em desc limit 1)); end $$;
+  return public.confirmar_codigo(e, pg_temp.cod()); end $$;
 create function pg_temp.responde(e text, v int, gs text[]) returns json language sql as $$
   select public.enviar_resposta(array_fill(v, array[30]), '2.3', pg_temp.entra(e)->>'passe', gs, 'Brasil', 'SE', 'Aracaju', 'Centro') $$;
 create function pg_temp.erro(q text) returns text language plpgsql as $$ begin execute q; return 'sem erro'; exception when others then return sqlerrm; end $$;
@@ -33,7 +32,7 @@ begin
   perform pg_temp.confere('apelidos do Gmail são a mesma pessoa', public._email_unico(' Ana.Lima+x@Gmail.com ') = 'analima@gmail.com');
   perform public.pedir_codigo('erra@t.com');
   perform pg_temp.confere('segundo pedido em menos de 1 minuto espera', public.pedir_codigo('erra@t.com')->>'motivo' = 'aguarde');
-  v := (select codigo from caixa order by em desc limit 1);
+  v := pg_temp.cod();
   for i in 1..4 loop perform pg_temp.confere('código errado '||i, public.confirmar_codigo('erra@t.com', 'x')->>'motivo' = 'codigo_errado'); end loop;
   perform pg_temp.confere('5º erro cancela o código', public.confirmar_codigo('erra@t.com', 'x')->>'motivo' = 'codigo_vencido');
   perform pg_temp.confere('depois disso nem o código certo vale', public.confirmar_codigo('erra@t.com', v)->>'motivo' = 'codigo_vencido');
@@ -60,19 +59,19 @@ begin
   j := public.entrar_grupo((ana->>'id')::uuid, (ana->>'token')::uuid, 't-oficina');
   perform pg_temp.confere('mas pode usar a resposta em outro grupo', json_array_length(j->'grupos') = 3);
   perform public.sair_grupo((ana->>'id')::uuid, (ana->>'token')::uuid, 't-oficina');
-  perform pg_temp.passa(89);
-  perform pg_temp.confere('com 89 dias ainda não', not (pg_temp.entra('ana@t.com')->'situacao'->>'pode_responder')::boolean);
+  perform pg_temp.passa(90);
+  perform pg_temp.confere('com 90 dias ainda não', not (pg_temp.entra('ana@t.com')->'situacao'->>'pode_responder')::boolean);
   perform pg_temp.passa(1);
   perform pg_temp.responde('ana@t.com', 1, '{t-vendas,t-cidade}');
-  perform pg_temp.confere('com 90 dias a nova substitui a anterior', pg_temp.n('{"grupo":"t-vendas"}') = 3 and pg_temp.media('{"grupo":"t-vendas"}') = 3.33);
+  perform pg_temp.confere('com 91 dias a nova substitui a anterior', pg_temp.n('{"grupo":"t-vendas"}') = 3 and pg_temp.media('{"grupo":"t-vendas"}') = 3.33);
   perform pg_temp.confere('a anterior continua na evolução', (select sum(n) from public._evolucao('{"grupo":"t-vendas"}')) = 4);
 
   -- pessoa nova muda o mapa na hora
   perform pg_temp.responde('duda@t.com', 2, '{t-vendas}');
   perform pg_temp.confere('pessoa nova entra na hora', pg_temp.n('{"grupo":"t-vendas"}') = 4 and pg_temp.media('{"grupo":"t-vendas"}') = 5);
 
-  -- validade de 180 dias (Bia e Caio responderam há 90; Ana e Duda, hoje)
-  perform pg_temp.passa(90);
+  -- validade de 180 dias (Bia e Caio responderam há 91; Ana e Duda, hoje)
+  perform pg_temp.passa(89);
   perform pg_temp.confere('no 180º dia ainda vale', pg_temp.n('{"grupo":"t-vendas"}') = 4);
   perform pg_temp.passa(1);
   perform pg_temp.confere('no 181º dia sai do mapa', pg_temp.n('{"grupo":"t-vendas"}') = 2 and pg_temp.media('{"grupo":"t-vendas"}') is null);
@@ -89,11 +88,42 @@ begin
   perform public.retirar_resposta((j->>'id')::uuid, (j->>'token')::uuid);
   perform pg_temp.confere('retirar a única resposta apaga o e-mail', not exists (select 1 from public.pessoas where email = 'duda@t.com'));
 
+  -- lembretes
+  delete from public.mensagens; delete from public.envios; delete from public.pessoas;
+  update public.grupos set ciclo_desde = null;
+  j := public.enviar_resposta(array_fill(1, array[30]), '2.3', pg_temp.entra('eva@t.com')->>'passe', '{t-vendas,t-oficina}', 'Brasil', 'SE', 'Aracaju', 'Centro', '  Eva  ');
+  perform pg_temp.confere('guarda o nome para as boas-vindas', pg_temp.entra('eva@t.com')->'situacao'->'resposta'->>'nome' = 'Eva');
+  perform pg_temp.responde('fabio@t.com', 1, '{}');
+  perform public.definir_lembrete(x.id, x.token_retirada, false) from public.respostas x join public.pessoas p on p.id = x.pessoa where p.email = 'fabio@t.com';
+  delete from public.mensagens;
+  perform pg_temp.passa(90); perform public._lembretes();
+  perform pg_temp.confere('com 90 dias não há lembrete', not exists (select 1 from public.mensagens));
+  perform pg_temp.passa(1); perform public._lembretes(); perform public._lembretes();
+  perform pg_temp.confere('com 91 dias, um só lembrete, com o nome, e só a quem quer', (select string_agg(para || left(corpo, 9), ',') from public.mensagens) = 'eva@t.comOlá, Eva!');
+  delete from public.mensagens;
+  insert into public.gestores (email, grupo) values ('gestor@t.com', 't-vendas'), ('gestor@t.com', 't-oficina');
+  update public.grupos set ciclo_desde = ciclo_desde - 149; perform public._lembretes();
+  perform pg_temp.confere('com 149 dias o gestor não recebe', not exists (select 1 from public.mensagens));
+  update public.grupos set ciclo_desde = ciclo_desde - 1; perform public._lembretes(); perform public._lembretes();
+  perform pg_temp.confere('com 150 dias, um e-mail ao gestor com os 2 grupos', (select count(*) = 1 and bool_and(para = 'gestor@t.com' and corpo like '%t-vendas%' and corpo like '%t-oficina%'
+    and corpo like '%' || to_char(public._dia(now()) + 30, 'DD/MM/YYYY') || '%') from public.mensagens));
+  perform pg_temp.confere('o e-mail ao gestor não cita quem respondeu', (select corpo !~* 'eva|fabio' from public.mensagens));
+  update public.grupos set ciclo_desde = ciclo_desde - 150; delete from public.gestores where grupo like 't-%'; delete from public.mensagens;
+  insert into public.admins values ('admin@t.com'); perform public._lembretes();
+  perform pg_temp.confere('grupo sem gestor avisa o administrador', exists (select 1 from public.mensagens where para = 'admin@t.com'));
+  -- fila
+  delete from public.mensagens where para <> 'admin@t.com'; select id::int into i from public.mensagens;
+  perform pg_temp.confere('a fila entrega uma vez', (select count(*) from public.fila_pegar()) = 1);
+  perform pg_temp.confere('e não repete enquanto envia', (select count(*) from public.fila_pegar()) = 0);
+  perform public.fila_resultado(i, 'falhou'); perform pg_temp.confere('a falha fica registrada', (select erro from public.mensagens) = 'falhou');
+  perform public.fila_resultado(i); perform pg_temp.confere('o que foi enviado sai da fila', not exists (select 1 from public.mensagens));
+
   -- limite diário e acesso
   update public.envios set n = public._max_envios();
   perform pg_temp.confere('o app para no limite diário de e-mails', public.pedir_codigo('novo@t.com')->>'motivo' = 'limite_dia');
   perform pg_temp.confere('a internet não chama funções internas', not exists (select 1 from pg_proc f where pronamespace = 'public'::regnamespace
     and proname like '\_%' and proname not in ('_email') and has_function_privilege('anon', f.oid, 'execute')));
+  perform pg_temp.confere('a internet não mexe na fila', not has_function_privilege('anon', 'public.fila_pegar(int)', 'execute') and not has_function_privilege('authenticated', 'public.fila_resultado(bigint, text)', 'execute'));
   perform pg_temp.confere('a internet não lê tabelas', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and has_table_privilege('anon', oid, 'select')));
 end $$;
 rollback;

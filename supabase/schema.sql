@@ -53,10 +53,15 @@ create table if not exists public.pessoas (
   criado_em  timestamptz not null default now()
 );
 comment on table public.pessoas is 'E-mail confirmado de quem respondeu. Sigiloso: ligado às respostas só pelo código interno.';
+-- Nome ou apelido, para as boas-vindas a quem volta (opcional), e se a pessoa quer receber lembrete.
+alter table public.pessoas add column if not exists nome text check (char_length(nome) between 1 and 40);
+alter table public.pessoas add column if not exists lembrete boolean not null default true;
 -- Apagar a pessoa apaga todas as respostas dela.
 alter table public.respostas add column if not exists pessoa uuid references public.pessoas(id) on delete cascade;
 -- Quando a pessoa responde de novo, a resposta anterior sai do mapa atual e continua na evolução.
 alter table public.respostas add column if not exists substituida_em timestamptz;
+-- Quando o lembrete para renovar esta resposta foi enviado.
+alter table public.respostas add column if not exists lembrada_em timestamptz;
 create unique index if not exists respostas_uma_por_pessoa on public.respostas (pessoa) where substituida_em is null;
 comment on table public.respostas is 'Respostas sigilosas: notas das 30 afirmações, local e versão do termo aceito. Sem nome, e-mail ou IP. As colunas grupo, setor e empresa são das respostas antigas: as novas usam respostas_grupos.';
 
@@ -69,6 +74,22 @@ create table if not exists public.respostas_grupos (
   primary key (resposta, grupo)
 );
 create index if not exists respostas_grupos_grupo_idx on public.respostas_grupos (grupo);
+
+-- Início do ciclo do grupo: a primeira resposta com e-mail e, depois, cada lembrete enviado ao gestor.
+alter table public.grupos add column if not exists ciclo_desde date;
+
+-- Fila de e-mails. A função enviar-fila (supabase/functions) envia pelo Gmail e apaga cada mensagem já enviada.
+create table if not exists public.mensagens (
+  id          bigint generated always as identity primary key,
+  tipo        text not null check (tipo in ('codigo', 'gestor', 'pessoa')),
+  para        text not null,
+  assunto     text not null,
+  corpo       text not null,
+  criada_em   timestamptz not null default now(),
+  pega_em     timestamptz,
+  tentativas  int not null default 0,
+  erro        text
+);
 
 -- Confirmação do e-mail: o código e o passe ficam só em resumo criptográfico e são apagados depois de vencidos.
 create table if not exists public.codigos (
@@ -87,7 +108,7 @@ create table if not exists public.passes (
   expira_em  timestamptz not null
 );
 create table if not exists public.envios (dia date primary key, n int not null);
-comment on table public.envios is 'Quantos códigos saíram em cada dia, para não passar do limite gratuito do serviço de e-mail.';
+comment on table public.envios is 'Quantos e-mails saíram em cada dia, para não passar do limite do Gmail.';
 create index if not exists respostas_grupo_idx on public.respostas (grupo);
 create index if not exists respostas_local_idx on public.respostas (lower(estado), lower(cidade));
 
@@ -99,7 +120,8 @@ alter table public.respostas_grupos enable row level security;
 alter table public.codigos   enable row level security;
 alter table public.passes    enable row level security;
 alter table public.envios    enable row level security;
-revoke all on public.grupos, public.respostas, public.pessoas, public.respostas_grupos, public.codigos, public.passes, public.envios from anon, authenticated;
+alter table public.mensagens enable row level security;
+revoke all on public.grupos, public.respostas, public.pessoas, public.respostas_grupos, public.codigos, public.passes, public.envios, public.mensagens from anon, authenticated;
 
 -- ---------- Funções auxiliares ---------------------------------------
 
@@ -119,9 +141,12 @@ returns numeric language sql immutable as $$
 $$;
 
 -- Regras do mapa dinâmico, em dias corridos no horário de Brasília. Para mudar, basta mudar aqui.
-create or replace function public._dias_trava()    returns int language sql immutable as $$ select 90 $$;   -- para responder de novo
+create or replace function public._dias_trava()    returns int language sql immutable as $$ select 91 $$;   -- para responder de novo, e do lembrete à pessoa
 create or replace function public._dias_validade() returns int language sql immutable as $$ select 180 $$;  -- para a resposta valer no mapa
-create or replace function public._max_envios()    returns int language sql immutable as $$ select 280 $$;  -- códigos por dia, no app inteiro (o serviço gratuito envia 300)
+create or replace function public._dias_gestor()   returns int language sql immutable as $$ select 150 $$;  -- entre os lembretes ao gestor
+create or replace function public._max_envios()    returns int language sql immutable as $$ select 450 $$;  -- e-mails por dia, no app inteiro (o Gmail comum aceita 500)
+create or replace function public._max_lembretes() returns int language sql immutable as $$ select 150 $$;  -- dos quais lembretes, para sobrar envio para os códigos
+create or replace function public._site()          returns text language sql immutable as $$ select 'https://afetos.felicidadenaoesorte.com.br'::text $$;
 create or replace function public._dia(t timestamptz) returns date language sql immutable as $$ select (t at time zone 'America/Sao_Paulo')::date $$;
 
 -- A resposta está no mapa atual? Só a mais recente de cada pessoa, dentro da validade.
@@ -185,26 +210,79 @@ end $$;
 create or replace function public._resumo_cod(t text)
 returns bytea language sql immutable as $$ select sha256(convert_to(t, 'UTF8')) $$;
 
--- Envia o código pelo Brevo (serviço de e-mail). A chave fica no cofre do Supabase (Vault), com o nome brevo_api_key,
--- e o remetente, com o nome email_remetente. Sem os dois, o envio está desligado.
-create or replace function public._enviar_codigo(p_para text, p_codigo text)
-returns void language plpgsql volatile security definer set search_path = public as $$
-declare chave text; de text;
+-- Põe um e-mail na fila. Devolve falso se o limite do dia acabou.
+create or replace function public._enfileira(p_tipo text, p_para text, p_assunto text, p_corpo text)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
 begin
-  begin
-    select decrypted_secret into chave from vault.decrypted_secrets where name = 'brevo_api_key';
-    select decrypted_secret into de from vault.decrypted_secrets where name = 'email_remetente';
-  exception when invalid_schema_name or undefined_table then null;
-  end;
-  if chave is null or de is null then raise exception 'envio_desligado'; end if;
-  perform net.http_post(
-    url := 'https://api.brevo.com/v3/smtp/email', timeout_milliseconds := 8000,
-    headers := jsonb_build_object('api-key', chave, 'Content-Type', 'application/json', 'Accept', 'application/json'),
-    body := jsonb_build_object(
-      'sender', jsonb_build_object('name', 'Mapa AFETOS', 'email', de),
-      'to', jsonb_build_array(jsonb_build_object('email', p_para)),
-      'subject', 'Seu código do Mapa AFETOS: ' || p_codigo,
-      'textContent', 'Seu código é ' || p_codigo || E'. Ele vale por 15 minutos.\n\nDigite-o na página do Mapa AFETOS para continuar. Se você não pediu este código, ignore esta mensagem.'));
+  insert into public.envios as v (dia, n) values (public._dia(now()), 1) on conflict (dia) do update set n = v.n + 1 where v.n < public._max_envios();
+  if not found then return false; end if;
+  insert into public.mensagens (tipo, para, assunto, corpo) values (p_tipo, p_para, p_assunto, p_corpo);
+  return true;
+end $$;
+
+-- Chama a função que esvazia a fila. Não leva nenhum dado nem senha: quem a chamar só adianta o envio.
+create or replace function public._acorda_envio()
+returns void language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform net.http_post(url := 'https://uundgdzrtzexrhtogqki.supabase.co/functions/v1/enviar-fila', timeout_milliseconds := 8000);
+exception when invalid_schema_name or undefined_function then raise exception 'envio_desligado';
+end $$;
+
+-- Só a função enviar-fila usa as duas abaixo (papel service_role).
+create or replace function public.fila_pegar(p_max int default 40)
+returns table (id bigint, para text, assunto text, corpo text) language plpgsql volatile security definer set search_path = public as $$
+begin
+  delete from public.mensagens m where (m.tipo = 'codigo' and m.criada_em < now() - interval '15 minutes') or m.criada_em < now() - interval '7 days';
+  return query
+    update public.mensagens m set pega_em = now(), tentativas = m.tentativas + 1
+    where m.id in (select x.id from public.mensagens x where x.tentativas < 3 and (x.pega_em is null or x.pega_em < now() - interval '5 minutes')
+                   order by x.tipo <> 'codigo', x.id limit p_max for update skip locked)
+    returning m.id, m.para, m.assunto, m.corpo;
+end $$;
+
+create or replace function public.fila_resultado(p_id bigint, p_erro text default null)
+returns void language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_erro is null then delete from public.mensagens where id = p_id;
+  else update public.mensagens set erro = left(p_erro, 300) where id = p_id; end if;
+end $$;
+
+-- Lembretes do dia: ao gestor, a cada 150 dias; à pessoa, quando ela já pode renovar a resposta (uma vez por resposta).
+create or replace function public._lembretes()
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare hoje date := public._dia(now()); x record; n int := 0;
+begin
+  -- Um e-mail por gestor, com todos os grupos que venceram. Sem gestor do grupo, vai ao da instituição; sem este, ao administrador.
+  for x in
+    with g as (select codigo, nome, empresa from public.grupos where ativo and hoje - ciclo_desde >= public._dias_gestor()),
+    d as (
+      select g.*, t.email from g cross join lateral (
+        select email from public.gestores where grupo = g.codigo
+        union select email from public.gestores_instituicao i where lower(i.instituicao) = lower(g.empresa) and not exists (select 1 from public.gestores where grupo = g.codigo)
+        union select email from public.admins where not exists (select 1 from public.gestores where grupo = g.codigo)
+          and not exists (select 1 from public.gestores_instituicao i where lower(i.instituicao) = lower(g.empresa))) t)
+    select email, array_agg(codigo) as cods, string_agg('- ' || concat_ws(' · ', nome, empresa) || ': ' || public._site() || '/?g=' || codigo, E'\n' order by nome) as linhas
+    from d group by email order by email
+  loop
+    exit when n >= public._max_lembretes() or not public._enfileira('gestor', x.email, 'Mapa AFETOS: hora de renovar o mapa do seu grupo',
+      E'Olá!\n\nJá se passaram ' || public._dias_gestor() || E' dias. Convide a equipe a responder de novo até ' || to_char(hoje + public._dias_validade() - public._dias_gestor(), 'DD/MM/YYYY')
+      || E', para o mapa continuar completo. As respostas que passam de ' || public._dias_validade() || E' dias saem do mapa atual.\n\nLinks para enviar:\n' || x.linhas
+      || E'\n\nResponder é voluntário e sigiloso: não pergunte quem respondeu nem o que respondeu.\n\nMapa AFETOS');
+    n := n + 1;
+    update public.grupos set ciclo_desde = hoje where codigo = any(x.cods);
+  end loop;
+  for x in
+    select r.id, p.email, p.nome from public.respostas r join public.pessoas p on p.id = r.pessoa
+    where p.lembrete and r.lembrada_em is null and public._vale(r) and hoje - public._dia(r.criado_em) >= public._dias_trava()
+    order by r.criado_em
+  loop
+    exit when n >= public._max_lembretes() or not public._enfileira('pessoa', x.email, 'Mapa AFETOS: você já pode renovar o seu mapa',
+      'Olá' || coalesce(', ' || x.nome, '') || E'!\n\nJá se passaram ' || public._dias_trava() || E' dias desde a sua última resposta. Refaça o autodiagnóstico e veja o que mudou:\n' || public._site()
+      || E'\n\nLeva cerca de 5 minutos e é voluntário. Para não receber lembretes, abra “Meu mapa” no aplicativo e use “Parar lembretes”.\n\nMapa AFETOS');
+    n := n + 1;
+    update public.respostas set lembrada_em = now() where id = x.id;
+  end loop;
+  if n > 0 then perform public._acorda_envio(); end if;
 end $$;
 
 -- Pede o código de confirmação. Não conta se o e-mail já respondeu: só quem recebe o código fica sabendo.
@@ -220,14 +298,15 @@ begin
     return json_build_object('ok', false, 'motivo', 'aguarde', 'espera', ceil(extract(epoch from k.enviado_em + interval '60 seconds' - now())));
   end if;
   if k.dia = hoje and k.pedidos >= 5 then return json_build_object('ok', false, 'motivo', 'limite_pessoa'); end if;
-  insert into public.envios as v (dia, n) values (hoje, 1) on conflict (dia) do update set n = v.n + 1 where v.n < public._max_envios();
-  if not found then return json_build_object('ok', false, 'motivo', 'limite_dia'); end if;
   -- 6 algarismos, sorteados com o gerador seguro do banco
   c := lpad((('x' || left(gen_random_uuid()::text, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
+  if not public._enfileira('codigo', lower(btrim(p_email)), 'Seu código do Mapa AFETOS: ' || c,
+    'Seu código é ' || c || E'. Ele vale por 15 minutos.\n\nDigite-o na página do Mapa AFETOS para continuar. Se você não pediu este código, ignore esta mensagem.')
+  then return json_build_object('ok', false, 'motivo', 'limite_dia'); end if;
   insert into public.codigos as x (email, sal, resumo, expira_em, dia) values (e, s, public._resumo_cod(s || c), now() + interval '15 minutes', hoje)
   on conflict (email) do update set sal = excluded.sal, resumo = excluded.resumo, expira_em = excluded.expira_em, tentativas = 0, enviado_em = now(),
     pedidos = case when x.dia = hoje then x.pedidos + 1 else 1 end, dia = hoje;
-  perform public._enviar_codigo(lower(btrim(p_email)), c);   -- se falhar, desfaz tudo
+  perform public._acorda_envio();   -- se o envio estiver desligado, desfaz tudo
   return json_build_object('ok', true);
 end $$;
 
@@ -251,14 +330,15 @@ end $$;
 
 create or replace function public._situacao(r public.respostas)
 returns text language sql stable as $$
-  select case when r.pessoa is null then 'sem_email' when r.substituida_em is not null then 'substituida'
+  select case when r.pessoa is null then 'teste' when r.substituida_em is not null then 'substituida'
               when public._vale(r) then 'atual' else 'vencida' end
 $$;
 
 -- O que a própria pessoa vê sobre a sua resposta: situação, prazos e grupos ativos. Sem as notas.
 create or replace function public._participacao(r public.respostas)
 returns json language sql stable security definer set search_path = public as $$
-  select json_build_object('id', r.id, 'token', r.token_retirada, 'situacao', public._situacao(r),
+  select json_build_object('nome', (select nome from public.pessoas where id = r.pessoa), 'lembrete', (select lembrete from public.pessoas where id = r.pessoa),
+    'id', r.id, 'token', r.token_retirada, 'situacao', public._situacao(r),
     'pode_responder', r.pessoa is null or r.substituida_em is not null or public._dia(now()) - public._dia(r.criado_em) >= public._dias_trava(), 'data', public._dia(r.criado_em),
     'libera_em', public._dia(r.criado_em) + public._dias_trava(), 'vale_ate', public._dia(r.criado_em) + public._dias_validade(),
     'grupos', coalesce((select json_agg(json_build_object('codigo', g.codigo, 'nome', g.nome, 'empresa', g.empresa, 'mapa_liberado', g.mapa_liberado) order by g.nome)
@@ -296,7 +376,7 @@ end $$;
 drop function if exists public.enviar_resposta(int[], text, text, text, text, text, text);
 create or replace function public.enviar_resposta(
   p_itens int[], p_tcle text, p_passe text, p_grupos text[] default '{}',
-  p_pais text default null, p_estado text default null, p_cidade text default null, p_bairro text default null)
+  p_pais text default null, p_estado text default null, p_cidade text default null, p_bairro text default null, p_nome text default null)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare r public.respostas; e text; quem uuid; gs text[];
 begin
@@ -318,7 +398,8 @@ begin
 
   e := public._email_do_passe(p_passe);
   -- o "do update" tranca a linha: dois envios ao mesmo tempo não passam pela trava
-  insert into public.pessoas (email) values (e) on conflict (email) do update set email = excluded.email returning id into quem;
+  insert into public.pessoas as p (email, nome) values (e, public._limpa(p_nome, 40))
+  on conflict (email) do update set nome = coalesce(excluded.nome, p.nome) returning id into quem;
   if exists (select 1 from public.respostas x where x.pessoa = quem and x.substituida_em is null
              and public._dia(now()) - public._dia(x.criado_em) < public._dias_trava()) then
     raise exception 'ainda_nao';
@@ -329,6 +410,7 @@ begin
           p_itens::smallint[], public._limpa(p_tcle, 10))
   returning * into r;
   insert into public.respostas_grupos (resposta, grupo) select r.id, g from unnest(gs) g;
+  update public.grupos set ciclo_desde = public._dia(now()) where codigo = any(gs) and ciclo_desde is null;
   delete from public.passes where email = e;
   return public._participacao(r);
 end $$;
@@ -358,6 +440,7 @@ begin
   if (select count(*) from public.respostas_grupos where resposta = r.id and saiu_em is null and grupo <> c) >= 10 then raise exception 'grupos_demais'; end if;
   insert into public.respostas_grupos (resposta, grupo) values (r.id, c)
   on conflict (resposta, grupo) do update set saiu_em = null;
+  update public.grupos set ciclo_desde = public._dia(now()) where codigo = c and ciclo_desde is null;
   return public._participacao(r);
 end $$;
 
@@ -367,6 +450,15 @@ returns json language plpgsql volatile security definer set search_path = public
 declare r public.respostas := public._por_comprovante(p_id, p_token);
 begin
   update public.respostas_grupos set saiu_em = now() where resposta = r.id and grupo = lower(btrim(coalesce(p_grupo, ''))) and saiu_em is null;
+  return public._participacao(r);
+end $$;
+
+-- Liga ou desliga os lembretes por e-mail.
+create or replace function public.definir_lembrete(p_id uuid, p_token uuid, p_ativo boolean)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare r public.respostas := public._por_comprovante(p_id, p_token);
+begin
+  update public.pessoas set lembrete = coalesce(p_ativo, false) where id = r.pessoa;
   return public._participacao(r);
 end $$;
 
@@ -389,6 +481,7 @@ begin
   if r.pessoa is null then delete from public.respostas where id = r.id; return true; end if;
   delete from public.passes using public.pessoas p where p.id = r.pessoa and passes.email = p.email;
   delete from public.codigos using public.pessoas p where p.id = r.pessoa and codigos.email = p.email;
+  delete from public.mensagens m using public.pessoas p where p.id = r.pessoa and public._email_unico(m.para) = p.email;
   delete from public.pessoas where id = r.pessoa;
   return true;
 end $$;
@@ -765,7 +858,7 @@ end $$;
 
 -- Exportação para estatística: uma linha por resposta, com os 30 itens (em branco = null). Só administradores.
 -- Sem identificação: não sai o e-mail, o id, o comprovante nem a hora (só a data).
--- situacao: atual (está no mapa; só uma por pessoa), substituida, vencida ou sem_email (de antes do e-mail).
+-- situacao: atual (está no mapa; só uma por pessoa), substituida, vencida ou teste (de antes do e-mail).
 drop function if exists public.exportar_respostas(jsonb);
 create or replace function public.exportar_respostas(p jsonb default '{}'::jsonb)
 returns table (data date, grupo text, grupo_nome text, empresa text, setor text, pais text, estado text, cidade text, bairro text,
@@ -837,11 +930,12 @@ revoke all on function public._limpa(text, int), public._nota(smallint[], int), 
   public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text),
   public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb), public._pode_gerir_conta(text),
   public._dias_trava(), public._dias_validade(), public._max_envios(), public._dia(timestamptz), public._vale(public.respostas),
-  public._vinculos(uuid, jsonb, boolean), public._email_unico(text), public._resumo_cod(text), public._enviar_codigo(text, text), public._novo_passe(text),
+  public._vinculos(uuid, jsonb, boolean), public._email_unico(text), public._resumo_cod(text), public._enfileira(text, text, text, text), public._acorda_envio(), public._lembretes(), public._dias_gestor(), public._max_lembretes(), public._site(),
+  public.fila_pegar(int), public.fila_resultado(bigint, text), public._novo_passe(text),
   public._email_do_passe(text), public._situacao(public.respostas), public._participacao(public.respostas), public._por_comprovante(uuid, uuid)
   from public, anon, authenticated;
 revoke all on function public.grupo_info(text), public.pedir_codigo(text), public.confirmar_codigo(text, text), public.situacao(text),
-  public.enviar_resposta(int[], text, text, text[], text, text, text, text), public.participacao(uuid, uuid),
+  public.enviar_resposta(int[], text, text, text[], text, text, text, text, text), public.definir_lembrete(uuid, uuid, boolean), public.participacao(uuid, uuid),
   public.entrar_grupo(uuid, uuid, text), public.sair_grupo(uuid, uuid, text), public.apagar_tudo(uuid, uuid), public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
   public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
   public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text, integer),
@@ -851,7 +945,7 @@ revoke all on function public.grupo_info(text), public.pedir_codigo(text), publi
   public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb),
   public.conta_criar(text, text), public.conta_nova_senha(text, text) from public;
 grant execute on function public.grupo_info(text), public.pedir_codigo(text), public.confirmar_codigo(text, text), public.situacao(text),
-  public.enviar_resposta(int[], text, text, text[], text, text, text, text), public.participacao(uuid, uuid),
+  public.enviar_resposta(int[], text, text, text[], text, text, text, text, text), public.definir_lembrete(uuid, uuid, boolean), public.participacao(uuid, uuid),
   public.entrar_grupo(uuid, uuid, text), public.sair_grupo(uuid, uuid, text), public.apagar_tudo(uuid, uuid), public.retirar_resposta(uuid, uuid), public.resumo(jsonb), public.comparar(jsonb, text),
   public.resumo_grupo(text), public.sou_admin(), public.meu_papel(), public.meus_grupos(),
   public.liberar_mapa(text, boolean), public.gestores_listar(), public.gestor_definir(text, text, boolean), public.grupo_criar(text, text, text, text, text, text, text, integer),
@@ -860,3 +954,4 @@ grant execute on function public.grupo_info(text), public.pedir_codigo(text), pu
   public.resumo_instituicao(text), public.comparar_instituicao(text, text),
   public.evolucao(text, text), public.grupo_detalhe(text), public.exportar_respostas(jsonb),
   public.conta_criar(text, text), public.conta_nova_senha(text, text) to anon, authenticated;
+grant execute on function public.fila_pegar(int), public.fila_resultado(bigint, text) to service_role;

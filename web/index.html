@@ -175,8 +175,10 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <ul>
 <li><b>O que é registrado:</b> as suas respostas às 30 afirmações, a data, o país, o estado, a cidade e o bairro onde você mora. Se você veio por convite de um grupo, registram-se também os grupos em que você entrar (com o setor e a instituição deles). Algumas afirmações tratam de saúde e de espiritualidade.</li>
 <li><b>O seu e-mail:</b> serve para que cada pessoa conte uma vez só. Ele é confirmado com um código e guardado à parte das respostas. A participação é <b>sigilosa, e não anônima</b>: o responsável pelo aplicativo guarda a ligação entre o e-mail e as respostas, e não a mostra a ninguém. A sua empresa, a sua instituição e os gestores nunca veem o seu e-mail nem se você respondeu.</li>
-<li><b>O que não é registrado:</b> o seu nome e o seu telefone. Não é preciso criar conta nem senha.</li>
-<li><b>Prazos:</b> você pode responder de novo depois de 90 dias, e a resposta nova substitui a anterior no mapa. Cada resposta vale por 180 dias no mapa. Depois disso, ou quando é substituída, continua guardada para mostrar a evolução dos grupos.</li>
+<li><b>Lembretes:</b> usamos o e-mail para avisar quando você pode responder de novo. Você pode parar os lembretes em “Meu mapa”.</li>
+<li><b>O seu nome:</b> é opcional e pode ser um apelido. Serve só para dar as boas-vindas quando você voltar, e fica guardado com o e-mail.</li>
+<li><b>O que não é registrado:</b> o seu telefone. Não é preciso criar conta nem senha.</li>
+<li><b>Prazos:</b> você pode responder de novo a partir de 91 dias, e a resposta nova substitui a anterior no mapa. Cada resposta vale por 180 dias no mapa. Depois disso, ou quando é substituída, continua guardada para mostrar a evolução dos grupos. [CONFIRMAR: guarda por até 365 dias e o que acontece depois.]</li>
 <li><b>Como os resultados aparecem:</b> em grupos e locais, com a média, a menor e a maior nota. Nenhum recorte com menos de 3 respostas mostra notas.</li>
 <li><b>O seu histórico:</b> o desenho do seu mapa fica guardado neste aparelho.</li>
 <li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode depois sair de um grupo, retirar a sua resposta ou apagar o seu e-mail e tudo o que respondeu, neste aparelho ou em outro, confirmando o e-mail. Se não quiser que as suas respostas sejam guardadas, não faça o autodiagnóstico.</li>
@@ -194,14 +196,15 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <form id="id-form" class="form" style="align-items:end"><div><label class="f" for="id-email">O seu e-mail</label><input type="email" id="id-email" autocomplete="email" maxlength="254" required></div><div><button type="submit" id="id-go">Receber o código</button></div></form>
 <form id="cod-form" class="form" style="align-items:end" hidden><div><label class="f" for="id-cod">Código de 6 números</label><input type="text" id="id-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></div><div class="acts"><button type="submit" id="cod-go">Confirmar</button><button type="button" class="ghost" id="cod-outro">Trocar o e-mail</button></div></form>
 <div class="msg" id="id-msg" role="status"></div>
-<p class="note"><b>Está ajudando alguém?</b> Use o e-mail de quem vai responder, não o seu. Cada e-mail vale por uma pessoa: se você usar o seu, a resposta ficará no seu lugar, e você só poderá responder daqui a 90 dias.</p>
+<p class="note"><b>Não tem e-mail?</b> Peça ajuda para criar um só seu e gratuito, por exemplo no <a class="lnk" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Gmail</a>. Não use o e-mail de outra pessoa: cada e-mail vale por uma só, e quem emprestar o seu perde a vez de responder.</p>
 </div>
 <div class="card" id="ja" hidden></div>
 <div class="card" id="quizcard" hidden>
 <div class="banner" id="gbanner" hidden></div>
+<div id="box-oi" style="margin-bottom:20px"><h3 id="oi" hidden></h3><div id="box-nome"><label class="f" for="i-nome">Como quer ser chamado(a)? <span class="opc">(nome ou apelido, opcional)</span></label><input type="text" id="i-nome" maxlength="40" autocomplete="given-name" style="max-width:320px"></div></div>
 <div id="box-gr" hidden style="margin-bottom:20px"></div>
 <div id="box-ind"><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Informe onde você <b>mora</b>, não onde está agora. Isso permite conhecer o bem-estar por bairro e por cidade. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
-<p class="note"><span id="id-quem"></span><a href="#" id="see-tcle" class="lnk">Rever o termo</a></p>
+<p class="note"><span id="id-quem"></span><span id="id-cuidar" hidden><a href="#" id="ver-minha" class="lnk">Ver, retirar ou apagar a minha resposta anterior</a> · </span><a href="#" id="see-tcle" class="lnk">Rever o termo</a></p>
 <div class="steps" id="steps"></div>
 <p class="note" id="parte" style="margin:-8px 0 0"></p>
 <div id="quiz"></div>
@@ -302,7 +305,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div class="scroll"><table id="cmp"></table></div>
 </div>
 <p class="note" id="m-status"></p>
-<p class="note">O arquivo de respostas individuais traz, para cada resposta, sem o e-mail, a data, os grupos, o local, as 30 notas (0, 1 ou 2) e a situação (atual, substituída, vencida ou sem e-mail), prontos para alfa de Cronbach, análise fatorial e outras análises. Respeita os filtros acima.</p>
+<p class="note">O arquivo de respostas individuais traz, para cada resposta, sem o e-mail, a data, os grupos, o local, as 30 notas (0, 1 ou 2) e a situação (atual, substituída, vencida ou teste, para as de antes do e-mail), prontos para alfa de Cronbach, análise fatorial e outras análises. Respeita os filtros acima.</p>
 </section>
 
 <section id="v-rel" hidden>
@@ -476,7 +479,7 @@ async function showQuiz(on){
   if(passe){
     try{const s=await rpc("situacao",{p_passe:passe.v});if(v!==vez)return;minha=s.resposta;if(!s.pode_responder){mostraJa();return}}
     catch(e){if(v!==vez)return;if(String(e.code).includes("passe_vencido"))guardaPasse(null)}
-    if(passe){$("id-quem").textContent=`Respondendo como ${passe.email}. `;renderGrupos();mostra("quizcard");return}
+    if(passe){$("id-quem").textContent=`Respondendo como ${passe.email}. `;renderOi();renderGrupos();mostra("quizcard");return}
   }
   const c=!outraPessoa&&comprovante();
   if(c)try{const p=await rpc("participacao",c);if(v!==vez)return;if(!p.pode_responder){minha=p;mostraJa();return}}catch(e){if(v!==vez)return}
@@ -498,6 +501,10 @@ $("cod-form").addEventListener("submit",async e=>{e.preventDefault();$("cod-go")
     else{if(r.motivo==="codigo_vencido")passoEmail();$("id-msg").textContent=ERRID[r.motivo]}}
   catch(err){$("id-msg").textContent="Não foi possível confirmar agora. Verifique a internet e tente de novo."}
   $("cod-go").disabled=false});
+// Boas-vindas a quem volta. O nome só é pedido a quem ainda não disse.
+const ola=p=>p&&p.nome?`Olá, ${p.nome}. `:"Olá! ";
+$("ver-minha").onclick=e=>{e.preventDefault();mostraJa();$("v-responder").scrollIntoView({block:"start"})};
+function renderOi(){$("id-cuidar").hidden=!minha;$("oi").hidden=!minha;$("oi").textContent=minha?ola(minha)+"Seja bem-vindo(a) de volta.":"";$("box-nome").hidden=!!(minha&&minha.nome)}
 // Grupos em que a nova resposta vai valer: o do convite e os que a pessoa já tinha.
 function renderGrupos(){
   const l=(minha?minha.grupos:[]).filter(g=>g.codigo!==chosen);if(chosen&&grupo)l.unshift({codigo:chosen,nome:grupo.nome,empresa:grupo.empresa});
@@ -510,18 +517,20 @@ const ERRP={resposta_vencida:"A sua resposta já saiu do mapa. Responda de novo 
 function mostraJa(){desenhaParte($("ja"),minha,true);mostra("ja")}
 function desenhaParte(el,p,convite){
   const g=convite&&chosen&&grupo&&!p.grupos.some(x=>x.codigo===chosen)?grupo:null,vale=p.situacao==="atual";
-  el.innerHTML=(convite?`<h3>Você já respondeu</h3>`:`<h3>A sua resposta no mapa</h3>`)+
+  el.innerHTML=(convite?`<h3>${esc(ola(p))}Você já respondeu.</h3>`:`<h3>A sua resposta no mapa</h3>`)+
     (vale?`<p>A sua resposta de <b>${fmtDia(p.data)}</b> está valendo e conta no mapa até <b>${fmtDia(p.vale_ate)}</b>. ${p.pode_responder?"Você já pode responder de novo.":`Você pode responder de novo a partir de <b>${fmtDia(p.libera_em)}</b>. A nova resposta substitui esta.`}</p>`
-         :p.situacao==="sem_email"?`<p>A sua resposta é de antes da confirmação por e-mail. Ela aparece só na evolução. Para entrar no mapa atual, responda de novo.</p>`
+         :p.situacao==="teste"?`<p>A sua resposta é de antes da confirmação por e-mail e ficou guardada como teste. Para entrar no mapa atual, responda de novo.</p>`
          :`<p>A sua resposta de <b>${fmtDia(p.data)}</b> não conta mais no mapa atual, só na evolução. Responda de novo para voltar.</p>`)+
     (g?`<div class="step"><p style="margin:0 0 10px">Você foi convidado pelo grupo <b>${esc(nomeGr(g))}</b>. Não é preciso responder outra vez.</p><button type="button" class="sm" data-pa="entrar">Usar a minha resposta neste grupo</button></div>`:"")+
     (vale&&p.grupos.length?`<p style="margin:16px 0 4px"><b>Ela vale para:</b></p>`+p.grupos.map(x=>`<div class="acts" style="align-items:center;margin-top:8px;white-space:normal"><span style="flex:1 1 180px">${esc(nomeGr(x))}</span>${x.mapa_liberado?`<button type="button" class="sm ghost" data-pa="mapa" data-c="${esc(x.codigo)}">Ver o mapa</button>`:""}<button type="button" class="sm ghost" data-pa="sair" data-c="${esc(x.codigo)}">Sair do grupo</button></div>`).join("")+`<p class="note">Deixou a empresa ou a turma? Saia do grupo, e a sua resposta sai do mapa atual dele.</p>`:"")+
-    `<div class="acts" style="margin-top:18px;white-space:normal">${convite?`<button type="button" class="sm ghost" data-pa="outra">Outra pessoa vai responder neste aparelho</button>`:""}${p.situacao==="sem_email"?"":`<button type="button" class="sm ghost" data-pa="apagar">Apagar meu e-mail e todas as minhas respostas</button>`}</div><div class="msg" role="status"></div>`;
+    `<div class="acts" style="margin-top:18px;white-space:normal">${convite&&p.pode_responder?`<button type="button" class="sm" data-pa="responder">Responder de novo</button>`:""}${convite?`<button type="button" class="sm ghost" data-pa="retirar">Retirar esta resposta</button><button type="button" class="sm ghost" data-pa="outra">Outra pessoa vai responder neste aparelho</button>`:""}${p.situacao==="teste"?"":`<button type="button" class="sm ghost" data-pa="lembrete">${p.lembrete?"Parar lembretes por e-mail":"Voltar a receber lembretes"}</button><button type="button" class="sm ghost" data-pa="apagar">Apagar meu e-mail e todas as minhas respostas</button>`}</div><div class="msg" role="status"></div>`;
   el.querySelectorAll("[data-pa]").forEach(b=>b.onclick=async()=>{
     const a=b.dataset.pa,id={p_id:p.id,p_token:p.token},msg=t=>{el.querySelector(".msg").textContent=t};
-    if(a==="outra"){guardaPasse(null);outraPessoa=true;$("id-email").value="";limpaRascunho();showQuiz(true);return}
+    if(a==="outra"){guardaPasse(null);outraPessoa=true;$("id-email").value="";$("i-nome").value="";limpaRascunho();showQuiz(true);return}
     if(a==="mapa"){const x=p.grupos.find(x=>x.codigo===b.dataset.c);grupoSel={codigo:x.codigo,nome:x.nome,lib:true};aplicaPapel();location.hash="grupo";return}
-    if((a==="sair"||a==="apagar")&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=a==="sair"?"Confirmar saída":"Confirmar: apagar tudo";return}
+    if(a==="responder"){showQuiz(true);return}
+    const conf={sair:"Confirmar saída",apagar:"Confirmar: apagar tudo",retirar:"Confirmar retirada"}[a];
+    if(conf&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=conf;return}
     b.disabled=true;
     try{
       if(a==="apagar"){await rpc("apagar_tudo",id);guardaPasse(null);minha=null;const h=historico();
@@ -530,8 +539,10 @@ function desenhaParte(el,p,convite){
         for(const r of h)if(r.id)try{await rpc("participacao",{p_id:r.id,p_token:r.token})}catch(e){if(String(e.code).includes("resposta_inexistente")){delete r.id;delete r.token}}
         store.set("afetos-hist",h);
         el.innerHTML=`<h3>Tudo apagado</h3><p>O seu e-mail e as suas respostas foram apagados do nosso banco de dados.</p>`;if(!convite)renderHist();return}
-      const n=await rpc(a==="sair"?"sair_grupo":"entrar_grupo",{...id,p_grupo:a==="sair"?b.dataset.c:chosen});
-      desenhaParte(el,n,convite);el.querySelector(".msg").textContent=a==="sair"?"Pronto: a sua resposta saiu do mapa deste grupo.":"Pronto: a sua resposta já conta neste grupo."}
+      if(a==="retirar"){await rpc("retirar_resposta",id);minha=null;const h=historico(),x=h.find(r=>r.id===p.id);if(x){delete x.id;delete x.token;store.set("afetos-hist",h)}
+        el.innerHTML=`<h3>Resposta retirada</h3><p>Ela foi apagada do nosso banco de dados. Você pode responder de novo quando quiser.</p><button type="button" class="sm">Responder de novo</button>`;el.querySelector("button").onclick=()=>showQuiz(true);return}
+      const n=a==="lembrete"?await rpc("definir_lembrete",{...id,p_ativo:!p.lembrete}):await rpc(a==="sair"?"sair_grupo":"entrar_grupo",{...id,p_grupo:a==="sair"?b.dataset.c:chosen});
+      desenhaParte(el,n,convite);el.querySelector(".msg").textContent=a==="lembrete"?(n.lembrete?"Pronto: avisaremos por e-mail quando você puder responder de novo.":"Pronto: você não receberá mais lembretes."):a==="sair"?"Pronto: a sua resposta saiu do mapa deste grupo.":"Pronto: a sua resposta já conta neste grupo."}
     catch(err){b.disabled=false;msg(recado(err,ERRP,"Não foi possível agora. Tente de novo em instantes."))}})}
 async function renderParte(){const c=comprovante(),el=$("me-part");if(!c){el.hidden=true;return}
   if(el.dataset.id===c.p_id&&!el.hidden)return;
@@ -577,14 +588,14 @@ $("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"
   b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===ans[i]));escondeAviso()});
 $("prev").onclick=()=>{if(step>0){step--;renderQuiz();$("quiz").scrollIntoView({block:"start"})}};
 $("next").onclick=()=>confereBrancos(()=>{if(step<5){step++;renderQuiz();$("quiz").scrollIntoView({block:"start"});return}submit()});
-const ERR={respostas_invalidas:"Algumas respostas estão faltando.",respostas_insuficientes:"Há itens demais em branco sobre o mesmo assunto.",grupo_inexistente:"Este convite não corresponde a nenhum grupo ativo.",local_incompleto:"Informe país, estado, cidade e bairro.",termo_nao_aceito:"É preciso aceitar o termo.",ainda_nao:"Este e-mail já respondeu há menos de 90 dias.",grupos_demais:"Escolha até 10 grupos."};
+const ERR={respostas_invalidas:"Algumas respostas estão faltando.",respostas_insuficientes:"Há itens demais em branco sobre o mesmo assunto.",grupo_inexistente:"Este convite não corresponde a nenhum grupo ativo.",local_incompleto:"Informe país, estado, cidade e bairro.",termo_nao_aceito:"É preciso aceitar o termo.",ainda_nao:"Este e-mail já respondeu há menos de 91 dias.",grupos_demais:"Escolha até 10 grupos."};
 async function submit(){
   const m=modo();
   if(m==="carregando"){$("msg").textContent="Aguarde: o seu grupo ainda está carregando.";return}
   const args={p_itens:itensDe(ans),p_tcle:TCLE};let local=null;
   {const L=locI.get();if(L.err){$("msg").textContent=L.err+" (no início desta página).";locI.focus();return}
     local=L.v;store.set("afetos-loc",L.v);Object.assign(args,{p_pais:L.v.pais,p_estado:L.v.estado,p_cidade:L.v.cidade,p_bairro:L.v.bairro})}
-  args.p_passe=passe&&passe.v||"";args.p_grupos=gruposMarcados();
+  args.p_passe=passe&&passe.v||"";args.p_grupos=gruposMarcados();args.p_nome=clean($("i-nome").value).slice(0,40)||null;
   const noGrupo=m==="grupo"&&args.p_grupos.includes(chosen);
   $("next").disabled=true;$("msg").textContent="Enviando…";
   let res;
@@ -595,7 +606,7 @@ async function submit(){
     $("msg").textContent=recado(e,ERR,"Não foi possível enviar agora. Verifique a internet e tente de novo.");return}
   const rec={s:R.notas(itensDe(ans)),itens:itensDe(ans),at:new Date().toISOString(),grupo:noGrupo?chosen:"",gnome:noGrupo?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
-  $("msg").textContent="";$("next").disabled=false;limpaRascunho();guardaPasse(null);outraPessoa=false;
+  $("msg").textContent="";$("next").disabled=false;limpaRascunho();guardaPasse(null);outraPessoa=false;$("i-nome").value="";
   mapFilt=noGrupo?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
   aplicaPapel();location.hash="minha-roda";
 }
@@ -665,7 +676,7 @@ function renderMe(){
 }
 function renderHist(){
   const h=historico();
-  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${fmtV(v||0)}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 90 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga aquela resposta do nosso banco de dados; ela continua aqui, só para você. Se retirar a mais recente, você pode responder de novo.</p>`;
+  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${fmtV(v||0)}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 91 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga aquela resposta do nosso banco de dados; ela continua aqui, só para você. Se retirar a mais recente, você pode responder de novo.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
   const h=store.get("afetos-hist")||[],r=h[+b.dataset.wd];if(!r)return;
@@ -674,8 +685,8 @@ $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button
   try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a sua resposta foi retirada.";$("me-part").hidden=true;renderMe()}
   catch(err){b.disabled=false;$("wd-msg").textContent="Não foi possível retirar agora. Tente de novo em instantes."}});
 
-/* ---------- lembrete de 90 dias ---------- */
-const DIAS=90,pad2=n=>String(n).padStart(2,"0");
+/* ---------- lembrete para renovar (igual a _dias_trava, no banco) ---------- */
+const DIAS=91,pad2=n=>String(n).padStart(2,"0");
 const icsDate=d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
 function renderLembrete(last){
   const d=new Date(last.at);d.setDate(d.getDate()+DIAS);d.setHours(9,0,0,0);
@@ -825,7 +836,7 @@ function evolHtml(rs,titulo){
   if(rs.length<2)return "";
   const K=["a","f","e","t","o","s"],com=rs.filter(r=>r.a!=null),pri=com[0],ult=com[com.length-1];
   const dif=pri&&ult&&pri!==ult?`<tr><td><b>Variação</b><br><span class="note" style="margin:0">${fmtMes(pri.mes)} → ${fmtMes(ult.mes)}</span></td><td></td>${K.map(k=>{const d=Math.round((ult[k]-pri[k])*10)/10;return `<td class="${d>0?"up":d<0?"dn":""}">${d>0?"+":""}${num(d)}</td>`}).join("")}</tr>`:"";
-  return `<h3>${titulo||"Evolução no tempo"}</h3><table class="evol"><thead><tr><th>Mês</th><th>Respostas</th>${D.map(d=>`<th title="${d.n}">${d.k}</th>`).join("")}</tr></thead><tbody>${rs.map(r=>`<tr><td>${fmtMes(r.mes)}</td><td>${r.n}</td>${r.a==null?`<td colspan="6" class="note" style="margin:0">menos de ${MIN} respostas no mês</td>`:K.map(k=>`<td>${num(r[k])}</td>`).join("")}</tr>`).join("")}${dif}</tbody></table><p class="note">A evolução mostra a média das respostas dadas em cada mês, inclusive as que já foram substituídas ou venceram. Não são sempre as mesmas pessoas.</p>`}
+  return `<h3>${titulo||"Evolução no tempo"}</h3><table class="evol"><thead><tr><th>Mês</th><th>Respostas</th>${D.map(d=>`<th title="${d.n}">${d.k}</th>`).join("")}</tr></thead><tbody>${rs.map(r=>`<tr><td>${fmtMes(r.mes)}</td><td>${r.n}</td>${r.a==null?`<td colspan="6" class="note" style="margin:0">menos de ${MIN} respostas no mês</td>`:K.map(k=>`<td>${num(r[k])}</td>`).join("")}</tr>`).join("")}${dif}</tbody></table><p class="note">A evolução mostra a média das respostas dadas em cada mês, inclusive as que já foram substituídas ou venceram. Não são sempre as mesmas pessoas. As respostas de antes da confirmação por e-mail são de teste.</p>`}
 async function renderEvol(c){$("g-evol").innerHTML=evolHtml(await evolDe(c))}
 
 /* ---------- relatório (imprimir ou salvar em PDF) ---------- */

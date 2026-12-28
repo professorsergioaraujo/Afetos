@@ -103,8 +103,15 @@ No Mapa geral: filtro **Empresa = UFS** mostra todas as turmas juntas; comparar 
 
 ## Mapa dinâmico
 
-- O mapa atual usa só a resposta mais recente de cada pessoa, por até 180 dias. A nova resposta é aceita a partir de 90 dias e substitui a anterior. Para mudar os prazos: `_dias_trava` e `_dias_validade`, em `supabase/schema.sql`, e os textos do app.
-- As respostas substituídas, vencidas ou de antes do e-mail aparecem só na evolução no tempo.
-- O código de confirmação sai pelo Brevo. No Supabase, ative a extensão `pg_net` e guarde no Vault os segredos `brevo_api_key` e `email_remetente`. Use uma chave só para isto. Sem eles, ninguém consegue responder.
-- O app para em 280 códigos por dia (`_max_envios`), porque o plano gratuito envia 300.
+- O mapa atual usa só a resposta mais recente de cada pessoa, por até 180 dias. A nova resposta é aceita a partir de 91 dias e substitui a anterior. O gestor recebe um lembrete a cada 150 dias, e a pessoa, quando já pode renovar. Os prazos ficam em `_dias_trava`, `_dias_validade` e `_dias_gestor`, em `supabase/schema.sql`, e nos textos do app.
+- As respostas substituídas ou vencidas aparecem só na evolução no tempo. As de antes do e-mail ficam na base como `teste`, também fora do mapa atual.
+- **Nada é apagado automaticamente.** O prazo de guarda ainda será definido.
 - Para conferir as regras num banco local: `scripts/testar-mapa-dinamico.sql`.
+
+### Ligar o envio pelo Gmail
+
+1. Crie um Gmail só para o aplicativo, ative a verificação em duas etapas e gere uma senha de app. Trocar a senha da conta cancela a senha de app.
+2. No Supabase, em Edge Functions > Secrets, guarde `GMAIL_USUARIO` e `GMAIL_SENHA_APP`. Nunca os coloque neste repositório.
+3. Publique a função `supabase/functions/enviar-fila`, com a verificação de JWT desligada, e ative `pg_net` e `pg_cron` em Database > Extensions.
+
+O Gmail comum envia 500 e-mails por dia. O app para em 450, dos quais até 150 lembretes (`_max_envios` e `_max_lembretes`).
