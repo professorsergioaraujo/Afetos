@@ -10,7 +10,7 @@
 window.AFETOS_TERMO = {
   titulo: "Registro de Consentimento Livre e Esclarecido (RCLE) para pesquisa em ambiente virtual",
   tituloCurto: "Registro de consentimento",
-  abertura: "Você está sendo convidado(a) para a pesquisa “[PREENCHER: título do projeto, igual ao da Plataforma Brasil]”. Leia as cinco partes abaixo e decida no fim.",
+  abertura: "Você está sendo convidado(a) para a pesquisa “Felicidade em seis dimensões: estudo do autodiagnóstico AFETOS com adultos no Brasil”. Leia as cinco partes abaixo e decida no fim.",
   itens: [
     { t: "A pesquisa",
       p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade. São 30 afirmações e leva cerca de 5 minutos. O responsável, Prof. Dr. Sérgio Luiz Elias de Araújo, é o autor do método e pode vir a ter ganhos com ele.",
