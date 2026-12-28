@@ -24,7 +24,7 @@ As partes celebram este termo de parceria, que se regerá pelas cláusulas a seg
 
 2.2. Dar acesso de gestor às pessoas indicadas pela INSTITUIÇÃO, nos papéis de gestor de grupo ou gestor de instituição.
 
-2.3. Manter as regras de anonimato do aplicativo: nenhuma resposta individual é exibida, e nenhum recorte com menos de 3 respostas mostra notas.
+2.3. Manter as regras de sigilo do aplicativo: nenhuma resposta individual é exibida, e nenhum recorte com menos de 3 respostas mostra notas.
 
 2.4. Manter o aplicativo em funcionamento com cuidado razoável, sem garantia de disponibilidade ininterrupta.
 
@@ -32,7 +32,7 @@ As partes celebram este termo de parceria, que se regerá pelas cláusulas a seg
 
 ## Cláusula 3. Obrigações da INSTITUIÇÃO
 
-3.1. Divulgar o link ou o QR Code aos participantes, deixando claro que a participação é **voluntária e anônima**.
+3.1. Divulgar o link ou o QR Code aos participantes, deixando claro que a participação é **voluntária e sigilosa**.
 
 3.2. Não obrigar, pressionar, premiar ou punir ninguém por responder ou deixar de responder.
 
@@ -48,11 +48,11 @@ As partes celebram este termo de parceria, que se regerá pelas cláusulas a seg
 
 ## Cláusula 4. Proteção de dados (LGPD)
 
-4.1. O aplicativo não coleta nome, e-mail, telefone ou documento de quem responde. São registradas as 30 notas, a data, o local de moradia (país, estado, cidade e bairro) e o grupo.
+4.1. O aplicativo registra as 30 notas, a data, o local de moradia (país, estado, cidade e bairro) e os grupos de quem responde. Registra também, à parte das respostas, o e-mail confirmado e, se a pessoa quiser, um nome ou apelido. A INSTITUIÇÃO e os seus gestores não têm acesso ao e-mail, ao nome nem à informação de quem respondeu. As respostas individuais são apagadas depois de 365 dias, e ficam só as médias.
 
 4.2. O AUTOR é o controlador dos dados da pesquisa. A INSTITUIÇÃO recebe apenas resultados agregados, pelo painel do aplicativo ou em relatórios.
 
-4.3. Os gestores indicados pela INSTITUIÇÃO informam o próprio e-mail para acessar o painel. Esse dado é tratado só para controle de acesso.
+4.3. Os gestores indicados pela INSTITUIÇÃO informam o próprio e-mail para acessar o painel. Esse dado é tratado só para controle de acesso e para o lembrete, a cada 150 dias, de convidar o grupo a responder de novo.
 
 4.4. As partes comunicarão uma à outra, em até 48 horas, qualquer incidente de segurança que possa afetar os dados.
 

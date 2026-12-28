@@ -178,9 +178,9 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <li><b>Lembretes:</b> usamos o e-mail para avisar quando você pode responder de novo. Você pode parar os lembretes em “Meu mapa”.</li>
 <li><b>O seu nome:</b> é opcional e pode ser um apelido. Serve só para dar as boas-vindas quando você voltar, e fica guardado com o e-mail.</li>
 <li><b>O que não é registrado:</b> o seu telefone. Não é preciso criar conta nem senha.</li>
-<li><b>Prazos:</b> você pode responder de novo a partir de 91 dias, e a resposta nova substitui a anterior no mapa. Cada resposta vale por 180 dias no mapa. Depois disso, ou quando é substituída, continua guardada para mostrar a evolução dos grupos. [CONFIRMAR: guarda por até 365 dias e o que acontece depois.]</li>
+<li><b>Prazos:</b> você pode responder de novo a partir de 91 dias, e a resposta nova substitui a anterior no mapa. Cada resposta vale por 180 dias no mapa. Depois disso, ou quando é substituída, continua guardada para mostrar a evolução dos grupos. Depois de 365 dias, a resposta é apagada, e ficam só as médias dos grupos e dos lugares. O seu e-mail e o seu nome são apagados quando não restar nenhuma resposta sua.</li>
 <li><b>Como os resultados aparecem:</b> em grupos e locais, com a média, a menor e a maior nota. Nenhum recorte com menos de 3 respostas mostra notas.</li>
-<li><b>O seu histórico:</b> o desenho do seu mapa fica guardado neste aparelho.</li>
+<li><b>O seu histórico:</b> o desenho do seu mapa fica guardado neste aparelho. Você vê, no máximo, as suas 3 últimas avaliações, por até 365 dias cada uma. Para acompanhar a sua evolução, responda de tempos em tempos.</li>
 <li><b>Participação voluntária:</b> você pode desistir a qualquer momento antes de enviar e pode depois sair de um grupo, retirar a sua resposta ou apagar o seu e-mail e tudo o que respondeu, neste aparelho ou em outro, confirmando o e-mail. Se não quiser que as suas respostas sejam guardadas, não faça o autodiagnóstico.</li>
 <li><b>Natureza:</b> é um instrumento de reflexão, em fase piloto e ainda sem validação científica, e não um diagnóstico. Não substitui um profissional de saúde.</li>
 <li id="resp"></li>
@@ -614,6 +614,8 @@ async function submit(){
 /* ---------- meu mapa e relatório individual ---------- */
 const dimDe=k=>D.find(d=>d.k===k);
 const historico=()=>(store.get("afetos-hist")||[]).filter(r=>Array.isArray(r.s)).sort((a,b)=>a.at<b.at?-1:1);
+// O que a pessoa vê: no máximo as 3 últimas avaliações, e só as que ainda não venceram (igual a _dias_guarda, no banco).
+const MAX_HIST=3,DIAS_GUARDA=365,recentes=()=>historico().filter(r=>(Date.now()-new Date(r.at))/864e5<DIAS_GUARDA+1).slice(-MAX_HIST);
 // Altera a última resposta guardada neste aparelho (perguntas de desempate e semanas cumpridas).
 function mudaUltima(fn){const h=historico();fn(h[h.length-1]);store.set("afetos-hist",h)}
 // Só respostas dadas depois da criação do relatório têm o campo "extras"; as antigas seguem direto para a ordem de reserva.
@@ -658,28 +660,30 @@ $("me-rel").addEventListener("change",e=>{const c=e.target.closest("input[data-s
   mudaUltima(r=>{r.semanas=[0,1,2,3].map(i=>i===+c.dataset.sem?c.checked:!!(r.semanas&&r.semanas[i]))})});
 let extraDe=null;
 function renderMe(){
-  const h=historico(),last=h[h.length-1],first=h.length>1?h[0]:null,falta=last?faltaDesempate(last):null;
+  const h=recentes(),last=h[h.length-1],first=h.length>1?h[0]:null,falta=last?faltaDesempate(last):null;
   $("me-extra").hidden=!falta;$("me-grid").hidden=!last||!!falta;
   if(!last||falta){["me-lembra","me-conselho"].forEach(i=>$(i).hidden=true);["me-rows","me-key","me-rel"].forEach(i=>$(i).innerHTML="")}
-  if(!last){$("me-hist").innerHTML="";$("me-part").hidden=true;return}
+  if(!last){$("me-hist").innerHTML="";$("me-part").hidden=true;
+    if(historico().length)$("me-lead").textContent="A sua última avaliação tem mais de 365 dias e saiu do histórico. Responda de novo para ver o seu mapa.";
+    return}
   if(falta){$("me-lead").textContent="Falta pouco para ver o seu mapa.";if(extraDe!==last.at){extraDe=last.at;renderExtra(falta)}}
   else{
     extraDe=null;
     const f=R.foco(last.s,last.itens,extrasOk(last,R.empate(last.s))?last.extras:null);
     $("me-lead").innerHTML=`Obrigado por parar alguns minutos para olhar a sua vida com sinceridade. Sua nota geral foi <b style="color:var(--ink)">${num(last.s.reduce((a,b)=>a+b,0)/6)} de 10</b>.${f?" O desenho mostra onde um pequeno cuidado agora faz mais diferença.":""}<br><span style="font-size:14px">Resposta de ${fmtDate(last.at)}${last.gnome?`, pelo grupo “${esc(last.gnome)}”`:""}.</span>`;
     const ser=[{v:last.s,c:"var(--acc)",fill:"var(--acc)",l:"Hoje"}];
-    if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Início (${fmtDate(first.at)})`});
+    if(first)ser.push({v:first.s,c:"var(--gold)",dash:1,l:`Antes (${fmtDate(first.at)})`});
     radar($("me-radar"),ser);$("me-key").innerHTML=keyHtml(ser);
     renderRel(last,f);renderLembrete(last);
   }
   renderParte();renderHist();
 }
 function renderHist(){
-  const h=historico();
-  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${fmtV(v||0)}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${i}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 91 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}“Retirar minha resposta” apaga aquela resposta do nosso banco de dados; ela continua aqui, só para você. Se retirar a mais recente, você pode responder de novo.</p>`;
+  const h=recentes();
+  $("me-hist").innerHTML=`<h3 style="margin:22px 0 0;font-size:18px">Histórico neste aparelho</h3><div class="scroll"><table><thead><tr><th>Data</th>${D.map(d=>`<th>${d.k}</th>`).join("")}<th></th></tr></thead><tbody>${h.reverse().map(r=>`<tr><td>${esc(fmtDate(r.at))}</td>${r.s.map(v=>`<td>${fmtV(v||0)}</td>`).join("")}<td>${r.id&&r.token?`<button class="sm ghost" data-wd="${esc(r.id)}">Retirar minha resposta</button>`:`<span class="meta">retirada</span>`}</td></tr>`).join("")}</tbody></table></div><p class="note">${h.length>1?"":"Volte em 91 dias e responda de novo: o mapa de hoje aparecerá ao lado deste. "}O histórico mostra as suas 3 últimas avaliações, por até 365 dias cada uma: para acompanhar a sua evolução, renove de tempos em tempos. “Retirar minha resposta” apaga aquela resposta do nosso banco de dados; ela continua aqui, só para você. Se retirar a mais recente, você pode responder de novo.</p>`;
 }
 $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button[data-wd]");if(!b)return;
-  const h=store.get("afetos-hist")||[],r=h[+b.dataset.wd];if(!r)return;
+  const h=store.get("afetos-hist")||[],r=h.find(r=>r.id===b.dataset.wd);if(!r)return;
   if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar retirada";return}
   b.disabled=true;
   try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a sua resposta foi retirada.";$("me-part").hidden=true;renderMe()}
@@ -728,7 +732,7 @@ async function renderMap(){
       const avg=st.media.map(Number),lo=avg.indexOf(Math.min(...avg)),hi=avg.indexOf(Math.max(...avg));
       $("m-stats").innerHTML=`<div><span class="big">${st.n}</span><small>respostas em ${st.grupos} ${st.grupos===1?"grupo":"grupos"}</small></div><div><span class="big">${D[hi].k}</span><small>maior média: ${D[hi].n} (${num(avg[hi])})</small></div><div><span class="big">${D[lo].k}</span><small>menor média: ${D[lo].n} (${num(avg[lo])})</small></div><div><span class="live">atualiza sozinho</span><small>última resposta ${esc(fmtDate(st.ultima))}</small></div>`;
       const ser=[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:"Média do recorte"}];
-      const h=store.get("afetos-hist")||[];if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
+      const h=recentes();if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
       radar($("m-radar"),ser);$("m-key").innerHTML=keyHtml(ser);$("m-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
     }
     cmpRows=cmp||[];
@@ -824,7 +828,7 @@ async function renderGrupo(){
   const avg=st.media.map(Number),lo=avg.indexOf(Math.min(...avg)),hi=avg.indexOf(Math.max(...avg));
   $("g-stats").innerHTML=`<div><span class="big">${st.n}</span><small>respostas ${c.inst?"na instituição":"no grupo"}</small></div><div><span class="big">${D[hi].k}</span><small>maior média: ${D[hi].n} (${num(avg[hi])})</small></div><div><span class="big">${D[lo].k}</span><small>menor média: ${D[lo].n} (${num(avg[lo])})</small></div><div><span class="live">atualiza sozinho</span><small>última resposta ${esc(fmtDate(st.ultima))}</small></div>`;
   const ser=[{v:avg,c:"var(--acc)",fill:"var(--acc)",l:"Média do grupo"}];
-  const h=c.inst?[]:(store.get("afetos-hist")||[]).filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
+  const h=c.inst?[]:recentes().filter(r=>r.grupo===c.codigo);if(h.length)ser.push({v:h[h.length-1].s,c:"var(--gold)",dash:1,l:"Você"});
   radar($("g-radar"),ser);$("g-key").innerHTML=keyHtml(ser);$("g-rows").innerHTML=barRows(avg.map(v=>Math.round(v*10)/10),st.min,st.max);
 }
 

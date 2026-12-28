@@ -118,6 +118,26 @@ begin
   perform public.fila_resultado(i, 'falhou'); perform pg_temp.confere('a falha fica registrada', (select erro from public.mensagens) = 'falhou');
   perform public.fila_resultado(i); perform pg_temp.confere('o que foi enviado sai da fila', not exists (select 1 from public.mensagens));
 
+  -- guarda de 365 dias
+  delete from public.respostas; delete from public.pessoas; delete from public.codigos; delete from public.envios; delete from public.medias;
+  perform pg_temp.responde('g1@t.com', 2, '{t-vendas,t-oficina}'); perform pg_temp.responde('g2@t.com', 1, '{t-vendas}'); perform pg_temp.responde('g3@t.com', 0, '{t-vendas}');
+  insert into public.respostas (pais, estado, cidade, bairro, itens, tcle_versao, grupo) values ('Brasil', 'SE', 'A', 'B', array_fill(2, array[30])::smallint[], '2.2', 't-cidade');
+  insert into public.respostas_grupos (resposta, grupo) select id, 't-cidade' from public.respostas where pessoa is null;
+  perform pg_temp.passa(365);
+  perform public._apagar_vencidas();
+  perform pg_temp.confere('no 365º dia nada é apagado', (select count(*) from public.respostas) = 4 and not exists (select 1 from public.medias));
+  perform pg_temp.passa(1);
+  perform pg_temp.responde('g3@t.com', 2, '{t-vendas}');
+  create temp table antes on commit drop as select 'v' as k, x.* from public._evolucao('{"grupo":"t-vendas"}') x union all select 'e', x.* from public._evolucao('{"empresa":"Empresa T"}') x union all select 'g', x.* from public._evolucao() x;
+  perform public._apagar_vencidas();
+  perform pg_temp.confere('depois de 365 dias as respostas saem, inclusive as de teste', (select count(*) from public.respostas) = 1);
+  perform pg_temp.confere('e o e-mail de quem não renovou também', (select string_agg(email, ',') from public.pessoas) = 'g3@t.com');
+  perform pg_temp.confere('as médias do grupo, da empresa e gerais continuam iguais', not exists (
+    (select * from antes) except (select 'v', x.* from public._evolucao('{"grupo":"t-vendas"}') x union all select 'e', x.* from public._evolucao('{"empresa":"Empresa T"}') x union all select 'g', x.* from public._evolucao() x)));
+  perform pg_temp.confere('com menos de 3 respostas não se guarda nota', (select n = 1 and a is null from public.medias where escopo = 'grupo' and valor = 't-oficina'));
+  perform public._apagar_vencidas();
+  perform pg_temp.confere('rodar de novo não muda nada', (select n = 3 and a = 5 from public.medias where escopo = 'grupo' and valor = 't-vendas'));
+
   -- limite diário e acesso
   update public.envios set n = public._max_envios();
   perform pg_temp.confere('o app para no limite diário de e-mails', public.pedir_codigo('novo@t.com')->>'motivo' = 'limite_dia');

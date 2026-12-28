@@ -143,6 +143,7 @@ $$;
 -- Regras do mapa dinâmico, em dias corridos no horário de Brasília. Para mudar, basta mudar aqui.
 create or replace function public._dias_trava()    returns int language sql immutable as $$ select 91 $$;   -- para responder de novo, e do lembrete à pessoa
 create or replace function public._dias_validade() returns int language sql immutable as $$ select 180 $$;  -- para a resposta valer no mapa
+create or replace function public._dias_guarda()   returns int language sql immutable as $$ select 365 $$;  -- para a resposta ficar na base; depois, só as médias
 create or replace function public._dias_gestor()   returns int language sql immutable as $$ select 150 $$;  -- entre os lembretes ao gestor
 create or replace function public._max_envios()    returns int language sql immutable as $$ select 450 $$;  -- e-mails por dia, no app inteiro (o Gmail comum aceita 500)
 create or replace function public._max_lembretes() returns int language sql immutable as $$ select 150 $$;  -- dos quais lembretes, para sobrar envio para os códigos
@@ -810,9 +811,9 @@ begin
   return query select * from public._comparar(jsonb_build_object('empresa', btrim(p_instituicao)), case when p_por = 'setor' then 'setor' else 'grupo' end);
 end $$;
 
--- Evolução mês a mês (interno): todas as respostas dadas em cada mês, inclusive as que já foram substituídas,
+-- Evolução mês a mês (interno), calculada das respostas que ainda estão na base: todas as respostas dadas em cada mês, inclusive as que já foram substituídas,
 -- venceram ou são de quem saiu do grupo. Médias só em meses com 3 ou mais respostas.
-create or replace function public._evolucao(p jsonb default '{}'::jsonb)
+create or replace function public._evolucao_viva(p jsonb default '{}'::jsonb)
 returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
 language sql stable security definer set search_path = public as $$
   select to_char(date_trunc('month', r.criado_em at time zone 'America/Sao_Paulo'), 'YYYY-MM'), count(*),
@@ -821,6 +822,54 @@ language sql stable security definer set search_path = public as $$
     case when count(*) >= 3 then round(avg(public._nota(r.itens, 4)),2) end, case when count(*) >= 3 then round(avg(public._nota(r.itens, 5)),2) end
   from public.respostas r where public._filtra(r, coalesce(p, '{}'::jsonb), true)
   group by 1 order by 1
+$$;
+
+-- Médias mensais guardadas quando as respostas do mês completam o prazo de guarda e são apagadas. Sem nada individual.
+create table if not exists public.medias (
+  escopo  text not null check (escopo in ('grupo', 'empresa', 'geral')),
+  valor   text not null,
+  mes     text not null check (mes ~ '^\d{4}-\d{2}$'),
+  n       bigint not null,
+  a numeric, f numeric, e numeric, t numeric, o numeric, s numeric,
+  primary key (escopo, valor, mes)
+);
+comment on table public.medias is 'Médias por mês do grupo, da instituição e gerais, que ficam depois que as respostas são apagadas. Sem notas em meses com menos de 3 respostas.';
+alter table public.medias enable row level security;
+revoke all on public.medias from anon, authenticated;
+
+-- Apaga as respostas com mais de 365 dias, inclusive as de teste, e guarda só as médias. Roda todo dia (pg_cron).
+-- Na primeira vez que um mês chega ao prazo, as médias do mês inteiro são calculadas e não mudam mais.
+create or replace function public._apagar_vencidas()
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare m text;
+begin
+  for m in
+    select distinct to_char(public._dia(r.criado_em), 'YYYY-MM') from public.respostas r
+    where public._dia(now()) - public._dia(r.criado_em) > public._dias_guarda()
+    except select x.mes from public.medias x where x.escopo = 'geral'
+  loop
+    insert into public.medias
+      select 'geral', '', v.* from public._evolucao_viva('{}'::jsonb) v where v.mes = m
+      union all
+      select 'grupo', g.codigo, v.* from public.grupos g, lateral public._evolucao_viva(jsonb_build_object('grupo', g.codigo)) v where v.mes = m
+      union all
+      select 'empresa', i.nome, v.* from (select distinct lower(empresa) as nome from public.grupos where empresa is not null) i,
+        lateral public._evolucao_viva(jsonb_build_object('empresa', i.nome)) v where v.mes = m;
+  end loop;
+  delete from public.respostas r where public._dia(now()) - public._dia(r.criado_em) > public._dias_guarda();
+  delete from public.pessoas p where not exists (select 1 from public.respostas r where r.pessoa = p.id);
+end $$;
+
+-- Evolução completa: médias guardadas dos meses antigos e, nos outros, as respostas da base.
+create or replace function public._evolucao(p jsonb default '{}'::jsonb)
+returns table (mes text, n bigint, a numeric, f numeric, e numeric, t numeric, o numeric, s numeric)
+language sql stable security definer set search_path = public as $$
+  select x.mes, x.n, x.a, x.f, x.e, x.t, x.o, x.s from public.medias x
+  where x.escopo = case when p->>'grupo' is not null then 'grupo' when p->>'empresa' is not null then 'empresa' else 'geral' end
+    and x.valor = lower(coalesce(p->>'grupo', p->>'empresa', ''))
+  union all
+  select v.* from public._evolucao_viva(p) v where not exists (select 1 from public.medias x where x.escopo = 'geral' and x.mes = v.mes)
+  order by 1
 $$;
 
 -- Evolução de um grupo (quem pode ver o mapa do grupo), de uma instituição (gestor dela) ou geral (administrador).
@@ -928,7 +977,7 @@ end $$;
 -- Só as funções públicas abaixo ficam disponíveis para o app.
 revoke all on function public._limpa(text, int), public._nota(smallint[], int), public._filtra(public.respostas, jsonb, boolean), public._eh_admin(),
   public._resumo(jsonb), public._comparar(jsonb, text), public._gere_grupo(text), public._ve_grupo(text),
-  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb), public._pode_gerir_conta(text),
+  public._gere_inst(text), public._tem_conta(text), public._slug(text), public._novo_codigo(text), public._evolucao(jsonb), public._evolucao_viva(jsonb), public._apagar_vencidas(), public._dias_guarda(), public._pode_gerir_conta(text),
   public._dias_trava(), public._dias_validade(), public._max_envios(), public._dia(timestamptz), public._vale(public.respostas),
   public._vinculos(uuid, jsonb, boolean), public._email_unico(text), public._resumo_cod(text), public._enfileira(text, text, text, text), public._acorda_envio(), public._lembretes(), public._dias_gestor(), public._max_lembretes(), public._site(),
   public.fila_pegar(int), public.fila_resultado(bigint, text), public._novo_passe(text),
