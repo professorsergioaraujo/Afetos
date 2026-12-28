@@ -16,7 +16,7 @@ window.AFETOS_TERMO = {
       p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade e quais delas mais importam para as pessoas. Leva [CONFIRMAR: de 10 a 12 minutos], e no fim você recebe o seu mapa e um passo prático. O responsável, Prof. Dr. Sérgio Luiz Elias de Araújo, é o autor do método e pode vir a ter ganhos com ele.",
       mais: [
         "São 30 afirmações sobre amigos, família, espiritualidade, trabalho, descanso e saúde, 5 perguntas sobre satisfação com a vida e algumas de perfil. Perguntamos também se cada área faz sentido para você e em que ordem de importância você as coloca. Uma pergunta aberta é opcional.",
-        "O pesquisador é professor do Departamento de Ciência da Informação (DCI/CCSA) da Universidade Federal de Sergipe (UFS). Por enquanto, faz a pesquisa sozinho. Estudantes voluntários podem entrar depois, com o mesmo dever de sigilo. Financiamento: recursos próprios do pesquisador.",
+        "O pesquisador é professor do Departamento de Ciência da Informação (DCI/CCSA) da Universidade Federal de Sergipe (UFS). Por enquanto, faz a pesquisa sozinho. Estudantes voluntários podem entrar depois, com o mesmo dever de sigilo. Financiamento: recursos próprios do pesquisador. No futuro, o método pode ser licenciado a instituições.",
         "Você foi convidado(a) porque tem 18 anos ou mais e mora no Brasil.",
         "Ao terminar, você recebe na hora, sem custo, o seu mapa nas seis áreas. Ele mostra onde você está mais fortalecido(a), qual área pede mais cuidado e um passo prático para começar por ela. A pesquisa não garante melhora do bem-estar.",
         "Para a sociedade, o estudo mostrará se o questionário é confiável e quais áreas as pessoas consideram mais importantes. Os resultados gerais sairão em artigo científico e em um resumo simples no site do aplicativo, até abril de 2028." ] },
@@ -24,7 +24,7 @@ window.AFETOS_TERMO = {
       p: "Pensar na própria vida pode causar desconforto, tristeza ou cansaço. Se algo pesar, pare e fale com o pesquisador, ou ligue 188 (CVV, grátis, 24 horas). Nenhum sistema na internet é totalmente seguro, e os seus dados podem vazar. O resultado não é um diagnóstico.",
       mais: [
         "Para proteger você, o e-mail e o nome ficam separados das respostas. Só o pesquisador e a equipe podem ligar uma coisa à outra, e se comprometem a manter sigilo.",
-        "O pesquisador responde em até 2 dias úteis e orienta você a procurar a UBS, o CAPS mais próximo ou, em Sergipe, o Serviço de Psicologia Aplicada da UFS. Se o dano vier da pesquisa, ele providencia atendimento psicológico gratuito. Prefira responder em um lugar reservado." ] },
+        "O pesquisador responde em até 2 dias úteis e orienta você a procurar a UBS ou o CAPS mais próximo. Em uma emergência, ligue 192 (SAMU). Se o dano vier da pesquisa, você terá atendimento psicológico gratuito, no Serviço de Psicologia Aplicada da UFS ou com psicólogo pago pelo pesquisador. Prefira responder em um lugar reservado." ] },
     { t: "Os seus dados",
       p: "A participação é sigilosa, mas não anônima. Guardamos o seu e-mail, um nome ou apelido, se você informar, a sua faixa etária, o gênero, a escolaridade, a cidade e o bairro onde você mora, os seus grupos e as suas respostas, inclusive sobre saúde e espiritualidade. Gestores não veem quem respondeu, só a média, a menor e a maior nota. Em grupos ou bairros com poucas respostas, isso pode dar pistas sobre você.",
       mais: [
