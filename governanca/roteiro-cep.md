@@ -50,7 +50,7 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 - [ ] Descrever no projeto o mecanismo do aceite, conforme o documento de apoio.
 
 ### Para ligar, depois da aprovação
-0. Confirmar que o app no ar já tem o que o texto descreve: e-mail confirmado, nome ou apelido, renovação a partir de 91 dias, validade de 180 dias, lembretes que a pessoa pode parar, exclusão de todos os dados pelo e-mail e o prazo de guarda. Sem isso, o registro prometeria o que o app não faz.
+0. Confirmar que o app no ar já tem o que o texto descreve: e-mail confirmado, nome ou apelido, renovação a partir de 91 dias, validade de 180 dias, lembretes que a pessoa pode parar, exclusão de todos os dados pelo e-mail e o prazo de guarda. Nos grupos da pesquisa, também as 5 perguntas da Escala de Satisfação com a Vida, as 3 de perfil (com "prefiro não responder") e, se confirmado, sem o bairro. Sem isso, o registro prometeria o que o app não faz.
 1. Deixar `web/termo-pesquisa.js` **idêntico** ao texto aprovado, sem nenhum marcador. Com marcador, o app não liga o registro.
 2. Pôr em `web/` o PDF aprovado e assinado pelo pesquisador e informar o nome do arquivo em `pesquisa.pdf`, em `web/config.js`.
 3. Criar no painel os grupos da pesquisa e pôr os códigos em `pesquisa.grupos`. Com a lista vazia, o registro vale para **todos** os que entrarem no site.
