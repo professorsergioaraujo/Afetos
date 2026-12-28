@@ -81,10 +81,10 @@ A mudança pode levar de minutos a algumas horas para valer.
 
 ## Privacidade
 
-- O banco não guarda nome, e-mail, telefone nem IP junto com as respostas.
+- O e-mail confirmado fica numa tabela à parte (`pessoas`), ligada às respostas por um código interno. As respostas são sigilosas, não anônimas. O painel e as exportações nunca mostram o e-mail. Nome, telefone e IP não são guardados.
 - Ninguém lê a tabela de respostas pela internet: o app só acessa funções que devolvem médias.
 - Recortes com menos de 3 respostas não mostram notas.
-- Cada pessoa pode retirar a própria resposta pela aba "Minha roda", no mesmo aparelho em que respondeu.
+- Cada pessoa pode sair de um grupo, retirar a resposta ou apagar o e-mail e tudo o que respondeu, pela aba "Meu mapa" ou, em outro aparelho, confirmando o e-mail.
 - Para ver as respostas completas (por exemplo, para a validação estatística), use o Table Editor do Supabase com a sua conta.
 
 ## Padrão de grupos da UFS
@@ -100,3 +100,18 @@ Para juntar todas as turmas da UFS no mapa, cada turma é um grupo com os mesmos
 | cidade / estado | `São Cristóvão` / `SE` (só pré-preenche; cada aluno informa onde mora) | |
 
 No Mapa geral: filtro **Empresa = UFS** mostra todas as turmas juntas; comparar **por grupo** mostra cada turma; filtro **Setor** separa por disciplina.
+
+## Mapa dinâmico
+
+- O mapa atual usa só a resposta mais recente de cada pessoa, por até 180 dias. A nova resposta é aceita a partir de 91 dias e substitui a anterior. O gestor recebe um lembrete a cada 150 dias, e a pessoa, quando já pode renovar. Os prazos ficam em `_dias_trava`, `_dias_validade` e `_dias_gestor`, em `supabase/schema.sql`, e nos textos do app.
+- As respostas substituídas ou vencidas aparecem só na evolução no tempo. As de antes do e-mail ficam na base como `teste`, também fora do mapa atual.
+- Depois de 365 dias, a resposta é apagada, e ficam só as médias mensais (tabela `medias`). O e-mail e o nome saem quando não resta nenhuma resposta da pessoa. As respostas de teste seguem a mesma regra. Isso depende do `pg_cron` ativo. O prazo está em `_dias_guarda`.
+- Para conferir as regras num banco local: `scripts/testar-mapa-dinamico.sql`.
+
+### Ligar o envio pelo Gmail
+
+1. Crie um Gmail só para o aplicativo, ative a verificação em duas etapas e gere uma senha de app. Trocar a senha da conta cancela a senha de app.
+2. No Supabase, em Edge Functions > Secrets, guarde `GMAIL_USUARIO` e `GMAIL_SENHA_APP`. Nunca os coloque neste repositório.
+3. Publique a função `supabase/functions/enviar-fila`, com a verificação de JWT desligada (nome da função: `enviar-fila`), e ative `pg_net` e `pg_cron` em Database > Extensions.
+
+O Gmail comum envia 500 e-mails por dia. O app para em 450, dos quais até 150 lembretes (`_max_envios` e `_max_lembretes`).

@@ -33,7 +33,10 @@ jobs:
           select 'users_obrigatorias_sem_padrao:', string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'auth' and table_name = 'users' and is_nullable = 'NO' and column_default is null and is_generated = 'NEVER';
           select 'users_tokens:', string_agg(column_name || '=' || coalesce(column_default, 'null'), ',' order by column_name) from information_schema.columns where table_schema = 'auth' and table_name = 'users' and (column_name like '%token%' or column_name like '%change%');
           select 'identities_colunas:', string_agg(column_name || case when is_nullable = 'NO' and column_default is null and is_generated = 'NEVER' then '*' else '' end, ',' order by ordinal_position) from information_schema.columns where table_schema = 'auth' and table_name = 'identities';
-          select 'respostas_por_grupo:', coalesce(grupo,'(sem grupo)'), count(*) from public.respostas group by 2 order by 2;
+          select 'respostas_por_grupo:', coalesce(v.grupo,'(sem grupo)'), count(*) from public.respostas r left join public.respostas_grupos v on v.resposta = r.id group by 2 order by 2;
+          select 'extensoes_pg_net_pg_cron:', (select count(*) from pg_extension where extname in ('pg_net','pg_cron')) = 2;
+          select 'emails_na_fila:', count(*), 'com_erro:', count(erro) from public.mensagens;
+          select 'emails_hoje:', coalesce((select n from public.envios where dia = public._dia(now())), 0), 'de', public._max_envios();
           SQL
           URL=$(sed -n 's/.*url: "\(https[^"]*\)".*/\1/p' web/config.js)
           KEY=$(sed -n 's/.*key: "\([^"]*\)".*/\1/p' web/config.js)

@@ -1,0 +1,3 @@
+# A função enviar-fila é chamada pelo próprio banco, sem login.
+[functions.enviar-fila]
+verify_jwt = false
