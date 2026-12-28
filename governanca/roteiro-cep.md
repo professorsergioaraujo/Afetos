@@ -46,7 +46,7 @@ O texto está em `web/termo-pesquisa.js` e a tela já existe, **desligada**. Enq
 - [ ] Preencher ou confirmar no texto tudo o que está entre `[PREENCHER: ...]` e `[CONFIRMAR: ...]`. O CAAE e o parecer só existem depois da submissão.
 - [ ] Perguntar ao CEP se o aceite por caixa, ligado a um e-mail confirmado com código, à versão, à data e à hora, vale como assinatura.
 - [ ] Declarar no projeto o tratamento de dados sensíveis (saúde e espiritualidade), a guarda do e-mail e do nome ou apelido e o limite da amostra: quem não tem e-mail precisa criar um.
-- [ ] Fechar o prazo de guarda no app. A cópia da pesquisa, sem nome nem e-mail, fica por 5 anos após o fim da pesquisa, qualquer que seja o prazo do app.
+- [x] Prazo de guarda no app (decisão de 28/12/2026): cada resposta é apagada 365 dias depois do envio, e ficam só as médias dos grupos. A cópia da pesquisa, sem nome nem e-mail, fica por 5 anos após o fim da pesquisa, qualquer que seja o prazo do app.
 - [ ] Descrever no projeto o mecanismo do aceite, conforme o documento de apoio.
 
 ### Para ligar, depois da aprovação
