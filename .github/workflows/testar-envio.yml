@@ -31,7 +31,9 @@ jobs:
         if: always()
         run: |
           psql "$SUPABASE_DB_URL" -X -q -v b="$BAIRRO" <<'SQL'
-          delete from public.respostas where grupo = 'teste' and bairro = :'b';
+          delete from public.respostas where bairro = :'b';
+          delete from public.pessoas where email like 'teste-%@teste.invalid';
+          delete from public.passes where email like 'teste-%@teste.invalid';
           SQL
           echo -n "nada_ficou_no_banco: "
           psql "$SUPABASE_DB_URL" -X -q -t -A -v b="$BAIRRO" <<'SQL'

@@ -81,10 +81,10 @@ A mudança pode levar de minutos a algumas horas para valer.
 
 ## Privacidade
 
-- O banco não guarda nome, e-mail, telefone nem IP junto com as respostas.
+- O e-mail confirmado fica numa tabela à parte (`pessoas`), ligada às respostas por um código interno. As respostas são sigilosas, não anônimas. O painel e as exportações nunca mostram o e-mail. Nome, telefone e IP não são guardados.
 - Ninguém lê a tabela de respostas pela internet: o app só acessa funções que devolvem médias.
 - Recortes com menos de 3 respostas não mostram notas.
-- Cada pessoa pode retirar a própria resposta pela aba "Minha roda", no mesmo aparelho em que respondeu.
+- Cada pessoa pode sair de um grupo, retirar a resposta ou apagar o e-mail e tudo o que respondeu, pela aba "Meu mapa" ou, em outro aparelho, confirmando o e-mail.
 - Para ver as respostas completas (por exemplo, para a validação estatística), use o Table Editor do Supabase com a sua conta.
 
 ## Padrão de grupos da UFS
@@ -100,3 +100,11 @@ Para juntar todas as turmas da UFS no mapa, cada turma é um grupo com os mesmos
 | cidade / estado | `São Cristóvão` / `SE` (só pré-preenche; cada aluno informa onde mora) | |
 
 No Mapa geral: filtro **Empresa = UFS** mostra todas as turmas juntas; comparar **por grupo** mostra cada turma; filtro **Setor** separa por disciplina.
+
+## Mapa dinâmico
+
+- O mapa atual usa só a resposta mais recente de cada pessoa, por até 180 dias. A nova resposta é aceita a partir de 90 dias e substitui a anterior. Para mudar os prazos: `_dias_trava` e `_dias_validade`, em `supabase/schema.sql`, e os textos do app.
+- As respostas substituídas, vencidas ou de antes do e-mail aparecem só na evolução no tempo.
+- O código de confirmação sai pelo Brevo. No Supabase, ative a extensão `pg_net` e guarde no Vault os segredos `brevo_api_key` e `email_remetente`. Use uma chave só para isto. Sem eles, ninguém consegue responder.
+- O app para em 280 códigos por dia (`_max_envios`), porque o plano gratuito envia 300.
+- Para conferir as regras num banco local: `scripts/testar-mapa-dinamico.sql`.

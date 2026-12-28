@@ -1,5 +1,6 @@
 // Responde ao questionário no site no ar, pelo grupo "teste", confere no banco e retira a resposta.
 // Faz isso duas vezes: com as 30 respostas e com um item em branco.
+// O e-mail do teste não passa pelo código: o passe é criado direto no banco. A chegada do código se confere à mão.
 // Uso: SUPABASE_DB_URL=... node testar-envio.js <endereço do site> <bairro que identifica o teste>
 // Chamado por .github/workflows/testar-envio.yml. Os registros são públicos: só mostra sim ou não.
 const { chromium } = require("playwright-core");
@@ -22,8 +23,13 @@ async function rodada(emBranco) {
     mostra("grupo_de_teste_ativo", grupoOk);
     if (!grupoOk) return;   // sem o grupo, a resposta entraria como individual
 
+    const email = `teste-${Date.now()}@teste.invalid`, passe = sql(`select public._novo_passe('${email}')`);
+    await p.evaluate(([v, email]) => localStorage.setItem("afetos-passe", JSON.stringify({ v, email })), [passe, email]);
+    await p.reload();
+    await p.waitForFunction(() => /convidado/.test(document.getElementById("gbanner").textContent));
     await p.check("#ok-tcle");
     await p.click("#start");
+    await p.waitForSelector("#quizcard:not([hidden])");
     await p.selectOption("#i-uf", "SE");
     await p.selectOption("#i-cid", "Aracaju");
     await p.fill("#i-bairro", bairro);
@@ -39,7 +45,7 @@ async function rodada(emBranco) {
     if (!/^[0-9a-f-]{36}$/.test(id || "")) throw new Error("sem id de resposta");
 
     const esperado = Array.from({ length: 30 }, (_, i) => i === emBranco ? "x" : i % 3).join(",");
-    mostra("gravou_na_ordem_certa", sql(`select array_to_string(itens, ',', 'x') = '${esperado}' and grupo = 'teste' from public.respostas where id = '${id}'`) === "t");
+    mostra("gravou_na_ordem_certa", sql(`select array_to_string(itens, ',', 'x') = '${esperado}' and exists (select 1 from public.respostas_grupos where resposta = r.id and grupo = 'teste') from public.respostas r where id = '${id}'`) === "t");
 
     // Esta combinação empata duas dimensões: responde às perguntas extras.
     const extras = p.locator("#me-extra .opts");
@@ -52,6 +58,7 @@ async function rodada(emBranco) {
     await p.click("button[data-wd]");
     await p.waitForFunction(() => document.getElementById("wd-msg").textContent.startsWith("Pronto"));
     mostra("retirou_pelo_app", sql(`select count(*) from public.respostas where id = '${id}'`) === "0");
+    mostra("apagou_o_email", sql(`select count(*) from public.pessoas where email = '${email}'`) === "0");
   } finally { await navegador.close(); }
 }
 
