@@ -13,10 +13,10 @@ window.AFETOS_TERMO = {
   abertura: "Você está sendo convidado(a) para a pesquisa “Felicidade em seis dimensões: estudo do autodiagnóstico AFETOS com adultos no Brasil”. Leia as cinco partes abaixo e decida no fim.",
   itens: [
     { t: "A pesquisa",
-      p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade e quais delas mais importam para as pessoas. Leva [CONFIRMAR: de 10 a 12 minutos], e no fim você recebe o seu mapa e um passo prático. O responsável, Prof. Dr. Sérgio Luiz Elias de Araújo, é o autor do método e pode vir a ter ganhos com ele.",
+      p: "Queremos saber se este questionário mede bem seis áreas da vida ligadas à felicidade e quais delas mais importam para as pessoas. Leva [CONFIRMAR: de 10 a 12 minutos], e no fim você recebe o seu mapa e um passo prático. O responsável, Prof. Dr. Sérgio Luiz Elias de Araújo, é o autor do método.",
       mais: [
         "São 30 afirmações sobre amigos, família, espiritualidade, trabalho, descanso e saúde, 5 perguntas sobre satisfação com a vida e algumas de perfil. Perguntamos também se cada área faz sentido para você e em que ordem de importância você as coloca. Uma pergunta aberta é opcional.",
-        "O pesquisador é professor do Departamento de Ciência da Informação (DCI/CCSA) da Universidade Federal de Sergipe (UFS). Por enquanto, faz a pesquisa sozinho. Estudantes voluntários podem entrar depois, com o mesmo dever de sigilo. Financiamento: recursos próprios do pesquisador. No futuro, o método pode ser licenciado a instituições.",
+        "O pesquisador é professor do Departamento de Ciência da Informação (DCI/CCSA) da Universidade Federal de Sergipe (UFS). Por enquanto, faz a pesquisa sozinho. Estudantes voluntários podem entrar depois, com o mesmo dever de sigilo. Financiamento: recursos próprios do pesquisador.",
         "Você foi convidado(a) porque tem 18 anos ou mais e mora no Brasil.",
         "Ao terminar, você recebe na hora, sem custo, o seu mapa nas seis áreas. Ele mostra onde você está mais fortalecido(a), qual área pede mais cuidado e um passo prático para começar por ela. A pesquisa não garante melhora do bem-estar.",
         "Para a sociedade, o estudo mostrará se o questionário é confiável e quais áreas as pessoas consideram mais importantes. Os resultados gerais sairão em artigo científico e em um resumo simples no site do aplicativo, até abril de 2028." ] },
