@@ -130,13 +130,17 @@ tr.off td{opacity:.55}
 .rel-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 body.rel header,body.rel footer,body.rel main>section:not(#v-rel){display:none!important}
 @media(max-width:640px){.rel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rel-grid{grid-template-columns:minmax(0,1fr)}.rel-grid svg{width:100%}}
-@media print{@page{size:A4;margin:12mm}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rel-acts,.noprint{display:none!important}#v-rel{max-width:none}.rel-top{margin-top:0}.rel-grid{grid-template-columns:280px minmax(0,1fr)}.rel-grid svg{width:280px}table{font-size:12px}tr{break-inside:avoid}}
+@media print{body.via header,body.via footer,body.via main>:not(#via){display:none!important}@page{size:A4;margin:12mm}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rel-acts,.noprint{display:none!important}#v-rel{max-width:none}.rel-top{margin-top:0}.rel-grid{grid-template-columns:280px minmax(0,1fr)}.rel-grid svg{width:280px}table{font-size:12px}tr{break-inside:avoid}}
 .lnkbox code{background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:8px;word-break:break-all;font-size:14px}
 .msg{min-height:1.5em;color:var(--acc);font-weight:600;margin-top:10px}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:22px}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .tcle ul{padding-inline-start:1.2em;margin:8px 0 16px}.tcle li{margin-bottom:8px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.tp-item{position:relative;border-top:1px solid var(--line);padding:14px 0 6px}.tp-item h4{margin:0 0 8px;font-size:18px}.tp-item p{margin:0 0 10px}
+.tp-item details{margin:0 0 6px}.tp-item summary{cursor:pointer;color:var(--soft);font-size:15px;padding:6px 0;text-decoration:underline}.tp-item details p{font-size:15px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tp-fim .chk{min-height:44px;align-items:center}#tp-fim .chk input{margin-top:0}
+#tp-fim{border-top:2px solid var(--line);padding-top:16px;margin-top:6px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .err{background:#fff1ee;border:2px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:16px}
 a.lnk{color:var(--ink)}
@@ -186,6 +190,7 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div class="nav2" style="justify-content:flex-start"><button id="start" disabled>Começar o autodiagnóstico</button></div>
 </div>
 <div class="card" id="fim" tabindex="-1" hidden><h3>Obrigado pela sua atenção</h3><p>O questionário foi encerrado, e está tudo bem. Nenhuma resposta foi enviada nem ficou guardada.</p><div class="nav2" style="justify-content:flex-start"><button class="ghost" id="de-novo">Começar de novo</button></div></div>
+<div class="card tcle" id="tp" hidden></div>
 <div class="card" id="quizcard" hidden>
 <div class="banner" id="gbanner" hidden></div>
 <div id="box-ind"><h3>Onde você mora?</h3><p class="note" style="margin:0 0 10px">Informe onde você <b>mora</b>, não onde está agora. Isso permite conhecer o bem-estar por bairro e por cidade. Todos os campos são obrigatórios.</p><div class="form" id="loc-i"></div></div>
@@ -210,7 +215,9 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <div id="me-rel"></div>
 <div class="step" id="me-lembra" hidden></div>
 <div id="me-conselho" hidden></div>
+<div class="step" id="me-comp" hidden></div>
 <div id="me-hist"></div><div class="msg" id="wd-msg" role="status"></div>
+<details id="me-cod" class="note" hidden><summary>Retirar uma resposta enviada de outro aparelho</summary><div class="form" style="margin-top:10px"><div><label class="f" for="cod">Código de retirada, que está no comprovante</label><input id="cod" maxlength="90" autocomplete="off"></div></div><button class="sm ghost" id="cod-ok" style="margin-top:10px">Retirar a resposta deste código</button><div class="msg" id="cod-msg" role="status"></div></details>
 </section>
 
 <section id="v-grupo" hidden>
@@ -329,11 +336,12 @@ body.tv header,body.tv main>section:not(#v-telao),body.tv footer{display:none!im
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
 <script src="relatorio.js"></script>
+<script src="termo-pesquisa.js"></script>
 <script>
 {
 const CFG=window.AFETOS_CONFIG||{};
 const SITE=(CFG.site||location.origin+location.pathname).replace(/\/$/,"");
-const R=window.AFETOS_RELATORIO,TCLE="2.2",MIN=3,IND="individual";
+const R=window.AFETOS_RELATORIO,TCLE_PILOTO="2.2",MIN=3,IND="individual";
 const D=[
 {k:"A",n:"Amigos",q:["Tenho ao menos um amigo ou amiga a quem eu ligaria às onze da noite num momento difícil.","Tenho conversas reais com amigos, pessoalmente ou por ligação, e não só trocas de curtidas.","Tomo a iniciativa de chamar e manter contato, sem ficar esperando o outro chamar primeiro.","Há pelo menos um amigo com quem posso ser como realmente sou.","Tenho contato regular com amigos (um café, uma ligação, um treino)."],m:"Envie hoje uma mensagem simples a alguém que desperta saudade, e não dor. Nesta semana, dê um passo de aprofundamento numa amizade morna."},
 {k:"F",n:"Família",q:["Tenho vínculos familiares, de sangue ou de escolha, em que me sinto pertencente.","Depois de uma discussão com alguém da família em quem confio, consigo procurar essa pessoa para fazer as pazes.","Dedico à minha família tempo presente e de qualidade, não apenas o tempo que sobra.","Quando me pego repetindo um jeito da minha família que não quero passar adiante, consigo agir diferente.","Consigo colocar limites nos meus vínculos de família sem romper o afeto, e sinto os meus limites respeitados."],m:"Escolha uma relação segura e faça um gesto concreto nos próximos sete dias: um telefonema sem motivo, uma conversa adiada ou um pedido de desculpas."},
@@ -434,6 +442,44 @@ function Loc(p){
 const locI=Loc("i");let preLoc=null;
 fetch("brasil.json").then(r=>r.json()).then(d=>{BR=d;locs.forEach(l=>l.fill());locI.set(store.get("afetos-loc")||preLoc)}).catch(()=>locs.forEach(l=>l.fill()));
 
+/* ---------- registro de consentimento da pesquisa (RCLE) ---------- */
+// Desligado por padrão em config.js. Com um campo por preencher no texto, continua desligado.
+const PQ=CFG.pesquisa||{},TP=window.AFETOS_TERMO;
+const termoPronto=()=>!/\[(PREENCHER|CONFIRMAR)/.test(JSON.stringify(TP))&&/^3/.test(PQ.versao||"");
+const PESQUISA=!!(PQ.ativa&&TP&&(PQ.teste||termoPronto())&&(!(PQ.grupos||[]).length||PQ.grupos.includes(chosen)));
+if(PQ.ativa&&!PESQUISA&&!termoPronto())console.warn("RCLE da pesquisa desligado: há campos por preencher em termo-pesquisa.js ou a versão não começa com 3.");
+const TCLE=PESQUISA?PQ.versao:TCLE_PILOTO;
+// O aceite da pesquisa vale para uma participação e por 24 horas, para que a data do envio, gravada no banco, sirva de registro do aceite.
+const ACEITE="afetos-tcle-pesquisa",DIA=864e5;
+let aceite=PESQUISA?store.get(ACEITE):null;   // em memória, para funcionar também sem armazenamento local
+const guardaAceite=a=>{aceite=a;store.set(ACEITE,a)};
+const aceitou=()=>PESQUISA?!!aceite&&aceite.v===TCLE&&Date.now()-Date.parse(aceite.em)<DIA:store.get("afetos-tcle")===TCLE;
+const marca=t=>esc(t).replace(/\[(PREENCHER|CONFIRMAR)[^\]]*\]/g,"<mark>$&</mark>");
+const fmtHora=iso=>new Date(iso).toLocaleString("pt-BR",{dateStyle:"long",timeStyle:"short"});
+const codigoDe=r=>`${r.id}.${r.token}`;
+// Imprime só o registro de consentimento. rec: resposta enviada, para incluir os dados do aceite.
+function imprimeVia(rec){
+  let v=$("via");if(!v){v=document.createElement("div");v.id="via";v.hidden=true;document.querySelector("main").append(v)}
+  v.innerHTML=`<h2>${esc(TP.titulo)}</h2><p>Versão ${esc(rec?rec.termo.v:PQ.versao)}</p><p>${marca(TP.abertura)}</p>${TP.itens.map((it,i)=>`<h3>${i+1}. ${esc(it.t)}</h3>${[it.p,...it.mais].map(p=>`<p>${marca(p)}</p>`).join("")}`).join("")}<p>${marca(TP.pesquisador)}</p>`+
+    (rec?`<h3>Comprovante do aceite</h3><p>O participante marcou a caixa em que declara: “${esc(TP.aceite)}”</p><p>Aceite em ${esc(fmtHora(rec.termo.em))}. Resposta enviada em ${esc(fmtHora(rec.at))}.</p>${rec.id&&rec.token?`<p>Código de retirada: <b style="word-break:break-all">${esc(codigoDe(rec))}</b></p>`:""}`:"");
+  v.hidden=false;document.body.classList.add("via");
+  const fim=()=>{v.hidden=true;document.body.classList.remove("via")};
+  addEventListener("afterprint",fim,{once:true});print();
+}
+const linkPdf=()=>PQ.pdf?`<a class="lnk" href="${esc(PQ.pdf)}" target="_blank" rel="noopener">Baixar o registro assinado pelo pesquisador (PDF)</a>`:"";
+function renderTermo(){
+  $("tp").innerHTML=`<h3>${esc(TP.tituloCurto)}</h3><p>${marca(TP.abertura)}</p>`+
+    TP.itens.map((it,i)=>`<div class="tp-item"><h4>${i+1}. ${esc(it.t)}</h4><p>${marca(it.p)}</p><details><summary>Ler mais<span class="vh"> sobre ${esc(it.t)}</span></summary>${it.mais.map(p=>`<p>${marca(p)}</p>`).join("")}</details></div>`).join("")+
+    `<div id="tp-fim"><label class="chk"><input type="checkbox" id="tp-ok"> ${esc(TP.aceite)}</label>
+<div class="nav2" style="justify-content:flex-start"><button type="button" id="tp-sim" disabled>Concordo e quero começar</button><button type="button" class="ghost" id="tp-nao">Não concordo</button></div><p class="note"><a href="#" class="lnk" id="tp-via">Salvar ou imprimir o registro completo</a>${linkPdf()?` · ${linkPdf()}`:""}</p></div>`;
+  $("tp-ok").onchange=()=>$("tp-sim").disabled=!$("tp-ok").checked;
+  $("tp-via").onclick=e=>{e.preventDefault();imprimeVia()};
+  $("tp-sim").onclick=()=>{guardaAceite({v:TCLE,em:new Date().toISOString()});showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
+  $("tp-nao").onclick=()=>{guardaAceite(null);limpaRascunho();
+    $("tp").innerHTML=`<h3>Tudo bem, obrigado pela atenção</h3><p>Você escolheu não participar. Nenhuma resposta foi enviada nem guardada.</p><div class="nav2"><button type="button" class="ghost" id="tp-volta">Ler o registro de novo</button></div>`;
+    $("tp-volta").onclick=()=>{renderTermo();$("tp").scrollIntoView({block:"start"})};$("tp").scrollIntoView({block:"start"})};
+}
+
 /* ---------- questionário ---------- */
 // Ordem única das 30 afirmações, igual para todos e sem o nome da dimensão na tela, para que uma
 // resposta não puxe a outra. Cada grupo de seis traz uma afirmação de cada dimensão, e duas seguidas nunca são da mesma.
@@ -444,15 +490,16 @@ const parte=p=>ORDEM.slice(p*5,p*5+5),completa=p=>parte(p).every(i=>ans[i]!==nul
 // ans: 0, 1, 2, null (ainda sem resposta) ou BRANCO (a pessoa confirmou que prefere não responder).
 const BRANCO=-1,semResposta=i=>ans[i]===null||ans[i]===BRANCO,itensDe=a=>a.map(x=>x===BRANCO?null:x);
 // "rascunho2": um questionário começado na ordem antiga, por dimensão, recomeça do zero.
-const RASCUNHO="afetos-rascunho2";try{localStorage.removeItem("afetos-draft")}catch(e){}
+const RASCUNHO=PESQUISA?"afetos-rascunho-pesquisa":"afetos-rascunho2";try{localStorage.removeItem("afetos-draft")}catch(e){}
 let ans=store.get(RASCUNHO);if(!Array.isArray(ans)||ans.length!==30)ans=Array(30).fill(null);
 let step=0;
 const OPC=["0 · quase nunca","1 · às vezes","2 · quase sempre"];
-function showQuiz(on){$("tcle").hidden=on;$("quizcard").hidden=!on;$("fim").hidden=true}
+function showQuiz(on){$("tcle").hidden=on||PESQUISA;$("tp").hidden=on||!PESQUISA;$("quizcard").hidden=!on;$("fim").hidden=true}
 $("ok-tcle").addEventListener("change",e=>$("start").disabled=!e.target.checked);
 $("start").onclick=()=>{store.set("afetos-tcle",TCLE);showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
-$("see-tcle").onclick=e=>{e.preventDefault();$("ok-tcle").checked=false;$("start").disabled=true;showQuiz(false)};
-showQuiz(store.get("afetos-tcle")===TCLE);
+$("see-tcle").onclick=e=>{e.preventDefault();if(PESQUISA)renderTermo();$("ok-tcle").checked=false;$("start").disabled=true;showQuiz(false)};
+if(PESQUISA){renderTermo();$("see-tcle").textContent="Rever o registro de consentimento"}
+showQuiz(aceitou());
 $("steps").innerHTML=D.map(()=>"<i></i>").join("");
 function renderQuiz(){
   $("parte").textContent=`Parte ${step+1} de 6`;
@@ -482,8 +529,8 @@ function confereBrancos(segue){
       [{t:"Voltar e responder",f:()=>vaiPara(novos[0])},{t:"Continuar sem responder",sec:1,f:()=>{novos.forEach(i=>ans[i]=BRANCO);store.set(RASCUNHO,ans);escondeAviso();segue()}}]);return}
   segue()}
 function limpaRascunho(){ans=Array(30).fill(null);store.set(RASCUNHO,ans);step=0;renderQuiz()}
-function encerra(){limpaRascunho();$("quizcard").hidden=true;$("fim").hidden=false;$("fim").focus({preventScroll:true});$("fim").scrollIntoView({block:"center"})}
-$("de-novo").onclick=()=>{showQuiz(true);$("quizcard").scrollIntoView({block:"start"})};
+function encerra(){limpaRascunho();if(PESQUISA)guardaAceite(null);$("quizcard").hidden=true;$("fim").hidden=false;$("fim").focus({preventScroll:true});$("fim").scrollIntoView({block:"center"})}
+$("de-novo").onclick=()=>{if(PESQUISA)renderTermo();showQuiz(aceitou());$(PESQUISA?"tp":"quizcard").scrollIntoView({block:"start"})};
 $("quiz").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
   // tocar de novo na resposta marcada desmarca
   const i=+b.dataset.i,v=+b.dataset.v;ans[i]=ans[i]===v?null:v;store.set(RASCUNHO,ans);
@@ -493,6 +540,7 @@ $("next").onclick=()=>confereBrancos(()=>{if(step<5){step++;renderQuiz();$("quiz
 const ERR={respostas_invalidas:"Algumas respostas estão faltando.",respostas_insuficientes:"Há itens demais em branco sobre o mesmo assunto.",grupo_inexistente:"Este convite não corresponde a nenhum grupo ativo.",local_incompleto:"Informe país, estado, cidade e bairro.",termo_nao_aceito:"É preciso aceitar o termo."};
 async function submit(){
   const m=modo();
+  if(PESQUISA&&!aceitou()){renderTermo();showQuiz(false);$("tp").scrollIntoView({block:"start"});return}
   if(m==="carregando"){$("msg").textContent="Aguarde: o seu grupo ainda está carregando.";return}
   const args={p_itens:itensDe(ans),p_tcle:TCLE};let local=null;
   {const L=locI.get();if(L.err){$("msg").textContent=L.err+" (no início desta página).";locI.focus();return}
@@ -504,6 +552,7 @@ async function submit(){
   catch(e){const k=Object.keys(ERR).find(k=>String(e.code||e.message).includes(k));
     $("msg").textContent=k?ERR[k]:"Não foi possível enviar agora. Verifique a internet e tente de novo.";$("next").disabled=false;return}
   const rec={s:R.notas(itensDe(ans)),itens:itensDe(ans),at:new Date().toISOString(),grupo:m==="grupo"?chosen:"",gnome:m==="grupo"?grupo.nome:"",local,extras:null,semanas:[],id:res&&res.id,token:res&&res.token};
+  if(PESQUISA){rec.termo=aceite;guardaAceite(null);renderTermo();showQuiz(false)}
   const h=store.get("afetos-hist")||[];h.push(rec);store.set("afetos-hist",h);
   $("msg").textContent="";$("next").disabled=false;limpaRascunho();
   mapFilt=m==="grupo"?{grupo:chosen}:{estado:local.estado,cidade:local.cidade};store.set("afetos-filtros",mapFilt);
@@ -560,6 +609,9 @@ function renderMe(){
   const h=historico(),last=h[h.length-1],first=h.length>1?h[0]:null,falta=last?faltaDesempate(last):null;
   $("me-extra").hidden=!falta;$("me-grid").hidden=!last||!!falta;
   if(!last||falta){["me-lembra","me-conselho"].forEach(i=>$(i).hidden=true);["me-rows","me-key","me-rel"].forEach(i=>$(i).innerHTML="")}
+  $("me-cod").hidden=!PESQUISA&&!h.some(r=>r.termo);
+  $("me-comp").hidden=!(last&&last.termo&&!falta);
+  if(!$("me-comp").hidden){$("me-comp").innerHTML=`<b>O seu comprovante de participação na pesquisa</b><p style="margin:6px 0">Você aceitou o registro de consentimento (versão ${esc(last.termo.v)}) em ${esc(fmtHora(last.termo.em))}.</p>${last.id&&last.token?`<p style="margin:6px 0">Código de retirada: <code style="word-break:break-all">${esc(codigoDe(last))}</code></p><p class="note" style="margin:6px 0">Guarde este código. É com ele que você retira a sua resposta em outro aparelho. Quem tiver o código pode apagar a resposta.</p>`:`<p style="margin:6px 0">Esta resposta foi retirada da pesquisa.</p>`}<div class="acts" style="white-space:normal"><button type="button" class="sm" id="comp-via">Salvar ou imprimir a minha via</button></div>${linkPdf()?`<p>${linkPdf()}</p>`:""}`;$("comp-via").onclick=()=>imprimeVia(last)}
   if(!last){$("me-hist").innerHTML="";return}
   if(falta){$("me-lead").textContent="Falta pouco para ver o seu mapa.";if(extraDe!==last.at){extraDe=last.at;renderExtra(falta)}}
   else{
@@ -579,6 +631,16 @@ $("me-hist").addEventListener("click",async e=>{const b=e.target.closest("button
   b.disabled=true;
   try{await rpc("retirar_resposta",{p_id:r.id,p_token:r.token});delete r.id;delete r.token;store.set("afetos-hist",h);$("wd-msg").textContent="Pronto: a sua resposta foi retirada.";renderMe()}
   catch(err){b.disabled=false;$("wd-msg").textContent="Não foi possível retirar agora. Tente de novo em instantes."}});
+
+$("cod-ok").onclick=async()=>{
+  const m=/^([0-9a-f-]{36})\.([0-9a-f-]{36})$/i.exec($("cod").value.trim()),msg=t=>$("cod-msg").textContent=t;
+  if(!m){msg("Código incompleto. Copie o código inteiro do comprovante.");return}
+  $("cod-ok").disabled=true;
+  try{const ok=await rpc("retirar_resposta",{p_id:m[1],p_token:m[2]});
+    if(ok){const h=store.get("afetos-hist")||[];h.forEach(r=>{if(r.id===m[1]){delete r.id;delete r.token}});store.set("afetos-hist",h);$("cod").value="";renderMe()}
+    msg(ok?"Pronto: a resposta foi retirada.":"Não encontramos uma resposta com este código. Ela pode já ter sido retirada.")}
+  catch(e){msg("Não foi possível retirar agora. Tente de novo em instantes.")}
+  $("cod-ok").disabled=false};
 
 /* ---------- lembrete de 90 dias ---------- */
 const DIAS=90,pad2=n=>String(n).padStart(2,"0");

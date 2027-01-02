@@ -97,7 +97,8 @@ Cada etapa tem um peso no total. A porcentagem de cada etapa é quanto dela já 
 - [x] Modelo de termo de parceria com instituições (governanca/modelo-acordo-instituicao.md), para revisão jurídica
 - [x] Roteiro para o Comitê de Ética (governanca/roteiro-cep.md)
 - [ ] **Sérgio:** submeter o projeto ao CEP da UFS pela Plataforma Brasil
-- [ ] Termo de consentimento versão 3.0, com os ajustes que o CEP pedir
+- [x] Minuta do registro de consentimento da pesquisa (RCLE) e tela no app, desligada até a aprovação
+- [ ] Registro de consentimento (RCLE) versão 3.0, com os ajustes que o CEP pedir
 
 ---
 
